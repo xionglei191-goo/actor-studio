@@ -1,0 +1,36 @@
+{
+  "name": "H-dialogue-w128-s23",
+  "revision": 4,
+  "variant": "H_dialogue",
+  "width": 128,
+  "seed": 23,
+  "steps": 300,
+  "smoke": false,
+  "warm_started_from": "H-w128-s23.pt",
+  "stages": [
+    "listening",
+    "pre_speech",
+    "speaking",
+    "post_speech"
+  ],
+  "training_device": "cuda",
+  "device_guard": {
+    "requested": "auto",
+    "cuda_available": true,
+    "free_vram_mb": 11108.0,
+    "selected": "cuda",
+    "total_vram_mb": 12281.5
+  },
+  "peak_vram_mb": 111.66,
+  "parameters": 386027,
+  "final_loss": 0.287579,
+  "elapsed_s": 51.64,
+  "dataset_counts": {
+    "beat2_zh_train_windows": 3339,
+    "cavfa_train_clips": 3286,
+    "h3_train_visible_pairs": 4,
+    "susu_available": false,
+    "susu_train_windows": 0
+  },
+  "onnx": "H-dialogue-w128-s23.onnx"
+}

@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://actor-studio.local/schemas/bioframe_v1.schema.json",
+  "title": "BioFrame v1",
+  "description": "Unified real-time control contract for actor-studio (Three.js debug & UE5 flagship).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "seq",
+    "timestamp_ms",
+    "clock",
+    "l0_affect",
+    "l1_body",
+    "l2_face",
+    "l3_organs"
+  ],
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "quat_xyzw": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number", "minimum": -1.001, "maximum": 1.001 }
+    },
+    "unit01": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    }
+  },
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "bioframe.v1"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp_ms": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sample_index", "sample_rate", "audio_time_s", "stage", "utterance_id"],
+      "properties": {
+        "sample_index": { "type": "integer", "minimum": 0 },
+        "sample_rate": { "type": "integer", "minimum": 1 },
+        "audio_time_s": { "type": "number", "minimum": 0.0 },
+        "stage": {
+          "type": "string",
+          "enum": ["listening", "pre_speech", "speaking", "post_speech"]
+        },
+        "utterance_id": { "type": ["string", "null"] }
+      }
+    },
+    "l0_affect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arousal",
+        "valence",
+        "restraint",
+        "breath_phase",
+        "breath_hz",
+        "vasodilation",
+        "sweat",
+        "tear_wetness"
+      ],
+      "properties": {
+        "arousal": { "$ref": "#/$defs/unit01" },
+        "valence": { "type": "number", "minimum": -1.0, "maximum": 1.0 },
+        "restraint": { "$ref": "#/$defs/unit01" },
+        "breath_phase": {
+          "type": "number",
+          "minimum": 0.0,
+          "exclusiveMaximum": 6.283185307179587
+        },
+        "breath_hz": { "type": "number", "minimum": 0.0001, "maximum": 2.0 },
+        "vasodilation": { "type": "number", "minimum": -1.0, "maximum": 1.0 },
+        "sweat": { "$ref": "#/$defs/unit01" },
+        "breath_volume": { "$ref": "#/$defs/unit01" },
+        "nasal_inhale": { "$ref": "#/$defs/unit01" },
+        "tear_wetness": { "$ref": "#/$defs/unit01" }
+      }
+    },
+    "l1_body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder",
+        "LeftArm",
+        "RightArm",
+        "LeftForeArm",
+        "RightForeArm",
+        "LeftHand",
+        "RightHand",
+        "LeftHandIndex1",
+        "LeftHandIndex2",
+        "LeftHandIndex3",
+        "LeftHandMiddle1",
+        "LeftHandMiddle2",
+        "LeftHandMiddle3",
+        "LeftHandPinky1",
+        "LeftHandPinky2",
+        "LeftHandPinky3",
+        "LeftHandRing1",
+        "LeftHandRing2",
+        "LeftHandRing3",
+        "LeftHandThumb1",
+        "LeftHandThumb2",
+        "LeftHandThumb3",
+        "RightHandIndex1",
+        "RightHandIndex2",
+        "RightHandIndex3",
+        "RightHandMiddle1",
+        "RightHandMiddle2",
+        "RightHandMiddle3",
+        "RightHandPinky1",
+        "RightHandPinky2",
+        "RightHandPinky3",
+        "RightHandRing1",
+        "RightHandRing2",
+        "RightHandRing3",
+        "RightHandThumb1",
+        "RightHandThumb2",
+        "RightHandThumb3"
+      ],
+      "properties": {
+        "Head": { "$ref": "#/$defs/quat_xyzw" },
+        "Spine": { "$ref": "#/$defs/quat_xyzw" },
+        "Spine1": { "$ref": "#/$defs/quat_xyzw" },
+        "Spine2": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftShoulder": { "$ref": "#/$defs/quat_xyzw" },
+        "RightShoulder": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftArm": { "$ref": "#/$defs/quat_xyzw" },
+        "RightArm": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftForeArm": { "$ref": "#/$defs/quat_xyzw" },
+        "RightForeArm": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHand": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHand": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandIndex1": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandIndex2": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandIndex3": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandMiddle1": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandMiddle2": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandMiddle3": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandPinky1": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandPinky2": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandPinky3": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandRing1": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandRing2": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandRing3": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandThumb1": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandThumb2": { "$ref": "#/$defs/quat_xyzw" },
+        "LeftHandThumb3": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandIndex1": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandIndex2": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandIndex3": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandMiddle1": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandMiddle2": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandMiddle3": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandPinky1": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandPinky2": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandPinky3": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandRing1": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandRing2": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandRing3": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandThumb1": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandThumb2": { "$ref": "#/$defs/quat_xyzw" },
+        "RightHandThumb3": { "$ref": "#/$defs/quat_xyzw" }
+      }
+    },
+    "l2_face": {
+      "type": "array",
+      "minItems": 51,
+      "maxItems": 51,
+      "items": { "$ref": "#/$defs/unit01" }
+    },
+    "l3_organs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gaze_target_mm",
+        "gaze_target_world",
+        "left_eye_dir",
+        "right_eye_dir",
+        "pupil_mm",
+        "upper_lid_l",
+        "upper_lid_r",
+        "lower_lid_l",
+        "lower_lid_r",
+        "blink_pulse",
+        "tear_film",
+        "tongue",
+        "bilabial_seal"
+      ],
+      "properties": {
+        "gaze_target_mm": { "$ref": "#/$defs/vec3" },
+        "gaze_target_world": { "$ref": "#/$defs/vec3" },
+        "left_eye_dir": { "$ref": "#/$defs/vec3" },
+        "right_eye_dir": { "$ref": "#/$defs/vec3" },
+        "pupil_mm": { "type": "number", "minimum": 1.8, "maximum": 8.5 },
+        "upper_lid_l": { "$ref": "#/$defs/unit01", "description": "Left upper-lid closure including gaze follow." },
+        "upper_lid_r": { "$ref": "#/$defs/unit01", "description": "Right upper-lid closure including gaze follow." },
+        "lower_lid_l": { "$ref": "#/$defs/unit01" },
+        "lower_lid_r": { "$ref": "#/$defs/unit01" },
+        "blink_pulse": { "$ref": "#/$defs/unit01", "description": "Shared tear-film wipe transient. Use the individual upper-lid values for eyelid geometry." },
+        "tear_film": { "$ref": "#/$defs/unit01" },
+        "tongue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tongueDrop",
+            "tongueTipUp",
+            "tongueBladeArch",
+            "tongueBackRetract"
+          ],
+          "properties": {
+            "tongueDrop": { "$ref": "#/$defs/unit01" },
+            "tongueTipUp": { "$ref": "#/$defs/unit01" },
+            "tongueBladeArch": { "$ref": "#/$defs/unit01" },
+            "tongueBackRetract": { "$ref": "#/$defs/unit01" }
+          }
+        },
+        "bilabial_seal": { "$ref": "#/$defs/unit01" },
+        "upper_lip_forward": { "type": "number", "minimum": -1, "maximum": 1 },
+        "lower_lip_forward": { "type": "number", "minimum": -1, "maximum": 1 },
+        "tongue_lateral_aperture": { "type": "number", "minimum": -1, "maximum": 1, "default": 0 },
+        "tongue_tip_height_mm": { "type": "number", "minimum": -8, "maximum": 8, "description": "Signed jaw-relative tongue-tip displacement from rest in millimetres." }
+      }
+    }
+  }
+}

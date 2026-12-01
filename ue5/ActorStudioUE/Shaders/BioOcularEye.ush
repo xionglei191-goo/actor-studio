@@ -1,0 +1,949 @@
+// BioOcularEye.ush — UE5 Custom HLSL Ocular Material Include
+// Faithful HLSL port of web/ocular/optic-shader.js, web/ocular/optics.js, and web/scan-v6/optics.js
+// Units: millimetres (mm) in local optical eye space (+Z anterior cornea apex, +Y up, +X temporal/nasal).
+// Compatible with UE5.6+ Material Custom HLSL nodes (Include File Paths: /Project/Shaders/BioOcularEye.ush).
+
+#ifndef BIO_OCULAR_EYE_USH
+#define BIO_OCULAR_EYE_USH
+
+// ============================================================================
+// 1. Authoritative Physical & Optical Constants (parity with optic-shader.js)
+// ============================================================================
+#define BIO_PI                    3.14159265359f
+#define BIO_IR                    5.82f
+#define BIO_LIMBUS                5.8f
+#define BIO_GLOBE_RADIUS          12.0f
+#define BIO_CORNEA_FRONT_R        7.8f
+#define BIO_CORNEA_FRONT_Q       -0.26f
+#define BIO_CORNEA_BACK_R         6.8f
+#define BIO_CORNEA_THICKNESS      0.52f
+#define BIO_CHAMBER_DEPTH         2.90f
+#define BIO_IOR_AIR               1.0f
+#define BIO_IOR_CORNEA            1.376f
+#define BIO_IOR_AQUEOUS           1.336f
+#define BIO_MAX_STEPS             84
+#define BIO_LID_PROFILE_POINTS    17
+#define BIO_KM_MELANIN_DIM        32
+#define BIO_KM_SCATTER_DIM        14
+#define BIO_KM_AMBER_DIM          12
+#define BIO_KM_LUT2D_HEIGHT       168
+
+// ============================================================================
+// 2. Parameter Block (bound from MPC_BioFrameOcular / Material Instances)
+// ============================================================================
+struct FBioOcularParams
+{
+    float PupilRadiusMm;       // clamp(pupil_mm, 1.8f, 8.5f) * 0.5f
+    float Melanin;             // [0, 1]
+    float Amber;               // [0, 1]
+    float TearFilm;            // [0, 1] tear film thickness / renewal state
+    float MeniscusWetness;     // [0, 1] lid-margin wet meniscus specular boost
+    float BlinkPulse;          // [0, 1] post-blink tear shimmer pulse
+    float UpperLidL;           // [0, 1] BioFrame v1 authoritative upper lid L
+    float UpperLidR;           // [0, 1] BioFrame v1 authoritative upper lid R
+    float LowerLidL;           // [0, 1] BioFrame v1 authoritative lower lid L
+    float LowerLidR;           // [0, 1] BioFrame v1 authoritative lower lid R
+    float Closure;             // [0, 1] active eye closure override [0..1]
+    float ScleraVasodilation;  // [-1, 1] autonomic episcleral vasodilation
+    float Ambient;             // environment illumination scale
+    float KeyPower;            // studio key softbox power
+    float FillPower;           // studio fill softbox power
+    float ApexZ;               // anterior corneal apex Z (mm)
+    float BackApexZ;           // posterior corneal apex Z = ApexZ - 0.52f (mm)
+    float IrisZ;               // iris plane Z = BackApexZ - 2.90f (mm)
+    float LidDepth;            // eyelid shadow plane depth (mm)
+    int   Steps;               // clamped [1, 84]
+    int   Orthographic;        // 0 = perspective, 1 = orthographic
+    int   LashBound;           // 1 when LashShadowTex is bound
+    float3x3 EyeToHead;        // rotation from optical eye space to head space
+    float3 CameraPos;          // camera origin in optical eye space (mm)
+    float3 ViewDirection;      // orthographic ray dir in optical eye space
+    float3 KeyPos;             // key softbox centre in optical eye space (mm)
+    float3 FillPos;            // fill softbox centre in optical eye space (mm)
+    float3 KeyColor;
+    float3 FillColor;
+    float3 KeyX;
+    float3 KeyY;
+    float3 FillX;
+    float3 FillY;
+    float2 KeySize;
+    float2 FillSize;
+    float2 uUpper[BIO_LID_PROFILE_POINTS];
+    float2 uLower[BIO_LID_PROFILE_POINTS];
+};
+
+float ComputeBioPupilRadiusMm(float pupil_mm)
+{
+    return clamp(pupil_mm, 1.8f, 8.5f) * 0.5f;
+}
+
+float CorneaSag(float r, float radius, float q)
+{
+    float rr = r * r;
+    float under = max(0.0f, radius * radius - (1.0f + q) * rr);
+    return rr / max(1e-5f, radius + sqrt(under));
+}
+
+FBioOcularParams MakeDefaultBioOcularParams(
+    float pupil_mm,
+    float melanin,
+    float amber,
+    float tear_film,
+    float meniscus_wetness,
+    float blink_pulse,
+    float closure,
+    float sclera_vasodilation,
+    int steps)
+{
+    FBioOcularParams p;
+    float limbusZ = sqrt(BIO_GLOBE_RADIUS * BIO_GLOBE_RADIUS - BIO_LIMBUS * BIO_LIMBUS);
+    float apex = limbusZ + CorneaSag(BIO_LIMBUS, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+
+    p.PupilRadiusMm = ComputeBioPupilRadiusMm(pupil_mm);
+    p.Melanin = saturate(melanin);
+    p.Amber = saturate(amber);
+    p.TearFilm = saturate(tear_film);
+    p.MeniscusWetness = saturate(meniscus_wetness);
+    p.BlinkPulse = saturate(blink_pulse);
+    p.UpperLidL = saturate(closure);
+    p.UpperLidR = saturate(closure);
+    p.LowerLidL = saturate(closure);
+    p.LowerLidR = saturate(closure);
+    p.Closure = saturate(closure);
+    p.ScleraVasodilation = clamp(sclera_vasodilation, -1.0f, 1.0f);
+    p.Ambient = 0.52f;
+    p.KeyPower = 2.3f;
+    p.FillPower = 0.65f;
+    p.ApexZ = apex;
+    p.BackApexZ = apex - BIO_CORNEA_THICKNESS;
+    p.IrisZ = p.BackApexZ - BIO_CHAMBER_DEPTH;
+    p.LidDepth = 12.1f;
+    p.Steps = clamp(steps, 1, BIO_MAX_STEPS);
+    p.Orthographic = 0;
+    p.LashBound = 0;
+
+    p.EyeToHead = float3x3(
+        1.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 1.0f
+    );
+    p.CameraPos = float3(0.0f, 0.0f, 80.0f);
+    p.ViewDirection = float3(0.0f, 0.0f, -1.0f);
+    p.KeyPos = float3(-24.0f, 26.0f, 43.0f);
+    p.FillPos = float3(29.0f, 8.0f, 32.0f);
+    p.KeyColor = float3(1.0f, 0.941f, 0.843f);
+    p.FillColor = float3(0.859f, 0.918f, 1.0f);
+    p.KeyX = float3(1.0f, 0.0f, 0.0f);
+    p.KeyY = float3(0.0f, 1.0f, 0.0f);
+    p.FillX = float3(1.0f, 0.0f, 0.0f);
+    p.FillY = float3(0.0f, 1.0f, 0.0f);
+    p.KeySize = float2(16.0f, 10.0f);
+    p.FillSize = float2(17.0f, 21.0f);
+
+    [unroll]
+    for (int i = 0; i < BIO_LID_PROFILE_POINTS; i++)
+    {
+        float u = (float(i) - 8.0f) / 8.0f;
+        float x = u * 14.0f;
+        float arch = pow(max(0.0f, 1.0f - u * u), 0.72f);
+        p.uUpper[i] = float2(x, 0.64f * u + 5.15f * arch);
+        p.uLower[i] = float2(x, 0.64f * u - 3.85f * arch);
+    }
+    return p;
+}
+
+// ============================================================================
+// 3. Conicoid Refraction & Fresnel Optics
+// ============================================================================
+float ConicRoot(float3 o, float3 d, float apex, float radius, float shape)
+{
+    float w = apex - o.z;
+    float k = 1.0f + shape;
+    float a = dot(d.xy, d.xy) + k * d.z * d.z;
+    if (abs(a) < 1e-8f)
+    {
+        return -1.0f;
+    }
+    float b = dot(o.xy, d.xy) - k * w * d.z + radius * d.z;
+    float c = dot(o.xy, o.xy) + k * w * w - 2.0f * radius * w;
+    float disc = b * b - a * c;
+    if (disc < 0.0f)
+    {
+        return -1.0f;
+    }
+    float h = sqrt(disc);
+    float t0 = (-b - h) / a;
+    float t1 = (-b + h) / a;
+    return (t0 > 0.00001f) ? t0 : t1;
+}
+
+float3 ConicNormal(float3 p, float apex, float radius, float shape)
+{
+    return normalize(float3(p.xy, radius - (1.0f + shape) * (apex - p.z)));
+}
+
+float BioFresnel(float cosine, float n)
+{
+    float c = clamp(cosine, 0.0f, 1.0f);
+    float sin2t = (1.0f - c * c) / max(1e-6f, n * n);
+    float t = sqrt(max(0.0f, 1.0f - sin2t));
+    float s = (c - n * t) / max(0.0001f, c + n * t);
+    float p = (n * c - t) / max(0.0001f, n * c + t);
+    return 0.5f * (s * s + p * p);
+}
+
+// ============================================================================
+// 4. Polar Iris Mapping & 3D Volumetric Stromal Field
+// ============================================================================
+float2 IrisPolarUV(float3 p, float PupilRadiusMm)
+{
+    float angleU = frac(atan2(p.y, p.x) / (2.0f * BIO_PI) + 1.0f);
+    float span = max(1e-4f, BIO_IR - PupilRadiusMm);
+    float radialV = clamp((length(p.xy) - PupilRadiusMm) / span, 0.001f, 0.999f);
+    return float2(angleU, radialV);
+}
+
+float IrisBaseZ(float rr, float irisZ)
+{
+    return irisZ - 0.88f * smoothstep(0.67f, 1.0f, rr / BIO_IR);
+}
+
+// Solid stromal surface with subtracted ellipsoidal crypt voids and suspended collagen tubes.
+float3 SampleIrisField(
+    float3 p,
+    float lod,
+    float PupilRadiusMm,
+    float irisZ,
+    Texture2D StructureTex,
+    SamplerState StructureSampler,
+    Texture2D FiberTex,
+    SamplerState FiberSampler)
+{
+    float r = length(p.xy);
+    float2 uv = IrisPolarUV(p, PupilRadiusMm);
+    float4 terrain = StructureTex.SampleLevel(StructureSampler, uv, lod);
+    float4 fibers  = FiberTex.SampleLevel(FiberSampler, uv, lod);
+
+    float e = p.z - IrisBaseZ(r, irisZ);
+    float top = terrain.r * 0.32f - 0.10f - 0.028f * (1.0f - smoothstep(0.53f, 1.35f, terrain.g * 2.0f));
+    float z = e - top;
+
+    float deep = 0.10f + 0.35f * terrain.b;
+    float voidDist = (length(float2(terrain.g * 2.0f, (z + 0.36f * deep) / max(1e-4f, 0.76f * deep))) - 1.0f) * min(0.14f, deep * 0.76f);
+    float softness = max(0.024f - abs(z + voidDist), 0.0f);
+    float wall = max(z, -voidDist) + (softness * softness) / 0.096f;
+
+    float tube = length(float2(fibers.r * 0.23f, z - (fibers.g * 0.22f - 0.02f))) - fibers.b * 0.065f;
+    float present = smoothstep(0.01f, 0.10f, fibers.b);
+    tube = lerp(1.5f, tube, present);
+
+    float outEdge = r - (BIO_IR + 0.08f);
+    float inner = PupilRadiusMm - r;
+    float dist = max(min(wall, tube), max(inner, outEdge));
+    return float3(dist, (tube < wall) ? 1.0f : 0.0f, z);
+}
+
+float3 SampleIrisFieldNormal(
+    float3 p,
+    float eps,
+    float lod,
+    float PupilRadiusMm,
+    float irisZ,
+    Texture2D StructureTex,
+    SamplerState StructureSampler,
+    Texture2D FiberTex,
+    SamplerState FiberSampler)
+{
+    const float2 k = float2(1.0f, -1.0f);
+    float3 n =
+        k.xyy * SampleIrisField(p + k.xyy * eps, lod, PupilRadiusMm, irisZ, StructureTex, StructureSampler, FiberTex, FiberSampler).x +
+        k.yyx * SampleIrisField(p + k.yyx * eps, lod, PupilRadiusMm, irisZ, StructureTex, StructureSampler, FiberTex, FiberSampler).x +
+        k.yxy * SampleIrisField(p + k.yxy * eps, lod, PupilRadiusMm, irisZ, StructureTex, StructureSampler, FiberTex, FiberSampler).x +
+        k.xxx * SampleIrisField(p + k.xxx * eps, lod, PupilRadiusMm, irisZ, StructureTex, StructureSampler, FiberTex, FiberSampler).x;
+    float len2 = dot(n, n);
+    return (len2 > 1e-12f) ? (n * rsqrt(len2)) : float3(0.0f, 0.0f, 1.0f);
+}
+
+// ============================================================================
+// 5. Kubelka-Munk Spectral Reflectance LUT (32 x 168 packed 2D and 32x14x12 3D)
+// ============================================================================
+float3 SampleKubelkaMunkLUT2D(
+    Texture2D LutTex,
+    SamplerState LutSampler,
+    float absorb,
+    float scatter,
+    float amber)
+{
+    float f = clamp(amber, 0.0f, 1.0f) * 11.0f;
+    float i = floor(f);
+    float j = min(11.0f, i + 1.0f);
+    float x = (0.5f + clamp(absorb, 0.0f, 1.0f) * 31.0f) / 32.0f;
+    float y = 0.5f + clamp(scatter, 0.0f, 1.0f) * 13.0f;
+    float3 s0 = LutTex.SampleLevel(LutSampler, float2(x, (y + i * 14.0f) / 168.0f), 0.0f).rgb;
+    float3 s1 = LutTex.SampleLevel(LutSampler, float2(x, (y + j * 14.0f) / 168.0f), 0.0f).rgb;
+    return lerp(s0, s1, f - i);
+}
+
+float3 SampleKubelkaMunkLUT3D(
+    Texture3D LutVol,
+    SamplerState LutSampler,
+    float absorb,
+    float scatter,
+    float amber)
+{
+    float u = (0.5f + clamp(absorb, 0.0f, 1.0f) * 31.0f) / 32.0f;
+    float v = (0.5f + clamp(scatter, 0.0f, 1.0f) * 13.0f) / 14.0f;
+    float w = (0.5f + clamp(amber, 0.0f, 1.0f) * 11.0f) / 12.0f;
+    return LutVol.SampleLevel(LutSampler, float3(u, v, w), 0.0f).rgb;
+}
+
+float3 SampleKubelkaMunkLUT(
+    Texture2D LutTex,
+    SamplerState LutSampler,
+    float absorb,
+    float scatter,
+    float amber)
+{
+    return SampleKubelkaMunkLUT2D(LutTex, LutSampler, absorb, scatter, amber);
+}
+
+// ============================================================================
+// 6. Eyelid 17-Point Occlusion, 96x80 Lash Shadow Planes & Diffused Softbox
+// ============================================================================
+float LidHeight17(float2 lid[BIO_LID_PROFILE_POINTS], float x)
+{
+    float v = lid[0].y;
+    [unroll]
+    for (int i = 0; i < 16; i++)
+    {
+        float h = clamp((x - lid[i].x) / max(0.001f, lid[i + 1].x - lid[i].x), 0.0f, 1.0f);
+        v = lerp(v, lerp(lid[i].y, lid[i + 1].y, h), step(lid[i].x, x));
+    }
+    return v;
+}
+
+float EvalLidAndLashVisibility(
+    float3 eyePoint,
+    float3 light,
+    bool isKey,
+    FBioOcularParams params,
+    Texture2D LashShadowTex,
+    SamplerState LashSampler)
+{
+    float3 p = mul(params.EyeToHead, eyePoint);
+    float3 l = mul(params.EyeToHead, light);
+    float3 hit = p + l * clamp((params.LidDepth - p.z) / max(0.16f, l.z), 0.0f, 6.0f);
+
+    float up = LidHeight17(params.uUpper, hit.x);
+    float lo = LidHeight17(params.uLower, hit.x);
+    float seam = lerp(lo, up, 0.27f);
+    float upperAvg = 0.5f * (saturate(params.UpperLidL) + saturate(params.UpperLidR));
+    float lowerAvg = 0.5f * (saturate(params.LowerLidL) + saturate(params.LowerLidR));
+    float effClosure = max(saturate(params.Closure), max(upperAvg, lowerAvg));
+    up = lerp(up, seam, effClosure);
+    lo = lerp(lo, seam, effClosure);
+
+    float openVis = smoothstep(lo - 0.40f, lo + 0.50f, hit.y) * (1.0f - smoothstep(up - 0.55f, up + 0.38f, hit.y));
+    if (params.LashBound > 0 && l.z > 0.05f)
+    {
+        // 96x80 atlas covering 22x16 mm planes at z=9.0 and z=12.7 mm
+        float2 nearUV = (p.xy + l.xy * ((9.0f - p.z) / l.z)) / float2(22.0f, 16.0f) + 0.5f;
+        float2 farUV  = (p.xy + l.xy * ((12.7f - p.z) / l.z)) / float2(22.0f, 16.0f) + 0.5f;
+        float4 nearMask = LashShadowTex.SampleLevel(LashSampler, nearUV, 0.0f);
+        float4 farMask  = LashShadowTex.SampleLevel(LashSampler, farUV, 0.0f);
+        float density = lerp(isKey ? nearMask.r : nearMask.b, isKey ? farMask.g : farMask.a, clamp((p.z - 9.0f) / 3.7f, 0.0f, 1.0f));
+        openVis *= exp(-1.6f * density);
+    }
+    return openVis;
+}
+
+// Rounded-corner diffused studio softbox reflection (scan-v6/optics.js)
+float SoftboxPanel(float3 p, float3 r, float3 c, float3 xAxis, float3 yAxis, float2 size)
+{
+    float3 n = normalize(cross(xAxis, yAxis));
+    float div = dot(r, n);
+    if (div < 0.035f)
+    {
+        return 0.0f;
+    }
+    float hit = dot(c - p, n) / div;
+    if (hit <= 0.0f)
+    {
+        return 0.0f;
+    }
+    float3 w = p + r * hit - c;
+    float2 xy = float2(dot(w, xAxis), dot(w, yAxis));
+    float minHalf = min(size.x, size.y) * 0.5f;
+    float corner = minHalf * 0.42f;
+    float2 q = abs(xy) - (size * 0.5f - float2(corner, corner));
+    float sdf = length(max(q, 0.0f)) + min(max(q.x, q.y), 0.0f) - corner;
+    float aa = max(length(fwidth(xy)) * 1.35f, minHalf * 0.24f);
+    float core = 1.0f - smoothstep(-aa * 0.85f, aa * 1.18f, sdf);
+    float halo = exp(-max(0.0f, sdf + aa * 0.30f) / max(0.5f, minHalf * 0.46f));
+    float2 u = xy / max(float2(1.0f, 1.0f), size * 0.5f);
+    float falloff = clamp(1.0f - 0.18f * dot(u, u), 0.72f, 1.0f) * (0.88f + 0.12f * clamp(0.5f - xy.y / max(1.0f, size.y), 0.0f, 1.0f));
+    return (core * 0.86f + halo * 0.15f) * falloff;
+}
+
+// ============================================================================
+// 7. Iris Tissue Shading & Anterior Chamber Volumetric Raymarching
+// ============================================================================
+float3 ShadeIrisTissue(
+    float3 p,
+    float3 f,
+    float3 lk,
+    float3 lf,
+    float keyVis,
+    float fillVis,
+    float foot,
+    float lod,
+    FBioOcularParams params,
+    Texture2D StructureTex,
+    SamplerState StructureSampler,
+    Texture2D FiberTex,
+    SamplerState FiberSampler,
+    Texture2D PigmentTex,
+    SamplerState PigmentSampler,
+    Texture2D LutTex,
+    SamplerState LutSampler)
+{
+    float2 uv = IrisPolarUV(p, params.PupilRadiusMm);
+    float4 pigment = PigmentTex.SampleLevel(PigmentSampler, uv, lod);
+    float4 struc   = StructureTex.SampleLevel(StructureSampler, uv, lod);
+    float4 fiber   = FiberTex.SampleLevel(FiberSampler, uv, lod);
+
+    float tube = f.y;
+    float m = clamp(params.Melanin + (pigment.r - 0.50f) * 0.78f - tube * (0.018f + 0.050f * fiber.a) + pigment.b * 0.18f, 0.0f, 1.0f);
+    float scatter = clamp(0.16f + 0.56f * pigment.a + 0.17f * pigment.g + 0.20f * tube, 0.0f, 1.0f);
+    float3 diffuse = SampleKubelkaMunkLUT2D(LutTex, LutSampler, m, scatter, params.Amber + 0.25f * (pigment.g - 0.5f));
+
+    // Broadband scattering calibration for deep brown irises
+    float deep = smoothstep(0.48f, 0.92f, m);
+    float broad = dot(diffuse, float3(0.30f, 0.52f, 0.18f));
+    diffuse = lerp(diffuse, float3(1.03f, 1.0f, 0.99f) * broad * 1.25f, 0.78f * deep);
+    diffuse *= lerp(0.95f, 0.47f, m);
+    diffuse *= float3(1.0f, 1.0f - 0.17f * pigment.b, 1.0f - 0.29f * pigment.b);
+    diffuse *= 1.0f + 0.30f * (pigment.a - 0.48f) + 0.14f * (struc.a - 0.3f);
+
+    float3 normal = SampleIrisFieldNormal(p, clamp(foot * 0.60f, 0.016f, 0.065f), lod, params.PupilRadiusMm, params.IrisZ, StructureTex, StructureSampler, FiberTex, FiberSampler);
+    normal = normalize(lerp(normal, float3(0.0f, 0.0f, 1.0f), 0.17f + 0.12f * tube));
+
+    float fromSurface = max(0.0f, -f.z);
+    float ao = lerp(1.0f, 0.64f, smoothstep(0.05f, 0.31f, fromSurface));
+    float finish = 1.0f - 0.46f * smoothstep(0.83f, 1.03f, length(p.xy) / BIO_IR);
+    finish *= lerp(0.53f, 1.0f, smoothstep(0.002f, 0.116f, uv.y));
+
+    float3 light = float3(0.19f + 0.52f * params.Ambient, 0.19f + 0.52f * params.Ambient, 0.19f + 0.52f * params.Ambient) * ao;
+    light += params.KeyColor * (0.12f + 0.88f * max(0.0f, dot(normal, lk))) * params.KeyPower * 0.41f * keyVis;
+    light += params.FillColor * (0.15f + 0.85f * max(0.0f, dot(normal, lf))) * params.FillPower * 0.30f * fillVis;
+    return diffuse * light * finish * ao;
+}
+
+float3 RaymarchAnteriorIris(
+    float3 back,
+    float3 ray,
+    float foot,
+    float lod,
+    FBioOcularParams params,
+    Texture2D StructureTex,
+    SamplerState StructureSampler,
+    Texture2D FiberTex,
+    SamplerState FiberSampler,
+    Texture2D PigmentTex,
+    SamplerState PigmentSampler,
+    Texture2D LutTex,
+    SamplerState LutSampler,
+    Texture2D LashShadowTex,
+    SamplerState LashSampler)
+{
+    // Grazing ray guard against near-zero ray.z division
+    if (ray.z >= -0.045f)
+    {
+        return float3(0.024f, 0.015f, 0.012f);
+    }
+    float start = max(0.0f, (params.IrisZ + 0.34f - back.z) / ray.z);
+    float end   = (params.IrisZ - 1.45f - back.z) / ray.z;
+    float3 o = back + ray * start;
+    float far = end - start;
+    if (far <= 0.0f)
+    {
+        return float3(0.020f, 0.013f, 0.009f);
+    }
+
+    float3 lk = normalize(params.KeyPos - o);
+    float3 lf = normalize(params.FillPos - o);
+    float vis = EvalLidAndLashVisibility(o, lk, true, params, LashShadowTex, LashSampler);
+    float fillVis = EvalLidAndLashVisibility(o, lf, false, params, LashShadowTex, LashSampler);
+    float3 pupil = float3(0.008f, 0.0060f, 0.0052f) * (0.75f + 0.18f * params.Ambient);
+
+    if (max(length(o.xy), length((o + ray * far).xy)) < params.PupilRadiusMm - 0.04f)
+    {
+        return pupil;
+    }
+
+    int maxSteps = clamp(params.Steps, 1, BIO_MAX_STEPS);
+    float t = 0.0f;
+    float prev = 0.0f;
+    float3 f = float3(1.0f, 0.0f, 0.0f);
+    bool hit = false;
+
+    [loop]
+    for (int i = 0; i < BIO_MAX_STEPS; i++)
+    {
+        if (i >= maxSteps || t > far)
+        {
+            break;
+        }
+        float3 p = o + ray * t;
+        f = SampleIrisField(p, lod, params.PupilRadiusMm, params.IrisZ, StructureTex, StructureSampler, FiberTex, FiberSampler);
+        if (f.x <= 0.0055f)
+        {
+            hit = true;
+            break;
+        }
+        prev = t;
+        float rr = length(p.xy);
+        float advance = clamp(f.x * 0.73f, 0.009f, 0.13f);
+        if (rr < params.PupilRadiusMm - 0.06f)
+        {
+            advance = max(advance, min(0.33f, (params.PupilRadiusMm - rr) * 0.78f));
+        }
+        t += advance;
+    }
+
+    if (!hit)
+    {
+        if (length((o + ray * min(far, t)).xy) < params.PupilRadiusMm + 0.045f)
+        {
+            return pupil;
+        }
+        return float3(0.032f, 0.020f, 0.014f) * (0.60f + 0.40f * vis);
+    }
+
+    // 3-step bisection refinement
+    [unroll]
+    for (int b = 0; b < 3; b++)
+    {
+        float mid = (prev + t) * 0.5f;
+        if (SampleIrisField(o + ray * mid, lod, params.PupilRadiusMm, params.IrisZ, StructureTex, StructureSampler, FiberTex, FiberSampler).x > 0.0055f)
+        {
+            prev = mid;
+        }
+        else
+        {
+            t = mid;
+        }
+    }
+
+    float3 pHit = o + ray * t;
+    f = SampleIrisField(pHit, lod, params.PupilRadiusMm, params.IrisZ, StructureTex, StructureSampler, FiberTex, FiberSampler);
+    float3 shaded = ShadeIrisTissue(pHit, f, lk, lf, vis, fillVis, foot, lod, params, StructureTex, StructureSampler, FiberTex, FiberSampler, PigmentTex, PigmentSampler, LutTex, LutSampler);
+    return lerp(pupil, shaded, smoothstep(-foot, foot + 0.014f, length(pHit.xy) - params.PupilRadiusMm));
+}
+
+// ============================================================================
+// 8. Top-Level Ocular & Scleral Evaluation (Cornea + Tear Film + Meniscus)
+// ============================================================================
+float4 EvaluateBioOcularEye(
+    float3 eyePoint,
+    FBioOcularParams params,
+    Texture2D StructureTex,
+    SamplerState StructureSampler,
+    Texture2D FiberTex,
+    SamplerState FiberSampler,
+    Texture2D PigmentTex,
+    SamplerState PigmentSampler,
+    Texture2D LutTex,
+    SamplerState LutSampler,
+    Texture2D LashShadowTex,
+    SamplerState LashSampler)
+{
+    float3 dPersp = normalize(eyePoint - params.CameraPos);
+    float3 dOrtho = normalize(params.ViewDirection);
+    float3 d = normalize(lerp(dPersp, dOrtho, saturate(float(params.Orthographic))));
+
+    float3 before = eyePoint - d * 0.4f;
+    float tf = ConicRoot(before, d, params.ApexZ, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+    float3 front = (tf > 0.0f) ? (before + d * tf) : eyePoint;
+    float3 norm = ConicNormal(front, params.ApexZ, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+
+    // Front corneal refraction: Air (1.0) -> Cornea (1.376)
+    float3 g = refract(d, norm, BIO_IOR_AIR / BIO_IOR_CORNEA);
+    float tb = ConicRoot(front + g * 0.0004f, g, params.BackApexZ, BIO_CORNEA_BACK_R, 0.0f);
+    float3 back = front + g * (tb + 0.0004f);
+
+    float3 eyeColor = float3(0.041f, 0.030f, 0.026f);
+    float foot = clamp(length(fwidth(eyePoint.xy)) * 0.7f, 0.004f, 0.12f);
+
+    if (tb > 0.0f && back.z > (params.BackApexZ - BIO_CORNEA_BACK_R) && length(back.xy) < (BIO_LIMBUS + 0.009f))
+    {
+        // Posterior corneal refraction: Cornea (1.376) -> Aqueous Humor (1.336)
+        float3 backNorm = ConicNormal(back, params.BackApexZ, BIO_CORNEA_BACK_R, 0.0f);
+        float3 w = refract(g, backNorm, BIO_IOR_CORNEA / BIO_IOR_AQUEOUS);
+        float lod = max(0.0f, log2(foot / 0.024f) - 0.45f);
+        eyeColor = RaymarchAnteriorIris(back, w, foot, lod, params, StructureTex, StructureSampler, FiberTex, FiberSampler, PigmentTex, PigmentSampler, LutTex, LutSampler, LashShadowTex, LashSampler);
+    }
+
+    float3 reflected = reflect(d, norm);
+    float3 lk = normalize(params.KeyPos - front);
+    float fr = BioFresnel(dot(-d, norm), BIO_IOR_AQUEOUS);
+
+    // Tear film & post-blink meniscus wetness modulation
+    float tearFilm = saturate(params.TearFilm);
+    float meniscus = saturate(params.MeniscusWetness);
+    float blinkPulse = saturate(params.BlinkPulse);
+    float maxClosure = max(saturate(params.Closure), max(max(params.UpperLidL, params.UpperLidR), max(params.LowerLidL, params.LowerLidR)));
+    float openExposure = 1.0f - smoothstep(0.38f, 0.90f, maxClosure);
+
+    float env = 0.19f + 0.43f * smoothstep(-0.45f, 0.82f, mul(params.EyeToHead, reflected).y);
+    float3 reflectedLight = float3(0.14f, 0.16f, 0.19f) * env * params.Ambient;
+    float keyVis = EvalLidAndLashVisibility(front, lk, true, params, LashShadowTex, LashSampler);
+    float fillVis = EvalLidAndLashVisibility(front, normalize(params.FillPos - front), false, params, LashShadowTex, LashSampler);
+    float tearGain = lerp(0.78f, 1.18f, tearFilm) * (1.0f + 0.25f * blinkPulse) * openExposure;
+
+    reflectedLight += params.KeyColor * SoftboxPanel(front, reflected, params.KeyPos, params.KeyX, params.KeyY, params.KeySize) * params.KeyPower * 14.0f * keyVis * tearGain;
+    reflectedLight += params.FillColor * SoftboxPanel(front, reflected, params.FillPos, params.FillX, params.FillY, params.FillSize) * params.FillPower * 3.4f * fillVis * tearGain;
+
+    // Lower/upper lid margin concave tear meniscus shimmer band
+    float3 headFront = mul(params.EyeToHead, front);
+    float loMargin = LidHeight17(params.uLower, headFront.x);
+    float upMargin = LidHeight17(params.uUpper, headFront.x);
+    float seam = lerp(loMargin, upMargin, 0.27f);
+    loMargin = lerp(loMargin, seam, maxClosure);
+    float meniscusBand = exp(-pow((headFront.y - (loMargin + 0.28f)) / 0.26f, 2.0f));
+    float meniscusSpec = meniscusBand * (0.30f + 0.48f * tearFilm + 0.42f * meniscus + 0.38f * blinkPulse) * openExposure;
+    reflectedLight += (params.KeyColor * 0.72f + params.FillColor * 0.28f) * meniscusSpec * 1.45f * keyVis;
+
+    float limbalAlpha = 1.0f - smoothstep(5.26f, 5.79f, length(eyePoint.xy));
+    float outAlpha = clamp(limbalAlpha + fr * (1.0f - limbalAlpha), 0.001f, 1.0f);
+    float3 outRgb = (eyeColor * (1.0f - fr) * limbalAlpha + reflectedLight * fr) / outAlpha;
+    return float4(outRgb, outAlpha);
+}
+
+// Scleral episclera + limbal blend + autonomic ScleraVasodilation capillary perfusion
+float3 EvaluateBioSclera(
+    float3 scleraPoint,
+    float3 baseScleraRgb,
+    float veinMask,
+    float2 uv,
+    FBioOcularParams params)
+{
+    float r = length(scleraPoint.xy);
+    float episclera = smoothstep(9.8f, 6.0f, r) * step(4.0f, scleraPoint.z);
+    float3 col = baseScleraRgb * lerp(float3(1.0f, 1.0f, 1.0f), float3(1.015f, 1.008f, 1.002f), episclera);
+
+    float limbalInner = (1.0f - smoothstep(5.18f, 5.72f, r)) * step(4.0f, scleraPoint.z);
+    float limbalRing  = smoothstep(5.18f, 5.58f, r) * (1.0f - smoothstep(5.68f, 6.42f, r)) * step(4.0f, scleraPoint.z);
+    col = lerp(col, float3(0.048f, 0.035f, 0.028f), 0.72f * limbalInner + 0.24f * limbalRing);
+
+    // Autonomic ScleraVasodilation modulates capillary hyperemia along scleral veins
+    float vaso = clamp(params.ScleraVasodilation, -1.0f, 1.0f);
+    float peripheral = smoothstep(0.055f, 0.36f, saturate(uv.y));
+    float vesselWeight = saturate(veinMask) * 0.82f + peripheral * 0.14f;
+    float deltaV = vesselWeight * vaso * 0.55f;
+    float3 scleraHb = clamp(exp(-deltaV * float3(0.08f, 0.52f, 0.62f)), float3(0.68f, 0.68f, 0.68f), float3(1.12f, 1.12f, 1.12f));
+    col *= scleraHb;
+
+    float3 headP = mul(params.EyeToHead, scleraPoint);
+    float dRim = min(LidHeight17(params.uUpper, headP.x) - headP.y, headP.y - LidHeight17(params.uLower, headP.x));
+    float lidAO = lerp(0.28f, 1.0f, smoothstep(-0.3f, 2.8f, dRim));
+    return col * lidAO;
+}
+
+// ============================================================================
+// 9. MetaHuman Unified Eyeball Submesh Frame & Millimetre Coordinate Adapter
+// ============================================================================
+// Piecewise-linear polar normal profile measured from SKM_MHC_EastAsian_Host_FaceMesh
+// LOD0 eyeball UV rings (TexCoord[0] centered at anterior corneal apex (0.5, 0.5)).
+float BioMetaHumanNormalAlpha(float rho)
+{
+    const float r0 = 0.0000f, a0 = 0.0000f;
+    const float r1 = 0.0473f, a1 = 0.2412f;
+    const float r2 = 0.0829f, a2 = 0.4207f;
+    const float r3 = 0.1214f, a3 = 0.5578f;
+    const float r4 = 0.1619f, a4 = 0.6142f;
+    const float r5 = 0.1989f, a5 = 0.6598f;
+    const float r6 = 0.2450f, a6 = 0.7689f;
+    const float r7 = 0.2925f, a7 = 0.9171f;
+    const float r8 = 0.3338f, a8 = 1.1295f;
+    const float r9 = 0.3788f, a9 = 1.3260f;
+    const float r10 = 0.4121f, a10 = 1.5408f;
+
+    float a = a0;
+    a = (rho <= r1) ? lerp(a0, a1, saturate((rho - r0) / (r1 - r0))) : a;
+    a = (rho > r1 && rho <= r2) ? lerp(a1, a2, saturate((rho - r1) / (r2 - r1))) : a;
+    a = (rho > r2 && rho <= r3) ? lerp(a2, a3, saturate((rho - r2) / (r3 - r2))) : a;
+    a = (rho > r3 && rho <= r4) ? lerp(a3, a4, saturate((rho - r3) / (r4 - r3))) : a;
+    a = (rho > r4 && rho <= r5) ? lerp(a4, a5, saturate((rho - r4) / (r5 - r4))) : a;
+    a = (rho > r5 && rho <= r6) ? lerp(a5, a6, saturate((rho - r5) / (r6 - r5))) : a;
+    a = (rho > r6 && rho <= r7) ? lerp(a6, a7, saturate((rho - r6) / (r7 - r6))) : a;
+    a = (rho > r7 && rho <= r8) ? lerp(a7, a8, saturate((rho - r7) / (r8 - r7))) : a;
+    a = (rho > r8 && rho <= r9) ? lerp(a8, a9, saturate((rho - r8) / (r9 - r8))) : a;
+    a = (rho > r9) ? lerp(a9, a10 + 0.65f, saturate((rho - r9) / 0.10f)) : a;
+    return a;
+}
+
+void ReconstructMetaHumanOcularFrame(
+    float2 uv,
+    float lateralSign,
+    float uvLimbusRadius,
+    float3 vertexNormalWS,
+    float3 vertexTangentWS,
+    float3 cameraVectorWS,
+    out float3 outEyeLocalPosMm,
+    out float3 outViewDirLocal,
+    out float3 outExHeadWS,
+    out float3 outEyWS,
+    out float3 outEzWS)
+{
+    float sgn = (lateralSign >= 0.0f) ? 1.0f : -1.0f;
+    float du = uv.x - 0.5f;
+    float dv = 0.5f - uv.y;
+    float rho2 = du * du + dv * dv;
+    float rho = sqrt(rho2);
+
+    float limbusUv = max(0.08f, uvLimbusRadius);
+    float limbusZ = sqrt(BIO_GLOBE_RADIUS * BIO_GLOBE_RADIUS - BIO_LIMBUS * BIO_LIMBUS);
+    float apexZ = limbusZ + CorneaSag(BIO_LIMBUS, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+
+    float rMm = 0.0f;
+    float zMm = apexZ;
+    if (rho <= limbusUv)
+    {
+        rMm = (rho / limbusUv) * BIO_LIMBUS;
+        zMm = apexZ - CorneaSag(rMm, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+    }
+    else
+    {
+        float thetaLimbus = asin(BIO_LIMBUS / BIO_GLOBE_RADIUS);
+        float tSclera = saturate((rho - limbusUv) / max(0.05f, 0.4121f - limbusUv));
+        float theta = lerp(thetaLimbus, 0.5f * BIO_PI, tSclera);
+        rMm = BIO_GLOBE_RADIUS * sin(theta);
+        zMm = BIO_GLOBE_RADIUS * cos(theta);
+    }
+
+    float2 radialDir = (rho > 1e-6f) ? (float2(du * sgn, dv) / rho) : float2(1.0f, 0.0f);
+    outEyeLocalPosMm = float3(radialDir.x * rMm, radialDir.y * rMm, zMm);
+
+    float3 N = normalize(vertexNormalWS);
+    float3 T_proj = vertexTangentWS - N * dot(vertexTangentWS, N);
+    float tLen2 = dot(T_proj, T_proj);
+    float3 T = (tLen2 > 1e-8f) ? (T_proj * rsqrt(tLen2)) : normalize(cross(float3(0.0f, 0.0f, 1.0f), N));
+    float3 Vup = normalize(cross(T, N));
+
+    float alpha = BioMetaHumanNormalAlpha(rho);
+    float sinA = sin(alpha);
+    float cosA = cos(alpha);
+    float k1 = (rho > 1e-5f) ? (sinA / rho) : 5.099f;
+    float k2 = (rho2 > 1e-10f) ? ((1.0f - cosA) / rho2) : 13.00f;
+
+    float3 radialT = du * T + dv * Vup;
+    outEzWS = normalize(cosA * N - k1 * radialT);
+    outExHeadWS = T - (k2 * du) * radialT + (k1 * du) * N;
+    outExHeadWS = normalize(outExHeadWS - outEzWS * dot(outExHeadWS, outEzWS));
+    outEyWS = normalize(cross(outExHeadWS, outEzWS));
+
+    float3 ExLatWS = outExHeadWS * sgn;
+    float3 camDir = normalize(cameraVectorWS);
+    outViewDirLocal = normalize(float3(
+        dot(camDir, ExLatWS),
+        dot(camDir, outEyWS),
+        dot(camDir, outEzWS)));
+}
+
+float4 EvaluateBioOcularMetaHuman(
+    float2 uv,
+    float lateralSign,
+    float uvLimbusRadius,
+    float3 vertexNormalWS,
+    float3 vertexTangentWS,
+    float3 cameraVectorWS,
+    float pupilRadiusMm,
+    float pupilScale,
+    float melanin,
+    float amber,
+    float irisGain,
+    float scleraGain,
+    float catchlightGain,
+    float tearFilm,
+    float meniscusWetness,
+    float blinkPulse,
+    float upperLidL,
+    float upperLidR,
+    float lowerLidL,
+    float lowerLidR,
+    float closure,
+    float scleraVasodilation,
+    float steps,
+    Texture2D StructureTex,
+    SamplerState StructureSampler,
+    Texture2D FiberTex,
+    SamplerState FiberSampler,
+    Texture2D PigmentTex,
+    SamplerState PigmentSampler,
+    Texture2D LutTex,
+    SamplerState LutSampler,
+    Texture2D LashShadowTex,
+    SamplerState LashSampler,
+    Texture2D ScleraTex,
+    SamplerState ScleraSampler,
+    out float3 outBaseColor,
+    out float3 outEmissiveCatchlight,
+    out float outRoughness,
+    float3 irisBaseTint = 1.0f,
+    float3 scleraBaseTint = 1.0f)
+{
+    float sgn = (lateralSign >= 0.0f) ? 1.0f : -1.0f;
+    float3 eyePoint;
+    float3 viewToCam;
+    float3 exHeadWS;
+    float3 eyWS;
+    float3 ezWS;
+    ReconstructMetaHumanOcularFrame(
+        uv, sgn, uvLimbusRadius,
+        vertexNormalWS, vertexTangentWS, cameraVectorWS,
+        eyePoint, viewToCam, exHeadWS, eyWS, ezWS);
+
+    float3 exLatWS = exHeadWS * sgn;
+    float effPupilDiameterMm = clamp(pupilRadiusMm * 2.0f * max(0.35f, pupilScale), 1.8f, 8.5f);
+    FBioOcularParams P = MakeDefaultBioOcularParams(
+        effPupilDiameterMm, melanin, amber, tearFilm,
+        meniscusWetness, blinkPulse, closure, scleraVasodilation, (int)clamp(steps, 1.0f, 84.0f));
+
+    float eyeUpLid = (sgn >= 0.0f) ? upperLidL : upperLidR;
+    float eyeLoLid = (sgn >= 0.0f) ? lowerLidL : lowerLidR;
+    P.UpperLidL = eyeUpLid;
+    P.UpperLidR = eyeUpLid;
+    P.LowerLidL = eyeLoLid;
+    P.LowerLidR = eyeLoLid;
+
+    P.CameraPos = eyePoint + viewToCam * 80.0f;
+    P.ViewDirection = -viewToCam;
+
+    // Transform consistent studio Key & Fill softboxes from UE5 World Space (+X forward to cam, -Y viewer-right, +Z up)
+    // into each eyeball's optical frame so both eyes share coherent non-mirrored studio catchlights during gaze rotation.
+    float3 keyPosWS  = float3(46.0f, -15.5f, 21.5f);
+    float3 fillPosWS = float3(44.0f,  26.0f, -8.0f);
+    float3 panelRightWS = float3(0.0f, -1.0f, 0.0f);
+    float3 panelUpWS    = float3(0.0f,  0.0f, 1.0f);
+
+    P.KeyPos  = float3(dot(keyPosWS,  exLatWS), dot(keyPosWS,  eyWS), dot(keyPosWS,  ezWS));
+    P.FillPos = float3(dot(fillPosWS, exLatWS), dot(fillPosWS, eyWS), dot(fillPosWS, ezWS));
+
+    float3 panelX = normalize(float3(dot(panelRightWS, exLatWS), dot(panelRightWS, eyWS), dot(panelRightWS, ezWS))) * sgn;
+    float3 panelY = normalize(float3(dot(panelUpWS,    exLatWS), dot(panelUpWS,    eyWS), dot(panelUpWS,    ezWS)));
+    panelY = normalize(panelY - panelX * dot(panelY, panelX));
+    P.KeyX  = panelX;
+    P.KeyY  = panelY;
+    P.FillX = panelX;
+    P.FillY = panelY;
+    P.KeySize  = float2(10.5f, 7.5f);
+    P.FillSize = float2(7.5f,  6.5f);
+
+    // Map optical space -> head space (+X head horizontal, +Y head up, +Z head forward) for lid/lash visibility
+    float3 headRightWS = float3(0.0f, -1.0f, 0.0f);
+    float3 headUpWS    = float3(0.0f,  0.0f, 1.0f);
+    float3 headFwdWS   = float3(1.0f,  0.0f, 0.0f);
+    P.EyeToHead = float3x3(
+        dot(headRightWS, exLatWS), dot(headRightWS, eyWS), dot(headRightWS, ezWS),
+        dot(headUpWS,    exLatWS), dot(headUpWS,    eyWS), dot(headUpWS,    ezWS),
+        dot(headFwdWS,   exLatWS), dot(headFwdWS,   eyWS), dot(headFwdWS,   ezWS));
+
+    // Dual-interface corneal refraction + 84-step anterior iris raymarch
+    float3 d = -viewToCam;
+    float3 before = eyePoint - d * 0.4f;
+    float tf = ConicRoot(before, d, P.ApexZ, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+    float3 front = (tf > 0.0f) ? (before + d * tf) : eyePoint;
+    float3 norm = ConicNormal(front, P.ApexZ, BIO_CORNEA_FRONT_R, BIO_CORNEA_FRONT_Q);
+
+    float3 g = refract(d, norm, BIO_IOR_AIR / BIO_IOR_CORNEA);
+    float tb = ConicRoot(front + g * 0.0004f, g, P.BackApexZ, BIO_CORNEA_BACK_R, 0.0f);
+    float3 back = front + g * (tb + 0.0004f);
+
+    float3 pupilFloor = float3(0.008f, 0.0060f, 0.0052f) * (0.75f + 0.18f * P.Ambient);
+    float3 rawIris = float3(0.028f, 0.018f, 0.013f);
+    float foot = clamp(length(fwidth(eyePoint.xy)) * 0.65f, 0.004f, 0.09f);
+
+    if (tb > 0.0f && back.z > (P.BackApexZ - BIO_CORNEA_BACK_R) && length(back.xy) < (BIO_LIMBUS + 0.02f))
+    {
+        float3 backNorm = ConicNormal(back, P.BackApexZ, BIO_CORNEA_BACK_R, 0.0f);
+        float3 w = refract(g, backNorm, BIO_IOR_CORNEA / BIO_IOR_AQUEOUS);
+        float lod = max(0.0f, log2(foot / 0.024f) - 0.55f);
+        rawIris = RaymarchAnteriorIris(
+            back, w, foot, lod, P,
+            StructureTex, StructureSampler,
+            FiberTex, FiberSampler,
+            PigmentTex, PigmentSampler,
+            LutTex, LutSampler,
+            LashShadowTex, LashSampler);
+    }
+
+    // Tint the light scattered by the iris stroma. Corneal reflections and the pupil remain independent.
+    float3 stromaExcess = max(float3(0.0f, 0.0f, 0.0f), rawIris - pupilFloor * 1.08f);
+    float3 espressoWarmth = lerp(float3(1.0f, 1.0f, 1.0f), float3(1.24f, 0.78f, 0.46f), saturate(amber));
+    float3 calibratedIris = float3(0.0008f, 0.0006f, 0.0005f) + stromaExcess * espressoWarmth * max(0.05f, irisGain) * irisBaseTint;
+
+    // Scleral atlas + dark East Asian limbal ring + autonomic ScleraVasodilation
+    float rEye = length(eyePoint.xy);
+    float2 scleraUv = float2(
+        frac(atan2(eyePoint.y, eyePoint.x) / (2.0f * BIO_PI) + 1.0f),
+        saturate((rEye - BIO_LIMBUS) / max(1e-4f, BIO_GLOBE_RADIUS - BIO_LIMBUS)));
+    float4 scleraSample = ScleraTex.SampleLevel(ScleraSampler, scleraUv, 0.0f);
+    float veinMask = saturate((scleraSample.r - scleraSample.g - 0.045f) * 2.4f);
+
+    float vaso = clamp(P.ScleraVasodilation, -1.0f, 1.0f);
+    float peripheral = smoothstep(0.06f, 0.42f, saturate(scleraUv.y));
+    float deltaV = (veinMask * 0.75f + peripheral * 0.12f) * vaso * 0.50f;
+    float3 scleraHb = clamp(exp(-deltaV * float3(0.08f, 0.52f, 0.62f)), float3(0.72f, 0.72f, 0.72f), float3(1.10f, 1.10f, 1.10f));
+    float3 scleraCol = scleraSample.rgb * scleraHb * max(0.1f, scleraGain) * scleraBaseTint;
+
+    // Natural anatomical limbal transition ring (smooth dark espresso-slate border at r = 5.00..6.20 mm)
+    float limbalRing = smoothstep(4.85f, 5.48f, rEye) * (1.0f - smoothstep(5.62f, 6.32f, rEye));
+    scleraCol = lerp(scleraCol, scleraCol * float3(0.14f, 0.10f, 0.08f), 0.78f * limbalRing);
+
+    // Subtle head-space palpebral socket AO (upper lash-line shadow + medial/lateral canthus rounding)
+    float3 headPt = mul(P.EyeToHead, eyePoint);
+    float upperSocketAO = lerp(1.0f, 0.46f, smoothstep(1.6f, 5.4f, headPt.y));
+    float lowerSocketAO = lerp(1.0f, 0.76f, smoothstep(-2.4f, -5.2f, headPt.y));
+    float cornerSocketAO = lerp(1.0f, 0.68f, smoothstep(6.8f, 11.4f, abs(headPt.x)));
+    float socketAO = upperSocketAO * lowerSocketAO * cornerSocketAO;
+    scleraCol *= socketAO;
+
+    float limbalAlpha = 1.0f - smoothstep(5.30f, 5.82f, rEye);
+    float fr = BioFresnel(dot(-d, norm), BIO_IOR_CORNEA);
+    float irisSocketAO = lerp(1.0f, 0.62f, smoothstep(2.2f, 5.6f, headPt.y));
+    outBaseColor = clamp(lerp(scleraCol, calibratedIris * irisSocketAO * (1.0f - fr * 0.55f), limbalAlpha), 0.0f, 0.95f);
+
+    // Analytical dual-cornea softbox catchlight & wet tear-meniscus shimmer
+    float3 reflected = reflect(d, norm);
+    float maxClosure = max(saturate(P.Closure), max(eyeUpLid, eyeLoLid));
+    float openExposure = 1.0f - smoothstep(0.38f, 0.90f, maxClosure);
+    float keyVis = EvalLidAndLashVisibility(front, normalize(P.KeyPos - front), true, P, LashShadowTex, LashSampler);
+    float fillVis = EvalLidAndLashVisibility(front, normalize(P.FillPos - front), false, P, LashShadowTex, LashSampler);
+    float tearGain = lerp(0.80f, 1.20f, saturate(P.TearFilm)) * (1.0f + 0.25f * saturate(P.BlinkPulse)) * openExposure;
+
+    float keyPanel = SoftboxPanel(front, reflected, P.KeyPos, P.KeyX, P.KeyY, P.KeySize);
+    float fillPanel = SoftboxPanel(front, reflected, P.FillPos, P.FillX, P.FillY, P.FillSize);
+    float3 catchRgb = P.KeyColor * keyPanel * P.KeyPower * 12.0f * keyVis * tearGain
+                    + P.FillColor * fillPanel * P.FillPower * 2.8f * fillVis * tearGain;
+
+    float3 headFront = mul(P.EyeToHead, front);
+    float loMargin = lerp(LidHeight17(P.uLower, headFront.x), LidHeight17(P.uUpper, headFront.x), 0.27f * maxClosure);
+    float meniscusBand = exp(-pow((headFront.y - (loMargin + 0.30f)) / 0.26f, 2.0f));
+    float meniscusSpec = meniscusBand * (0.24f + 0.42f * saturate(P.TearFilm) + 0.38f * saturate(P.MeniscusWetness) + 0.35f * saturate(P.BlinkPulse)) * openExposure;
+    catchRgb += (P.KeyColor * 0.72f + P.FillColor * 0.28f) * meniscusSpec * 1.15f * keyVis;
+
+    float corneaCatchMask = smoothstep(9.2f, 5.2f, rEye);
+    outEmissiveCatchlight = catchRgb * fr * max(0.0f, catchlightGain) * corneaCatchMask;
+
+    float corneaWetRough = lerp(0.055f, 0.018f, saturate(P.TearFilm));
+    float scleraWetRough = lerp(0.14f, 0.075f, saturate(P.TearFilm));
+    outRoughness = lerp(scleraWetRough, corneaWetRough, limbalAlpha);
+
+    // The studio HDRI is in world space. Trace its reflection off the same corneal surface as the softboxes.
+    float3 reflectedWS = normalize(exLatWS * reflected.x + eyWS * reflected.y + ezWS * reflected.z);
+    float roomVisibility = EvalLidAndLashVisibility(front, reflected, true, P, LashShadowTex, LashSampler);
+    return float4(reflectedWS, fr * corneaCatchMask * openExposure * roomVisibility);
+}
+
+#endif // BIO_OCULAR_EYE_USH

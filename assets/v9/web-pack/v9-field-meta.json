@@ -1,0 +1,818 @@
+{
+  "schema": 1,
+  "resolution": "colab_80k",
+  "n_tets": 70578,
+  "n_surf": 4078,
+  "head_count": 225668,
+  "brow_count": 121586,
+  "teeth_count": 10630,
+  "model_config": {
+    "input_dim": 92,
+    "disp_rank": 128,
+    "strain_rank": 96,
+    "width": 384,
+    "depth": 4
+  },
+  "basis_disp_scale": 6.340637588885159e-06,
+  "basis_strain_scale": 9.022928460798974e-06,
+  "tmj_hinge_mm": [
+    0.0,
+    -26.5,
+    -36.0
+  ],
+  "head_world_from_local": [
+    [
+      1061.682373046875,
+      0.0,
+      0.0,
+      -0.06578333675861359
+    ],
+    [
+      0.0,
+      -0.00032163271373478707,
+      -1061.6823367070053,
+      -316.7635192871094
+    ],
+    [
+      0.0,
+      1061.6823367070053,
+      -0.00032163271373478707,
+      -103.9874496459961
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "head_local_from_world": [
+    [
+      0.0009419012930676663,
+      0.0,
+      0.0,
+      6.196140995524388e-05
+    ],
+    [
+      0.0,
+      -2.8534550199703787e-10,
+      0.0009419013253075154,
+      0.09794582624986682
+    ],
+    [
+      -0.0,
+      -0.0009419013253075154,
+      -2.8534550199703787e-10,
+      -0.29836000829795206
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "brows_world_from_local": [
+    [
+      1061.682373046875,
+      0.0,
+      0.0,
+      -0.06578333675861359
+    ],
+    [
+      0.0,
+      -0.00032163271373478707,
+      -1061.6823367070053,
+      -316.7635192871094
+    ],
+    [
+      0.0,
+      1061.6823367070053,
+      -0.00032163271373478707,
+      -103.9874496459961
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "brows_local_from_world": [
+    [
+      0.0009419012930676663,
+      0.0,
+      0.0,
+      6.196140995524388e-05
+    ],
+    [
+      0.0,
+      -2.8534550199703787e-10,
+      0.0009419013253075154,
+      0.09794582624986682
+    ],
+    [
+      -0.0,
+      -0.0009419013253075154,
+      -2.8534550199703787e-10,
+      -0.29836000829795206
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "teeth_world_from_local": [
+    [
+      1061.682373046875,
+      0.0,
+      0.0,
+      -0.06578333675861359
+    ],
+    [
+      0.0,
+      -0.00032163271373478707,
+      -1061.6823367070053,
+      -316.7635192871094
+    ],
+    [
+      0.0,
+      1061.6823367070053,
+      -0.00032163271373478707,
+      -103.9874496459961
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "teeth_local_from_world": [
+    [
+      0.0009419012930676663,
+      0.0,
+      0.0,
+      6.196140995524388e-05
+    ],
+    [
+      0.0,
+      -2.8534550199703787e-10,
+      0.0009419013253075154,
+      0.09794582624986682
+    ],
+    [
+      -0.0,
+      -0.0009419013253075154,
+      -2.8534550199703787e-10,
+      -0.29836000829795206
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "tongue_world_from_local": [
+    [
+      1061.682373046875,
+      0.0,
+      0.0,
+      -0.06578333675861359
+    ],
+    [
+      0.0,
+      -0.00032163271373478707,
+      -1061.6823367070053,
+      -316.7635192871094
+    ],
+    [
+      0.0,
+      1061.6823367070053,
+      -0.00032163271373478707,
+      -103.9874496459961
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "tongue_local_from_world": [
+    [
+      0.0009419012930676663,
+      0.0,
+      0.0,
+      6.196140995524388e-05
+    ],
+    [
+      0.0,
+      -2.8534550199703787e-10,
+      0.0009419013253075154,
+      0.09794582624986682
+    ],
+    [
+      -0.0,
+      -0.0009419013253075154,
+      -2.8534550199703787e-10,
+      -0.29836000829795206
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "muscle_names": [
+    "frontalis_medial_L",
+    "frontalis_medial_R",
+    "frontalis_lateral_L",
+    "frontalis_lateral_R",
+    "corrugator_supercilii_L",
+    "corrugator_supercilii_R",
+    "procerus",
+    "orbicularis_oculi_orbital_L",
+    "orbicularis_oculi_orbital_R",
+    "orbicularis_oculi_palpebral_L",
+    "orbicularis_oculi_palpebral_R",
+    "zygomaticus_major_L",
+    "zygomaticus_major_R",
+    "zygomaticus_minor_L",
+    "zygomaticus_minor_R",
+    "levator_labii_sup_alaeque_nasi_L",
+    "levator_labii_sup_alaeque_nasi_R",
+    "levator_labii_superioris_L",
+    "levator_labii_superioris_R",
+    "nasalis_L",
+    "nasalis_R",
+    "orbicularis_oris_upper_L",
+    "orbicularis_oris_upper_R",
+    "orbicularis_oris_lower_L",
+    "orbicularis_oris_lower_R",
+    "levator_anguli_oris_L",
+    "levator_anguli_oris_R",
+    "risorius_L",
+    "risorius_R",
+    "buccinator_L",
+    "buccinator_R",
+    "depressor_anguli_oris_L",
+    "depressor_anguli_oris_R",
+    "depressor_labii_inferioris_L",
+    "depressor_labii_inferioris_R",
+    "mentalis_L",
+    "mentalis_R",
+    "masseter_L",
+    "masseter_R",
+    "digastric_jaw_open",
+    "lateral_pterygoid_protrude",
+    "platysma_L",
+    "platysma_R"
+  ],
+  "muscle_tau_act": [
+    0.075,
+    0.075,
+    0.075,
+    0.075,
+    0.065,
+    0.065,
+    0.07,
+    0.055,
+    0.055,
+    0.032,
+    0.032,
+    0.065,
+    0.065,
+    0.065,
+    0.065,
+    0.06,
+    0.06,
+    0.06,
+    0.06,
+    0.055,
+    0.055,
+    0.042,
+    0.042,
+    0.042,
+    0.042,
+    0.058,
+    0.058,
+    0.055,
+    0.055,
+    0.05,
+    0.05,
+    0.062,
+    0.062,
+    0.05,
+    0.05,
+    0.06,
+    0.06,
+    0.075,
+    0.075,
+    0.055,
+    0.065,
+    0.085,
+    0.085
+  ],
+  "muscle_tau_rel": [
+    0.13,
+    0.13,
+    0.13,
+    0.13,
+    0.12,
+    0.12,
+    0.125,
+    0.095,
+    0.095,
+    0.055,
+    0.055,
+    0.115,
+    0.115,
+    0.115,
+    0.115,
+    0.105,
+    0.105,
+    0.105,
+    0.105,
+    0.095,
+    0.095,
+    0.072,
+    0.072,
+    0.072,
+    0.072,
+    0.1,
+    0.1,
+    0.095,
+    0.095,
+    0.088,
+    0.088,
+    0.115,
+    0.115,
+    0.085,
+    0.085,
+    0.11,
+    0.11,
+    0.13,
+    0.13,
+    0.095,
+    0.11,
+    0.15,
+    0.15
+  ],
+  "data_file": "v9-field-data.bin",
+  "data_bytes": 13178560,
+  "data_sha256": "eab739f525dff25f31fa80d79a97f8a4359e10f116f102d66895e40718b38a9f",
+  "train_metrics": {
+    "status": "PASS",
+    "device": "cuda",
+    "n_samples_total": 36375,
+    "n_train": 32737,
+    "n_val": 3638,
+    "n_surf": 4078,
+    "disp_rank": 128,
+    "strain_rank": 96,
+    "svd_disp_var_explained": 0.99999,
+    "svd_strain_var_explained": 0.99965,
+    "val_disp_rms_mm": 0.233,
+    "val_disp_p99_mm": 0.7427,
+    "val_strain_mae": 0.00142,
+    "exact_rest_zero_err": 0.0,
+    "onnx_cpu_latency_ms": 0.055,
+    "training_wall_s": 62.21,
+    "artifacts": {
+      "pt": "/content/drive/MyDrive/colab/actor-studio-v9/models/v9-soft-tissue-field.pt",
+      "onnx": "/content/drive/MyDrive/colab/actor-studio-v9/models/v9-soft-tissue-field.onnx",
+      "basis_fp16": "/content/drive/MyDrive/colab/actor-studio-v9/models/v9-soft-tissue-basis.npz"
+    }
+  },
+  "sections": {
+    "in_scale": {
+      "offset": 0,
+      "count": 92,
+      "shape": [
+        92
+      ],
+      "dtype": "<f4"
+    },
+    "in_proj_w": {
+      "offset": 368,
+      "count": 35328,
+      "shape": [
+        384,
+        92
+      ],
+      "dtype": "<f4"
+    },
+    "in_proj_b": {
+      "offset": 141680,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_fc1_weight": {
+      "offset": 143216,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_fc1_bias": {
+      "offset": 733040,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_norm1_weight": {
+      "offset": 734576,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_norm1_bias": {
+      "offset": 736112,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_fc2_weight": {
+      "offset": 737648,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_fc2_bias": {
+      "offset": 1327472,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_norm2_weight": {
+      "offset": 1329008,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b0_norm2_bias": {
+      "offset": 1330544,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_fc1_weight": {
+      "offset": 1332080,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_fc1_bias": {
+      "offset": 1921904,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_norm1_weight": {
+      "offset": 1923440,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_norm1_bias": {
+      "offset": 1924976,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_fc2_weight": {
+      "offset": 1926512,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_fc2_bias": {
+      "offset": 2516336,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_norm2_weight": {
+      "offset": 2517872,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b1_norm2_bias": {
+      "offset": 2519408,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_fc1_weight": {
+      "offset": 2520944,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_fc1_bias": {
+      "offset": 3110768,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_norm1_weight": {
+      "offset": 3112304,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_norm1_bias": {
+      "offset": 3113840,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_fc2_weight": {
+      "offset": 3115376,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_fc2_bias": {
+      "offset": 3705200,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_norm2_weight": {
+      "offset": 3706736,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b2_norm2_bias": {
+      "offset": 3708272,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_fc1_weight": {
+      "offset": 3709808,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_fc1_bias": {
+      "offset": 4299632,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_norm1_weight": {
+      "offset": 4301168,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_norm1_bias": {
+      "offset": 4302704,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_fc2_weight": {
+      "offset": 4304240,
+      "count": 147456,
+      "shape": [
+        384,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_fc2_bias": {
+      "offset": 4894064,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_norm2_weight": {
+      "offset": 4895600,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "b3_norm2_bias": {
+      "offset": 4897136,
+      "count": 384,
+      "shape": [
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "head_disp_w": {
+      "offset": 4898672,
+      "count": 49152,
+      "shape": [
+        128,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "head_disp_b": {
+      "offset": 5095280,
+      "count": 128,
+      "shape": [
+        128
+      ],
+      "dtype": "<f4"
+    },
+    "head_strain_w": {
+      "offset": 5095792,
+      "count": 36864,
+      "shape": [
+        96,
+        384
+      ],
+      "dtype": "<f4"
+    },
+    "head_strain_b": {
+      "offset": 5243248,
+      "count": 96,
+      "shape": [
+        96
+      ],
+      "dtype": "<f4"
+    },
+    "basis_disp_i16": {
+      "offset": 5243632,
+      "count": 1565952,
+      "shape": [
+        128,
+        12234
+      ],
+      "dtype": "<i2"
+    },
+    "basis_strain_i16": {
+      "offset": 8375536,
+      "count": 1174464,
+      "shape": [
+        96,
+        12234
+      ],
+      "dtype": "<i2"
+    },
+    "surf_langer": {
+      "offset": 10724464,
+      "count": 12234,
+      "shape": [
+        4078,
+        3
+      ],
+      "dtype": "<f4"
+    },
+    "surf_vascular": {
+      "offset": 10773400,
+      "count": 4078,
+      "shape": [
+        4078
+      ],
+      "dtype": "<f4"
+    },
+    "bind_v8_idx": {
+      "offset": 10789712,
+      "count": 91004,
+      "shape": [
+        91004
+      ],
+      "dtype": "<u4"
+    },
+    "bind_tri_vid": {
+      "offset": 11153728,
+      "count": 273012,
+      "shape": [
+        91004,
+        3
+      ],
+      "dtype": "<u2"
+    },
+    "bind_bary_u16": {
+      "offset": 11699752,
+      "count": 273012,
+      "shape": [
+        91004,
+        3
+      ],
+      "dtype": "<u2"
+    },
+    "bind_blend_u16": {
+      "offset": 12245776,
+      "count": 91004,
+      "shape": [
+        91004
+      ],
+      "dtype": "<u2"
+    },
+    "lower_oral_idx": {
+      "offset": 12427784,
+      "count": 0,
+      "shape": [
+        0
+      ],
+      "dtype": "<u4"
+    },
+    "lower_teeth_idx": {
+      "offset": 12427784,
+      "count": 5315,
+      "shape": [
+        5315
+      ],
+      "dtype": "<u4"
+    },
+    "brow_vid": {
+      "offset": 12449044,
+      "count": 121586,
+      "shape": [
+        121586
+      ],
+      "dtype": "<u2"
+    },
+    "brow_weight": {
+      "offset": 12692216,
+      "count": 121586,
+      "shape": [
+        121586
+      ],
+      "dtype": "<f4"
+    }
+  }
+}

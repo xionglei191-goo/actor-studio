@@ -1,0 +1,2756 @@
+{
+  "BlenderVersion": "5.2.3 LTS",
+  "operation": "CPU-only datablock inspection; auto-execution disabled; source scenes never saved.",
+  "originalScene": {
+    "objects": 17,
+    "meshes": [
+      {
+        "object": "Brows",
+        "mesh": "Brows",
+        "vertices": 121586,
+        "faces": 87922,
+        "polygonsByVertexCount": {
+          "4": 87922
+        },
+        "trianglesWhenTriangulated": 175844,
+        "UVLayers": [],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -5.8508687019348145,
+            -12.737591743469238,
+            30.535018920898438
+          ],
+          [
+            5.741885662078857,
+            -8.40639591217041,
+            32.378204345703125
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          11.592754364013672,
+          4.331195831298828,
+          1.8431854248046875
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Brows"
+        ]
+      },
+      {
+        "object": "Eye Wet",
+        "mesh": "Eye Wet",
+        "vertices": 478,
+        "faces": 394,
+        "polygonsByVertexCount": {
+          "4": 394
+        },
+        "trianglesWhenTriangulated": 788,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -4.371761322021484,
+            -11.437145233154297,
+            29.35466957092285
+          ],
+          [
+            4.366939067840576,
+            -10.453254699707031,
+            30.378690719604492
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          8.73870038986206,
+          0.9838905334472656,
+          1.0240211486816406
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Eye Wet"
+        ]
+      },
+      {
+        "object": "Head",
+        "mesh": "Head",
+        "vertices": 12466,
+        "faces": 12410,
+        "polygonsByVertexCount": {
+          "4": 12410
+        },
+        "trianglesWhenTriangulated": 24820,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -11.837166786193848,
+            -14.802775382995605,
+            5.689512729644775
+          ],
+          [
+            11.685123443603516,
+            7.167099952697754,
+            39.67655944824219
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          23.522290229797363,
+          21.96987533569336,
+          33.98704671859741
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Material.001"
+        ]
+      },
+      {
+        "object": "Lashes",
+        "mesh": "Lashes",
+        "vertices": 50120,
+        "faces": 36195,
+        "polygonsByVertexCount": {
+          "4": 36195
+        },
+        "trianglesWhenTriangulated": 72390,
+        "UVLayers": [],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -4.884207248687744,
+            -12.203621864318848,
+            28.923593521118164
+          ],
+          [
+            4.909150123596191,
+            -10.379154205322266,
+            30.815908432006836
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          9.793357372283936,
+          1.824467658996582,
+          1.8923149108886719
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Brows"
+        ]
+      },
+      {
+        "object": "Lens Left",
+        "mesh": "Lens Left",
+        "vertices": 1666,
+        "faces": 1664,
+        "polygonsByVertexCount": {
+          "4": 1664
+        },
+        "trianglesWhenTriangulated": 3328,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            1.4448366165161133,
+            -11.396306037902832,
+            28.290416717529297
+          ],
+          [
+            4.50140380859375,
+            -8.21289348602295,
+            31.347108840942383
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          3.0565671920776367,
+          3.183412551879883,
+          3.056692123413086
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Lens Left"
+        ]
+      },
+      {
+        "object": "Lens Right",
+        "mesh": "Lens Right",
+        "vertices": 1666,
+        "faces": 1664,
+        "polygonsByVertexCount": {
+          "4": 1664
+        },
+        "trianglesWhenTriangulated": 3328,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -4.4964423179626465,
+            -11.385467529296875,
+            28.31731605529785
+          ],
+          [
+            -1.4250105619430542,
+            -8.183714866638184,
+            31.389142990112305
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          3.0714317560195923,
+          3.2017526626586914,
+          3.071826934814453
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Lens Left"
+        ]
+      },
+      {
+        "object": "Realtime Eyeball Left",
+        "mesh": "Realtime Eyeball Left",
+        "vertices": 1666,
+        "faces": 1664,
+        "polygonsByVertexCount": {
+          "4": 1664
+        },
+        "trianglesWhenTriangulated": 3328,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            1.4556736946105957,
+            -11.385010719299316,
+            28.301258087158203
+          ],
+          [
+            4.49056339263916,
+            -8.224178314208984,
+            31.336273193359375
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          3.0348896980285645,
+          3.160832405090332,
+          3.035015106201172
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Realtime Eyeball Left"
+        ]
+      },
+      {
+        "object": "Realtime Eyeball Right",
+        "mesh": "Realtime Eyeball Right",
+        "vertices": 1666,
+        "faces": 1664,
+        "polygonsByVertexCount": {
+          "4": 1664
+        },
+        "trianglesWhenTriangulated": 3328,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -4.485176086425781,
+            -11.3737211227417,
+            28.328584671020508
+          ],
+          [
+            -1.4362766742706299,
+            -8.19545841217041,
+            31.37787628173828
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          3.0488994121551514,
+          3.178262710571289,
+          3.0492916107177734
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Realtime Eyeball Left"
+        ]
+      },
+      {
+        "object": "Teeth",
+        "mesh": "Teeth",
+        "vertices": 9846,
+        "faces": 9744,
+        "polygonsByVertexCount": {
+          "4": 9744
+        },
+        "trianglesWhenTriangulated": 19488,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -3.785886287689209,
+            -12.268099784851074,
+            21.75546646118164
+          ],
+          [
+            4.070146083831787,
+            -6.088616371154785,
+            25.463394165039062
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          7.856032371520996,
+          6.179483413696289,
+          3.707927703857422
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Teeth"
+        ]
+      },
+      {
+        "object": "Tongue",
+        "mesh": "Tongue",
+        "vertices": 933,
+        "faces": 912,
+        "polygonsByVertexCount": {
+          "4": 912
+        },
+        "trianglesWhenTriangulated": 1824,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -2.2868430614471436,
+            -11.242639541625977,
+            22.034399032592773
+          ],
+          [
+            2.4562971591949463,
+            -4.647045135498047,
+            24.795042037963867
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          4.74314022064209,
+          6.59559440612793,
+          2.7606430053710938
+        ],
+        "worldMatrix": [
+          [
+            100.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.6292067812173627e-05,
+            -100.0,
+            0.0
+          ],
+          [
+            0.0,
+            100.0,
+            -1.6292067812173627e-05,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [
+          {
+            "type": "SUBSURF",
+            "name": "Subdivision",
+            "viewLevels": 2,
+            "renderLevels": 2
+          }
+        ],
+        "materials": [
+          "Tongue"
+        ]
+      }
+    ],
+    "armatures": [],
+    "actions": [],
+    "shapeKeyDatablocks": [],
+    "unitSystem": "METRIC",
+    "unitScaleLength": 1.0,
+    "displayLengthUnit": "CENTIMETERS",
+    "materialGraphs": {
+      "Brows": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Base Color": [
+                0.10293853282928467,
+                0.10293853282928467,
+                0.10293853282928467,
+                1.0
+              ],
+              "Metallic": 1.0,
+              "Roughness": 1.0,
+              "IOR": 1.4500000476837158,
+              "Alpha": 0.7212121486663818,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 0.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.05000000074505806,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular IOR Level": 1.0,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Normal Map",
+            "label": "Normal/Map",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0,
+              "Color": [
+                0.5,
+                0.5,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ]
+        ]
+      },
+      "Dots Stroke": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "Versioning: Use Nodes was removed",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Base Color": [
+                0.800000011920929,
+                0.800000011920929,
+                0.800000011920929,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.4000000059604645,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Thin Wall": false,
+              "Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 0.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.004999999888241291,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular IOR Level": 0.5,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Strength": 0.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Material Output.001",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Diffuse BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfDiffuse"
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Diffuse BSDF",
+            "BSDF",
+            "Material Output.001",
+            "Surface"
+          ]
+        ]
+      },
+      "Eye Wet": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.001",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Base Color": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.2030302882194519,
+              "IOR": 1.4500000476837158,
+              "Alpha": 0.10000000149011612,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 0.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.05000000074505806,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Bright/Contrast",
+            "label": "",
+            "type": "ShaderNodeBrightContrast"
+          },
+          {
+            "name": "Image Texture",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Eye_Wet.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Normal Map",
+            "label": "Normal/Map",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0,
+              "Color": [
+                0.5,
+                0.5,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ],
+          [
+            "Bright/Contrast",
+            "Color",
+            "Principled BSDF",
+            "Specular IOR Level"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Bright/Contrast",
+            "Color"
+          ]
+        ]
+      },
+      "Lens Left": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Base Color": [
+                0.5,
+                0.5,
+                0.5,
+                1.0
+              ],
+              "Metallic": 1.0,
+              "Roughness": 0.06363636255264282,
+              "IOR": 1.4500000476837158,
+              "Alpha": 0.10000002384185791,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 0.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.05000000074505806,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular IOR Level": 1.0,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Normal Map",
+            "label": "Normal/Map",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0
+            }
+          },
+          {
+            "name": "Image Texture",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Lens_Normal.jpg",
+            "imageColorSpace": "Non-Color"
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Normal Map",
+            "Color"
+          ]
+        ]
+      },
+      "Material.001": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.002",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.001",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.003",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.004",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Image Texture.004",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Face_Scatter map.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Mix.001",
+            "label": "",
+            "type": "ShaderNodeMix",
+            "blend_type": "MIX",
+            "data_type": "RGBA",
+            "defaults": {
+              "Factor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "A": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "B": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "name": "Image Texture",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Face_Specular.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Hue Saturation Value",
+            "label": "",
+            "type": "ShaderNodeHueSaturation"
+          },
+          {
+            "name": "Image Texture.001",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Face_Albedo.jpg",
+            "imageColorSpace": "sRGB"
+          },
+          {
+            "name": "RGB Curves.002",
+            "label": "",
+            "type": "ShaderNodeRGBCurve",
+            "defaults": {
+              "Factor": 1.0
+            }
+          },
+          {
+            "name": "Image Texture.002",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Face_Roughness.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Mix",
+            "label": "",
+            "type": "ShaderNodeMix",
+            "blend_type": "OVERLAY",
+            "data_type": "RGBA",
+            "defaults": {
+              "Factor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "A": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "B": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "name": "Image Texture.005",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Face_Micro Normal.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Image Texture.003",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Face_Normal.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Texture Coordinate",
+            "label": "",
+            "type": "ShaderNodeTexCoord"
+          },
+          {
+            "name": "Mapping",
+            "label": "",
+            "type": "ShaderNodeMapping"
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Normal Map",
+            "label": "",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0
+            }
+          },
+          {
+            "name": "RGB Curves.001",
+            "label": "",
+            "type": "ShaderNodeRGBCurve",
+            "defaults": {
+              "Factor": 1.0
+            }
+          },
+          {
+            "name": "RGB Curves",
+            "label": "",
+            "type": "ShaderNodeRGBCurve",
+            "defaults": {
+              "Factor": 1.0
+            }
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Metallic": 0.0,
+              "IOR": 1.4500000476837158,
+              "Alpha": 1.0,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 1.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.04848484694957733,
+              "Coat Roughness": 0.12393935769796371,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Mix.002",
+            "label": "",
+            "type": "ShaderNodeMix",
+            "blend_type": "MIX",
+            "data_type": "RGBA",
+            "defaults": {
+              "Factor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "A": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "B": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ],
+        "links": [
+          [
+            "RGB Curves.001",
+            "Color",
+            "Principled BSDF",
+            "Specular IOR Level"
+          ],
+          [
+            "Image Texture.001",
+            "Color",
+            "Hue Saturation Value",
+            "Color"
+          ],
+          [
+            "Image Texture.004",
+            "Color",
+            "Mix.001",
+            "B"
+          ],
+          [
+            "Mix.001",
+            "Result",
+            "RGB Curves",
+            "Color"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "RGB Curves.001",
+            "Color"
+          ],
+          [
+            "Mapping",
+            "Vector",
+            "Image Texture.005",
+            "Vector"
+          ],
+          [
+            "Texture Coordinate",
+            "UV",
+            "Mapping",
+            "Vector"
+          ],
+          [
+            "Mix",
+            "Result",
+            "Normal Map",
+            "Color"
+          ],
+          [
+            "Image Texture.003",
+            "Color",
+            "Mix",
+            "A"
+          ],
+          [
+            "Image Texture.005",
+            "Color",
+            "Mix",
+            "B"
+          ],
+          [
+            "RGB Curves.002",
+            "Color",
+            "Principled BSDF",
+            "Roughness"
+          ],
+          [
+            "Image Texture.002",
+            "Color",
+            "RGB Curves.002",
+            "Color"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ],
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Image Texture.001",
+            "Color",
+            "Mix.002",
+            "A"
+          ],
+          [
+            "Hue Saturation Value",
+            "Color",
+            "Mix.002",
+            "B"
+          ],
+          [
+            "RGB Curves",
+            "Color",
+            "Mix.002",
+            "Factor"
+          ],
+          [
+            "RGB Curves",
+            "Color",
+            "Principled BSDF",
+            "Subsurface Scale"
+          ],
+          [
+            "Mix.002",
+            "Result",
+            "Principled BSDF",
+            "Base Color"
+          ]
+        ]
+      },
+      "Realtime Eyeball Left": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.001",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.002",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.003",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.004",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Hue Saturation Value.002",
+            "label": "",
+            "type": "ShaderNodeHueSaturation"
+          },
+          {
+            "name": "Image Texture",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Eyes_Balls_Diffuse.jpg",
+            "imageColorSpace": "sRGB"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Metallic": 0.0,
+              "IOR": 1.4500000476837158,
+              "Alpha": 1.0,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 1.0,
+              "Subsurface Radius": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Subsurface Scale": 0.5,
+              "Subsurface IOR": 1.7297272682189941,
+              "Subsurface Anisotropy": 0.28484848141670227,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Displacement",
+            "label": "",
+            "type": "ShaderNodeDisplacement",
+            "space": "WORLD",
+            "defaults": {
+              "Height": 1.0,
+              "Midlevel": 0.5,
+              "Scale": 1.0
+            }
+          },
+          {
+            "name": "Image Texture.002",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Eyes_Balls_Height.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Image Texture.003",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Eyes_Balls_Spec.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Hue Saturation Value",
+            "label": "",
+            "type": "ShaderNodeHueSaturation"
+          },
+          {
+            "name": "Normal Map",
+            "label": "Normal/Map",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0
+            }
+          },
+          {
+            "name": "Image Texture.001",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Eyes_Balls_Normals.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Hue Saturation Value.001",
+            "label": "",
+            "type": "ShaderNodeHueSaturation"
+          },
+          {
+            "name": "Image Texture.004",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Eyes_Balls_Roughness.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Mix",
+            "label": "",
+            "type": "ShaderNodeMix",
+            "blend_type": "MIX",
+            "data_type": "RGBA",
+            "defaults": {
+              "Factor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "A": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "B": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ],
+        "links": [
+          [
+            "Image Texture.001",
+            "Color",
+            "Normal Map",
+            "Color"
+          ],
+          [
+            "Image Texture.002",
+            "Color",
+            "Displacement",
+            "Normal"
+          ],
+          [
+            "Displacement",
+            "Displacement",
+            "Material Output",
+            "Displacement"
+          ],
+          [
+            "Hue Saturation Value",
+            "Color",
+            "Principled BSDF",
+            "Specular IOR Level"
+          ],
+          [
+            "Hue Saturation Value.001",
+            "Color",
+            "Principled BSDF",
+            "Roughness"
+          ],
+          [
+            "Image Texture.003",
+            "Color",
+            "Hue Saturation Value",
+            "Color"
+          ],
+          [
+            "Image Texture.004",
+            "Color",
+            "Hue Saturation Value.001",
+            "Color"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Hue Saturation Value.002",
+            "Color"
+          ],
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Mix",
+            "A"
+          ],
+          [
+            "Hue Saturation Value.002",
+            "Color",
+            "Mix",
+            "B"
+          ],
+          [
+            "Mix",
+            "Result",
+            "Principled BSDF",
+            "Base Color"
+          ]
+        ]
+      },
+      "Teeth": {
+        "nodes": [
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame.001",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Metallic": 0.0,
+              "Roughness": 0.3227272927761078,
+              "IOR": 1.4500000476837158,
+              "Alpha": 1.0,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 1.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.3659090995788574,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular IOR Level": 0.5,
+              "Specular Tint": [
+                0.6168677806854248,
+                0.6168677806854248,
+                0.6168677806854248,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Hue Saturation Value.002",
+            "label": "",
+            "type": "ShaderNodeHueSaturation"
+          },
+          {
+            "name": "Image Texture",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Teeth_diffuse.jpg",
+            "imageColorSpace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Teeth_Normal.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Normal Map",
+            "label": "Normal/Map",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0
+            }
+          },
+          {
+            "name": "Mix",
+            "label": "",
+            "type": "ShaderNodeMix",
+            "blend_type": "MIX",
+            "data_type": "RGBA",
+            "defaults": {
+              "Factor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "A": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "B": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ],
+          [
+            "Image Texture.001",
+            "Color",
+            "Normal Map",
+            "Color"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Hue Saturation Value.002",
+            "Color"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Mix",
+            "A"
+          ],
+          [
+            "Hue Saturation Value.002",
+            "Color",
+            "Mix",
+            "B"
+          ],
+          [
+            "Mix",
+            "Result",
+            "Principled BSDF",
+            "Base Color"
+          ]
+        ]
+      },
+      "Tongue": {
+        "nodes": [
+          {
+            "name": "Frame.001",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Frame",
+            "label": "",
+            "type": "NodeFrame"
+          },
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Metallic": 0.0,
+              "Roughness": 0.30000001192092896,
+              "IOR": 1.4500000476837158,
+              "Alpha": 1.0,
+              "Thin Wall": false,
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 1.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.10000000149011612,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular IOR Level": 0.30000001192092896,
+              "Specular Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          },
+          {
+            "name": "Image Texture.001",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Tongue_Normal.jpg",
+            "imageColorSpace": "Non-Color"
+          },
+          {
+            "name": "Normal Map",
+            "label": "Normal/Map",
+            "type": "ShaderNodeNormalMap",
+            "space": "TANGENT",
+            "uv_map": "",
+            "defaults": {
+              "Strength": 1.0
+            }
+          },
+          {
+            "name": "Image Texture",
+            "label": "",
+            "type": "ShaderNodeTexImage",
+            "image": "Tongue_Diffuse.jpg",
+            "imageColorSpace": "sRGB"
+          },
+          {
+            "name": "Mix",
+            "label": "",
+            "type": "ShaderNodeMix",
+            "blend_type": "MIX",
+            "data_type": "RGBA",
+            "defaults": {
+              "Factor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "A": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "B": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ],
+          [
+            "Normal Map",
+            "Normal",
+            "Principled BSDF",
+            "Normal"
+          ],
+          [
+            "Image Texture.001",
+            "Color",
+            "Normal Map",
+            "Color"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Mix",
+            "A"
+          ],
+          [
+            "Image Texture",
+            "Color",
+            "Mix",
+            "B"
+          ],
+          [
+            "Mix",
+            "Result",
+            "Principled BSDF",
+            "Base Color"
+          ]
+        ]
+      }
+    },
+    "images": [
+      {
+        "name": "Eye_Wet.jpg",
+        "filename": "Eye_Wet.jpg",
+        "packed": false
+      },
+      {
+        "name": "Eyes_Balls_Diffuse.jpg",
+        "filename": "Eyes_Balls_Diffuse.jpg",
+        "packed": false
+      },
+      {
+        "name": "Eyes_Balls_Height.jpg",
+        "filename": "Eyes_Balls_Height.jpg",
+        "packed": false
+      },
+      {
+        "name": "Eyes_Balls_Normals.jpg",
+        "filename": "Eyes_Balls_Normals.jpg",
+        "packed": false
+      },
+      {
+        "name": "Eyes_Balls_Roughness.jpg",
+        "filename": "Eyes_Balls_Roughness.jpg",
+        "packed": false
+      },
+      {
+        "name": "Eyes_Balls_Spec.jpg",
+        "filename": "Eyes_Balls_Spec.jpg",
+        "packed": false
+      },
+      {
+        "name": "Face_Albedo.jpg",
+        "filename": "Face_Albedo.jpg",
+        "packed": false
+      },
+      {
+        "name": "Face_Micro Normal.jpg",
+        "filename": "Face_Micro Normal.jpg",
+        "packed": false
+      },
+      {
+        "name": "Face_Normal.jpg",
+        "filename": "Face_Normal.jpg",
+        "packed": false
+      },
+      {
+        "name": "Face_Roughness.jpg",
+        "filename": "Face_Roughness.jpg",
+        "packed": false
+      },
+      {
+        "name": "Face_Scatter map.jpg",
+        "filename": "Face_Scatter map.jpg",
+        "packed": false
+      },
+      {
+        "name": "Face_Specular.jpg",
+        "filename": "Face_Specular.jpg",
+        "packed": false
+      },
+      {
+        "name": "HDRI.exr",
+        "filename": "",
+        "packed": false
+      },
+      {
+        "name": "Lens_Normal.jpg",
+        "filename": "Lens_Normal.jpg",
+        "packed": false
+      },
+      {
+        "name": "Teeth_diffuse.jpg",
+        "filename": "Teeth_diffuse.jpg",
+        "packed": false
+      },
+      {
+        "name": "Teeth_Normal.jpg",
+        "filename": "Teeth_Normal.jpg",
+        "packed": false
+      },
+      {
+        "name": "Tongue_Diffuse.jpg",
+        "filename": "Tongue_Diffuse.jpg",
+        "packed": false
+      },
+      {
+        "name": "Tongue_Normal.jpg",
+        "filename": "Tongue_Normal.jpg",
+        "packed": false
+      }
+    ]
+  },
+  "nativeFBXObjects": {
+    "FBX/Brows.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Brows"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Brows"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Eye Wet.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Eye Wet"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Eye Wet"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Head.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Head"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Head"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Lashes.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Lashes"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Lashes"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Lens Left.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Lens Left"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Lens Left"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Lens Right.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Lens Right"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Lens Right"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Realtime Eyeball Left.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Realtime Eyeball Left"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Realtime Eyeball Left"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    },
+    "FBX/Realtime Eyeball Right.fbx": {
+      "fbxVersion": 7500,
+      "objectKinds": {
+        "Geometry/Mesh": 1,
+        "Model/Mesh": 1,
+        "Material/": 1,
+        "AnimationStack/": 1,
+        "AnimationLayer/": 1
+      },
+      "namedGeometryAndRigObjects": [
+        {
+          "class": "Geometry",
+          "subtype": "Mesh",
+          "name": "Realtime Eyeball Right"
+        },
+        {
+          "class": "Model",
+          "subtype": "Mesh",
+          "name": "Realtime Eyeball Right"
+        },
+        {
+          "class": "AnimationStack",
+          "subtype": "",
+          "name": "Default animation"
+        },
+        {
+          "class": "AnimationLayer",
+          "subtype": "",
+          "name": "Base Layer"
+        }
+      ]
+    }
+  },
+  "importedHeadFBX": {
+    "objects": 1,
+    "meshes": [
+      {
+        "object": "Head",
+        "mesh": "Head",
+        "vertices": 12466,
+        "faces": 12410,
+        "polygonsByVertexCount": {
+          "4": 12410
+        },
+        "trianglesWhenTriangulated": 24820,
+        "UVLayers": [
+          "DiffuseUV"
+        ],
+        "shapeKeys": [],
+        "vertexGroups": 0,
+        "worldBoundsBlenderUnits": [
+          [
+            -0.0011837165802717209,
+            -0.001480276812799275,
+            0.0005689514218829572
+          ],
+          [
+            0.001168512273579836,
+            0.000716710346750915,
+            0.003967655822634697
+          ]
+        ],
+        "worldDimensionsFromBounds": [
+          0.0023522288538515568,
+          0.00219698715955019,
+          0.0033987044007517397
+        ],
+        "worldMatrix": [
+          [
+            0.009999999776482582,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            7.549789682315122e-10,
+            -0.009999999776482582,
+            0.0
+          ],
+          [
+            0.0,
+            0.009999999776482582,
+            7.549789682315122e-10,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "modifiers": [],
+        "materials": [
+          "Head"
+        ]
+      }
+    ],
+    "armatures": [],
+    "actions": [],
+    "shapeKeyDatablocks": [],
+    "unitSystem": "METRIC",
+    "unitScaleLength": 1.0,
+    "displayLengthUnit": "METERS",
+    "materialGraphs": {
+      "Head": {
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "label": "",
+            "type": "ShaderNodeBsdfPrincipled",
+            "defaults": {
+              "Base Color": [
+                0.5,
+                0.5,
+                0.5,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 1.0,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Thin Wall": false,
+              "Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Weight": 0.0,
+              "Diffuse Roughness": 0.0,
+              "Subsurface Weight": 0.0,
+              "Subsurface Radius": [
+                1.0,
+                0.20000000298023224,
+                0.10000000149011612
+              ],
+              "Subsurface Scale": 0.004999999888241291,
+              "Subsurface IOR": 1.399999976158142,
+              "Subsurface Anisotropy": 0.0,
+              "Specular IOR Level": 1.0,
+              "Specular Tint": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Anisotropic": 0.0,
+              "Anisotropic Rotation": 0.0,
+              "Tangent": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Transmission Weight": 0.0,
+              "Coat Weight": 0.0,
+              "Coat Roughness": 0.029999999329447746,
+              "Coat IOR": 1.5,
+              "Coat Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Coat Normal": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "Sheen Weight": 0.0,
+              "Sheen Roughness": 0.5,
+              "Sheen Tint": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Emission Color": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "Emission Strength": 1.0,
+              "Thin Film Thickness": 0.0,
+              "Thin Film IOR": 1.3300000429153442
+            }
+          },
+          {
+            "name": "Material Output",
+            "label": "",
+            "type": "ShaderNodeOutputMaterial"
+          }
+        ],
+        "links": [
+          [
+            "Principled BSDF",
+            "BSDF",
+            "Material Output",
+            "Surface"
+          ]
+        ]
+      }
+    },
+    "images": []
+  },
+  "headOBJ": {
+    "g": 1,
+    "v": 12466,
+    "vt": 12608,
+    "f": 12410
+  }
+}

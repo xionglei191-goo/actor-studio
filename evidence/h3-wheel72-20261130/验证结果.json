@@ -1,0 +1,438 @@
+{
+  "rater": "Codex",
+  "panel_sha256": "7d51cad2e11f1b6554139f2e9b4be1f63ffca039068808bfff1298bce28e620a",
+  "ballots": {
+    "source": "4d91e84926db8cf75f7196a9cf3e654d9b661b1e37b9ae24d4e2bcfb4c75d7de",
+    "ue": "69632617456d713c09bd86844c8cf64757177f1312dbd8a31b3267d4d5cde7bf"
+  },
+  "source_archive": {
+    "completed": 72,
+    "bytes": 36844497,
+    "sha256": "e4ba95b54663ebebb28d1dc4ba4fca093842869f051cdefc4b49f84f6cfc685e",
+    "panel_sha256": "7d51cad2e11f1b6554139f2e9b4be1f63ffca039068808bfff1298bce28e620a",
+    "utc": 1796079313.3094046
+  },
+  "quality": {
+    "subtitles": 64,
+    "source_visual_issues": {
+      "subtitles": 64
+    },
+    "asr_within_limit": 69,
+    "single_face_within_limit": 72
+  },
+  "paired_raw": {
+    "中性": {
+      "source_hit_ue_hit": 4,
+      "source_miss_ue_hit": 2,
+      "source_miss_ue_miss": 2
+    },
+    "喜悦": {
+      "source_hit_ue_hit": 5,
+      "source_hit_ue_miss": 3
+    },
+    "信任": {
+      "source_hit_ue_miss": 2,
+      "source_miss_ue_hit": 2,
+      "source_hit_ue_hit": 3,
+      "source_miss_ue_miss": 1
+    },
+    "恐惧": {
+      "source_miss_ue_miss": 4,
+      "source_hit_ue_miss": 4
+    },
+    "惊讶": {
+      "source_hit_ue_miss": 7,
+      "source_hit_ue_hit": 1
+    },
+    "悲伤": {
+      "source_hit_ue_miss": 8
+    },
+    "厌恶": {
+      "source_hit_ue_miss": 6,
+      "source_miss_ue_miss": 2
+    },
+    "愤怒": {
+      "source_hit_ue_miss": 8
+    },
+    "期待": {
+      "source_hit_ue_miss": 7,
+      "source_hit_ue_hit": 1
+    }
+  },
+  "phases": {
+    "source": {
+      "中性": {
+        "n": 8,
+        "raw_hits": 4,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          2,
+          2
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "中性": 4,
+          "信任": 4
+        }
+      },
+      "喜悦": {
+        "n": 8,
+        "raw_hits": 8,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          4,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "喜悦": 8
+        }
+      },
+      "信任": {
+        "n": 8,
+        "raw_hits": 5,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          1,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "信任": 5,
+          "中性": 2,
+          "喜悦": 1
+        }
+      },
+      "恐惧": {
+        "n": 8,
+        "raw_hits": 4,
+        "usable": 4,
+        "qualified_hits": 1,
+        "by_actor": [
+          0,
+          1
+        ],
+        "raw_by_actor": [
+          3,
+          1
+        ],
+        "captioned_source": 3,
+        "passed": false,
+        "confusion": {
+          "惊讶": 2,
+          "恐惧": 4,
+          "看不出": 1,
+          "喜悦": 1
+        }
+      },
+      "惊讶": {
+        "n": 8,
+        "raw_hits": 8,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          4,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "惊讶": 8
+        }
+      },
+      "悲伤": {
+        "n": 8,
+        "raw_hits": 8,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          4,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "悲伤": 8
+        }
+      },
+      "厌恶": {
+        "n": 8,
+        "raw_hits": 6,
+        "usable": 3,
+        "qualified_hits": 1,
+        "by_actor": [
+          1,
+          0
+        ],
+        "raw_by_actor": [
+          4,
+          2
+        ],
+        "captioned_source": 5,
+        "passed": false,
+        "confusion": {
+          "厌恶": 6,
+          "看不出": 1,
+          "悲伤": 1
+        }
+      },
+      "愤怒": {
+        "n": 8,
+        "raw_hits": 8,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          4,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "愤怒": 8
+        }
+      },
+      "期待": {
+        "n": 8,
+        "raw_hits": 8,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          4,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "期待": 8
+        }
+      }
+    },
+    "ue": {
+      "中性": {
+        "n": 8,
+        "raw_hits": 6,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          2,
+          4
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "中性": 6,
+          "喜悦": 1,
+          "信任": 1
+        }
+      },
+      "喜悦": {
+        "n": 8,
+        "raw_hits": 5,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          3,
+          2
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "喜悦": 5,
+          "信任": 3
+        }
+      },
+      "信任": {
+        "n": 8,
+        "raw_hits": 5,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          2,
+          3
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "喜悦": 2,
+          "信任": 5,
+          "中性": 1
+        }
+      },
+      "恐惧": {
+        "n": 8,
+        "raw_hits": 0,
+        "usable": 4,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          0,
+          0
+        ],
+        "captioned_source": 3,
+        "passed": false,
+        "confusion": {
+          "期待": 5,
+          "喜悦": 2,
+          "惊讶": 1
+        }
+      },
+      "惊讶": {
+        "n": 8,
+        "raw_hits": 1,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          1,
+          0
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "期待": 2,
+          "喜悦": 2,
+          "惊讶": 1,
+          "看不出": 1,
+          "信任": 2
+        }
+      },
+      "悲伤": {
+        "n": 8,
+        "raw_hits": 0,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          0,
+          0
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "愤怒": 1,
+          "中性": 7
+        }
+      },
+      "厌恶": {
+        "n": 8,
+        "raw_hits": 0,
+        "usable": 3,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          0,
+          0
+        ],
+        "captioned_source": 5,
+        "passed": false,
+        "confusion": {
+          "愤怒": 2,
+          "喜悦": 2,
+          "看不出": 1,
+          "中性": 2,
+          "信任": 1
+        }
+      },
+      "愤怒": {
+        "n": 8,
+        "raw_hits": 0,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          0,
+          0
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "中性": 7,
+          "看不出": 1
+        }
+      },
+      "期待": {
+        "n": 8,
+        "raw_hits": 1,
+        "usable": 0,
+        "qualified_hits": 0,
+        "by_actor": [
+          0,
+          0
+        ],
+        "raw_by_actor": [
+          1,
+          0
+        ],
+        "captioned_source": 8,
+        "passed": false,
+        "confusion": {
+          "中性": 5,
+          "期待": 1,
+          "喜悦": 1,
+          "悲伤": 1
+        }
+      }
+    }
+  }
+}

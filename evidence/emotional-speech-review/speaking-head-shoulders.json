@@ -1,0 +1,943 @@
+{
+  "speaking_models": {
+    "body": "H-dialogue-w128-s23",
+    "face": "V10-DualPath-60Hz",
+    "seed": 23
+  },
+  "source": {
+    "dataset": "BAAI/Chinese-LiPS",
+    "revision": "db96948538811029011eee44602438a26710ecd9",
+    "license": "CC BY-NC-SA 4.0",
+    "input": "Original Mandarin audio and supplied transcripts, paired with the same speaker video for measuring movement."
+  },
+  "render": {
+    "engine": "Unreal Engine 5.8, production BioFrameLiveLink",
+    "map": "/Game/Maps/L_BioFrameStudio.L_BioFrameStudio",
+    "camera": "CineCamera_BioFrame85mm",
+    "lens_mm": 85,
+    "asset_paths": [
+      "/Game/Characters/StudioHost/SKM_StudioHost_BodyMesh.SKM_StudioHost_BodyMesh",
+      "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Face/SKM_MHC_EastAsian_Host_FaceMesh.SKM_MHC_EastAsian_Host_FaceMesh"
+    ],
+    "fps": 60,
+    "frames_each": 5885,
+    "film_frames_per_side": 436,
+    "resolution_each": [
+      960,
+      540
+    ],
+    "prior_plugin_sha256": "ff58dddf894ae72c16c6c303664ec069bd5da52f371423bc1fdbdd8b675d5141",
+    "release_plugin_sha256": "744a1c596363b26bb752e4f1116d60957262ae1afdd27c8a0846cea0479ca6df"
+  },
+  "method": {
+    "groups": "Six speakers used to select response parameters. Four speakers from the original ten and four additional speakers with both shoulders visible were reserved for evaluation. Each person contributes one recording.",
+    "kinematics": "Head pitch, yaw and roll are rotations relative to the mean orientation. Native skeletal axes are projected onto the 85 mm camera. Reference head rotations come from the facial transformation matrix. Two-dimensional shoulder slope is measured between both upper-arm origins in UE and two visible shoulder landmarks in the video. Shoulder midpoint height is divided by the median shoulder width. These are approximate cross-person surface comparisons.",
+    "temporal": "Both tracks sampled at 30 Hz, zero-phase 5 Hz low pass applied to measurement only. At least 0.20 s trimmed at each end. Excursion is the 90th minus the 10th percentile. Pitch speed is the 90th percentile of absolute angular speed. Acceleration-to-speed is RMS acceleration divided by RMS speed.",
+    "visibility": "Use shoulder results only if both landmarks are within the cropped image by 1%, visibility exceeds 0.60, and these conditions hold on more than 75% of frames. The four additional videos were preselected by visibility only on six sampled frames.",
+    "screen": "On the two delivered native recordings, outer T-shirt upper contours were located by local blue contrast in columns 255–319 and 640–704. These pixel excursions measure visible clothing, separately from the bone measurements. Face rotation was tracked from the rendered images every second frame.",
+    "limits": "One possible gesture is generated per transcript/recording. Reference recordings are ordinary Mandarin lectures. The experiment measures ranges and timing of motion, not exact intention, matching nod events, or human preference."
+  },
+  "rows": [
+    {
+      "id": "005_29_F_LY_021",
+      "group": "development",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 228,
+      "speaker_video_sha256": "43484bae482ca8788fb4547340219703b0b079ec6d1e6a9252cc9d1e86d7bf03",
+      "speaker_audio_sha256": "3e973743701abb74ab4c4556f6fb92711ffdf63d13f54303ab975d4df301377d",
+      "visible_shoulder_fraction": 0.12745098039215685,
+      "human": {
+        "pitch_span_deg": 1.132563290029898,
+        "yaw_span_deg": 8.426674538503784,
+        "roll_span_deg": 0.7989491076682363,
+        "pitch_speed_p90_deg_s": 7.559002128523285,
+        "pitch_accel_to_speed_s": 15.712397515183186
+      },
+      "before": {
+        "pitch_span_deg": 6.412365394794313,
+        "yaw_span_deg": 0.26222926408309716,
+        "roll_span_deg": 0.8037961011537508,
+        "pitch_speed_p90_deg_s": 10.83867432506305,
+        "pitch_accel_to_speed_s": 9.229129013926352
+      },
+      "after": {
+        "pitch_span_deg": 4.263842950655132,
+        "yaw_span_deg": 1.3284997983238682,
+        "roll_span_deg": 1.468998328560426,
+        "pitch_speed_p90_deg_s": 8.243929740408008,
+        "pitch_accel_to_speed_s": 10.628384655158158
+      },
+      "max_lip_socket_distance_delta_cm": 7.926992395823618e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "006_30_F_QC_094",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 533,
+      "speaker_video_sha256": "744a480c241224bbfeb74c19e59842a4fb8ffd85b412131aff700138a73ee341",
+      "speaker_audio_sha256": "07e215f84990fbd4c60303c1c10f3edaf9fc0c4ad5952974c77588072b0bfe15",
+      "visible_shoulder_fraction": 0.0,
+      "human": {
+        "pitch_span_deg": 1.9025901463911035,
+        "yaw_span_deg": 2.0139186819218113,
+        "roll_span_deg": 1.907193637000007,
+        "pitch_speed_p90_deg_s": 5.8171422414664375,
+        "pitch_accel_to_speed_s": 12.822584681695846
+      },
+      "before": {
+        "pitch_span_deg": 0.8914943787893013,
+        "yaw_span_deg": 0.13586965624680422,
+        "roll_span_deg": 0.19590136536549618,
+        "pitch_speed_p90_deg_s": 3.359663194270554,
+        "pitch_accel_to_speed_s": 13.49333596437941
+      },
+      "after": {
+        "pitch_span_deg": 2.1931981762297967,
+        "yaw_span_deg": 0.3214308368306763,
+        "roll_span_deg": 0.36797079326076787,
+        "pitch_speed_p90_deg_s": 4.7784614807355155,
+        "pitch_accel_to_speed_s": 10.845217611524465
+      },
+      "max_lip_socket_distance_delta_cm": 8.704148513061227e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "010_26_M_ZX_055",
+      "group": "development",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 506,
+      "speaker_video_sha256": "f086f2e49a8411ced82211e0b7bbce769ac26d567d25f0de95036496d03ebce8",
+      "speaker_audio_sha256": "74acd1e3eb682809250d3d816bddf63562f83233beac92313177d9e375b1f061",
+      "visible_shoulder_fraction": 0.0,
+      "human": {
+        "pitch_span_deg": 4.3380779906173625,
+        "yaw_span_deg": 3.5572430604623237,
+        "roll_span_deg": 3.741171994474797,
+        "pitch_speed_p90_deg_s": 12.652848475914228,
+        "pitch_accel_to_speed_s": 13.218247893516434
+      },
+      "before": {
+        "pitch_span_deg": 1.5306801839713589,
+        "yaw_span_deg": 1.4400254902358793,
+        "roll_span_deg": 1.166962568803247,
+        "pitch_speed_p90_deg_s": 3.2820006597013145,
+        "pitch_accel_to_speed_s": 10.21537042060234
+      },
+      "after": {
+        "pitch_span_deg": 3.055303247788703,
+        "yaw_span_deg": 2.4648694848470187,
+        "roll_span_deg": 1.2424929084123,
+        "pitch_speed_p90_deg_s": 7.695899062081821,
+        "pitch_accel_to_speed_s": 9.344881811094636
+      },
+      "max_lip_socket_distance_delta_cm": 7.238654120556021e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "015_51_F_JKYS_017",
+      "group": "development",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 208,
+      "speaker_video_sha256": "4313b1c4570c2feb8d2804de521dabfbf4f3d0a60b87d6f471980443cfde9509",
+      "speaker_audio_sha256": "67145abfae8cb0df91c06ff3454902ae0d8b6ac5c0d497115f58644023d0cd6f",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 2.7809089231048354,
+        "yaw_span_deg": 2.100045290757833,
+        "roll_span_deg": 1.2267915386881008,
+        "pitch_speed_p90_deg_s": 9.844744147501773,
+        "pitch_accel_to_speed_s": 10.681499930402406,
+        "shoulder_line_span_deg": 0.9381210577083167,
+        "shoulder_center_span_pct_width": 1.1519943039501612
+      },
+      "before": {
+        "pitch_span_deg": 2.586700675770672,
+        "yaw_span_deg": 0.579230089248337,
+        "roll_span_deg": 1.1957848368937163,
+        "pitch_speed_p90_deg_s": 6.616172171925973,
+        "pitch_accel_to_speed_s": 10.081603827628115,
+        "shoulder_line_span_deg": 0.33241677086959803,
+        "shoulder_center_span_pct_width": 0.37312166955940995
+      },
+      "after": {
+        "pitch_span_deg": 3.6405868841247795,
+        "yaw_span_deg": 1.9442187995845872,
+        "roll_span_deg": 2.1526906941855866,
+        "pitch_speed_p90_deg_s": 8.505842208365385,
+        "pitch_accel_to_speed_s": 10.248119712566012,
+        "shoulder_line_span_deg": 0.9364400014564787,
+        "shoulder_center_span_pct_width": 1.8274163329872124
+      },
+      "max_lip_socket_distance_delta_cm": 7.37188088351104e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "147_19_F_TY_163",
+      "group": "development",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 549,
+      "speaker_video_sha256": "f039f3b39c9070f4723b747abb7e4da50dd558b954104cfa03d4bc613e8f07da",
+      "speaker_audio_sha256": "2da1c900f41c1c182127a55829e015dfb696d8df082a4c9548cecb572552bf0b",
+      "visible_shoulder_fraction": 0.0,
+      "human": {
+        "pitch_span_deg": 2.724959146347385,
+        "yaw_span_deg": 1.314282964062019,
+        "roll_span_deg": 1.5132099478282526,
+        "pitch_speed_p90_deg_s": 8.335511801872205,
+        "pitch_accel_to_speed_s": 15.120603959212225
+      },
+      "before": {
+        "pitch_span_deg": 0.7882204640003215,
+        "yaw_span_deg": 0.7100341520900051,
+        "roll_span_deg": 0.11790418935410248,
+        "pitch_speed_p90_deg_s": 1.6977473778833179,
+        "pitch_accel_to_speed_s": 11.575461988756187
+      },
+      "after": {
+        "pitch_span_deg": 1.9805915312819018,
+        "yaw_span_deg": 1.3276466006282546,
+        "roll_span_deg": 0.297969521435835,
+        "pitch_speed_p90_deg_s": 3.082809264851694,
+        "pitch_accel_to_speed_s": 10.112128834669306
+      },
+      "max_lip_socket_distance_delta_cm": 7.904787935331115e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "153_22_M_LY_058",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 494,
+      "speaker_video_sha256": "6477a13be6461a1d10b3511e16c0c2a9e2b04208da23cd34d28ff3e83f20ba6c",
+      "speaker_audio_sha256": "dd5169dd98f2fbee1e51f60213db157ad5de39ff29be1a536f8c2ffe4ed83907",
+      "visible_shoulder_fraction": 0.0,
+      "human": {
+        "pitch_span_deg": 5.440153297498107,
+        "yaw_span_deg": 2.1164806299210475,
+        "roll_span_deg": 4.0243289407515945,
+        "pitch_speed_p90_deg_s": 18.58967563361897,
+        "pitch_accel_to_speed_s": 12.382292978275059
+      },
+      "before": {
+        "pitch_span_deg": 2.00835739068645,
+        "yaw_span_deg": 1.083831178727104,
+        "roll_span_deg": 0.5644749983631445,
+        "pitch_speed_p90_deg_s": 6.805168084983051,
+        "pitch_accel_to_speed_s": 9.87861562572661
+      },
+      "after": {
+        "pitch_span_deg": 3.344273830712202,
+        "yaw_span_deg": 1.873593703904171,
+        "roll_span_deg": 0.6495115331459131,
+        "pitch_speed_p90_deg_s": 10.938643337714096,
+        "pitch_accel_to_speed_s": 9.953330715325537
+      },
+      "max_lip_socket_distance_delta_cm": 7.704947790898586e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "019_24_F_LY_017",
+      "group": "development",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 334,
+      "speaker_video_sha256": "0204f95cc4aef69e3d6d9b35144667f4d832855cc4889bec593dc3f6c7e77c2f",
+      "speaker_audio_sha256": "e310b55afcd12e145a0b81c70bddd6c197e66a052fbafcc4582f489472fecced",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 1.691982679454968,
+        "yaw_span_deg": 1.0308180392308157,
+        "roll_span_deg": 0.48110049842769376,
+        "pitch_speed_p90_deg_s": 6.165747143081404,
+        "pitch_accel_to_speed_s": 12.457301876196242,
+        "shoulder_line_span_deg": 0.8884151535886192,
+        "shoulder_center_span_pct_width": 1.4201848090104505
+      },
+      "before": {
+        "pitch_span_deg": 4.9381198524960634,
+        "yaw_span_deg": 0.3821112545909197,
+        "roll_span_deg": 1.0451397176607446,
+        "pitch_speed_p90_deg_s": 14.097935010314083,
+        "pitch_accel_to_speed_s": 8.607981928661593,
+        "shoulder_line_span_deg": 0.1078167039091007,
+        "shoulder_center_span_pct_width": 0.34687406950617117
+      },
+      "after": {
+        "pitch_span_deg": 4.21608477172291,
+        "yaw_span_deg": 0.9291355247794978,
+        "roll_span_deg": 1.9345606610421786,
+        "pitch_speed_p90_deg_s": 16.199970263382795,
+        "pitch_accel_to_speed_s": 10.453906586592648,
+        "shoulder_line_span_deg": 0.2690528941971225,
+        "shoulder_center_span_pct_width": 1.4642205625789941
+      },
+      "max_lip_socket_distance_delta_cm": 7.416289804496046e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "027_19_M_JKYS_002",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 270,
+      "speaker_video_sha256": "c71a5df9a8e68b2dd8e90b9ae2948b4778f1c4e0707b98201257d898d09635f4",
+      "speaker_audio_sha256": "ea97ad7ad5d72f79d0ee86046deebdff6ea8f3646c4b8139d5670b53a5c4c939",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 2.650839714465662,
+        "yaw_span_deg": 3.367491651675052,
+        "roll_span_deg": 1.5026070092615182,
+        "pitch_speed_p90_deg_s": 7.210212390135248,
+        "pitch_accel_to_speed_s": 14.204726139796259,
+        "shoulder_line_span_deg": 1.1339788532264454,
+        "shoulder_center_span_pct_width": 1.0821442598953865
+      },
+      "before": {
+        "pitch_span_deg": 1.2546705839451193,
+        "yaw_span_deg": 1.4308138303063371,
+        "roll_span_deg": 0.4090544240169961,
+        "pitch_speed_p90_deg_s": 2.322292795106784,
+        "pitch_accel_to_speed_s": 8.67673428698686,
+        "shoulder_line_span_deg": 0.25627214559065403,
+        "shoulder_center_span_pct_width": 0.060897418473942366
+      },
+      "after": {
+        "pitch_span_deg": 1.6776395649871687,
+        "yaw_span_deg": 2.6795072980267367,
+        "roll_span_deg": 0.5727666676060937,
+        "pitch_speed_p90_deg_s": 5.439268226106578,
+        "pitch_accel_to_speed_s": 7.60699872180291,
+        "shoulder_line_span_deg": 0.8796639904950732,
+        "shoulder_center_span_pct_width": 0.20421106292690183
+      },
+      "max_lip_socket_distance_delta_cm": 8.570921750106208e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "034_22_F_RWLS_060",
+      "group": "development",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 366,
+      "speaker_video_sha256": "65ab85dd097374b41314508249a34706a30c904c5f860a696e3f58ae059b83de",
+      "speaker_audio_sha256": "54eb1b3d0aee74e40fb3bf7a56897698c542cad3b9cde0c9ff7435a28d818a62",
+      "visible_shoulder_fraction": 0.0,
+      "human": {
+        "pitch_span_deg": 2.512375598341781,
+        "yaw_span_deg": 2.341901205769971,
+        "roll_span_deg": 1.8311082516475556,
+        "pitch_speed_p90_deg_s": 9.200588422587389,
+        "pitch_accel_to_speed_s": 12.181050863407696
+      },
+      "before": {
+        "pitch_span_deg": 1.3584190299183811,
+        "yaw_span_deg": 0.6126506574716224,
+        "roll_span_deg": 0.6029262855966369,
+        "pitch_speed_p90_deg_s": 5.120628656401023,
+        "pitch_accel_to_speed_s": 10.418905905301719
+      },
+      "after": {
+        "pitch_span_deg": 2.733024294839059,
+        "yaw_span_deg": 1.283306775377495,
+        "roll_span_deg": 0.9650431321527868,
+        "pitch_speed_p90_deg_s": 8.8939048865428,
+        "pitch_accel_to_speed_s": 10.383442986266335
+      },
+      "max_lip_socket_distance_delta_cm": 7.638334409421077e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "039_23_F_KJ_005",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": false,
+      "native_frames_each": 535,
+      "speaker_video_sha256": "87e6c110065b73a43f7a121fb5b9913d13b47de1113fb559e628d93b9b9c6aa3",
+      "speaker_audio_sha256": "28f4eec241e2e16ea18414c260d4aa97983529ea60815ed3d694fa46b829e3db",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 1.901699760811311,
+        "yaw_span_deg": 1.1336259911236142,
+        "roll_span_deg": 0.6145335456570593,
+        "pitch_speed_p90_deg_s": 6.080329656570498,
+        "pitch_accel_to_speed_s": 12.74983141353041,
+        "shoulder_line_span_deg": 1.3246245725296355,
+        "shoulder_center_span_pct_width": 5.241993052029642
+      },
+      "before": {
+        "pitch_span_deg": 4.596386915104612,
+        "yaw_span_deg": 1.0764236956439648,
+        "roll_span_deg": 1.3692150748887029,
+        "pitch_speed_p90_deg_s": 9.8313765350038,
+        "pitch_accel_to_speed_s": 8.9959183813272,
+        "shoulder_line_span_deg": 0.29328208501181113,
+        "shoulder_center_span_pct_width": 0.34088547118950885
+      },
+      "after": {
+        "pitch_span_deg": 4.699304577648096,
+        "yaw_span_deg": 2.435025403629366,
+        "roll_span_deg": 2.1779990947396044,
+        "pitch_speed_p90_deg_s": 13.470173267344986,
+        "pitch_accel_to_speed_s": 9.15183368338421,
+        "shoulder_line_span_deg": 0.7955964350108878,
+        "shoulder_center_span_pct_width": 1.4430740633294903
+      },
+      "max_lip_socket_distance_delta_cm": 7.72715225139109e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "046_26_F_DZJJ_076",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": true,
+      "native_frames_each": 472,
+      "speaker_video_sha256": "bdf3448d1efdbbfad47d7e5b32c551d2a05b12bfd83737fa0e116ef62d1efdbd",
+      "speaker_audio_sha256": "99190ef7f95740d2263aba898c53945159da5d6a3f0df44b3d784403b278d50e",
+      "visible_shoulder_fraction": 0.9865470852017937,
+      "human": {
+        "pitch_span_deg": 2.6740015362776526,
+        "yaw_span_deg": 0.8996690457274719,
+        "roll_span_deg": 1.3467934746843095,
+        "pitch_speed_p90_deg_s": 7.967777326657394,
+        "pitch_accel_to_speed_s": 14.212715438457797,
+        "shoulder_line_span_deg": 1.854233373398506,
+        "shoulder_center_span_pct_width": 4.958239578328602
+      },
+      "before": {
+        "pitch_span_deg": 1.6917346543944314,
+        "yaw_span_deg": 0.4920522686730181,
+        "roll_span_deg": 0.6642560442516817,
+        "pitch_speed_p90_deg_s": 5.784339229401843,
+        "pitch_accel_to_speed_s": 12.838493471877749,
+        "shoulder_line_span_deg": 0.08967168549279425,
+        "shoulder_center_span_pct_width": 0.15469366099435433
+      },
+      "after": {
+        "pitch_span_deg": 3.030568026508174,
+        "yaw_span_deg": 1.580776308125754,
+        "roll_span_deg": 1.1330295640146746,
+        "pitch_speed_p90_deg_s": 9.844143575508763,
+        "pitch_accel_to_speed_s": 11.283400035393015,
+        "shoulder_line_span_deg": 0.2150570681702133,
+        "shoulder_center_span_pct_width": 0.6991816067229593
+      },
+      "max_lip_socket_distance_delta_cm": 9.70689528756452e-10,
+      "max_jaw_curve_delta": 2.3283064365386963e-10
+    },
+    {
+      "id": "047_24_M_DZJJ_013",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": true,
+      "native_frames_each": 319,
+      "speaker_video_sha256": "7362a8c65d960c1abe607f4c1126cb63a4f0c926ecb2eb36f574b0dce768368b",
+      "speaker_audio_sha256": "9d83c128dfaf3b5b495844a3f50df973e3714c077b7cfeb2d52f407091d6a7d6",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 1.7158611978770404,
+        "yaw_span_deg": 0.5061201574076208,
+        "roll_span_deg": 0.9114529967970976,
+        "pitch_speed_p90_deg_s": 5.611675694065454,
+        "pitch_accel_to_speed_s": 13.990176096724156,
+        "shoulder_line_span_deg": 0.43923054833433417,
+        "shoulder_center_span_pct_width": 0.6230007068336505
+      },
+      "before": {
+        "pitch_span_deg": 1.9578742081549698,
+        "yaw_span_deg": 0.4175191885598051,
+        "roll_span_deg": 0.5625964566428959,
+        "pitch_speed_p90_deg_s": 4.2552790474499975,
+        "pitch_accel_to_speed_s": 8.955893261113166,
+        "shoulder_line_span_deg": 0.17676521834963047,
+        "shoulder_center_span_pct_width": 0.1321684937051799
+      },
+      "after": {
+        "pitch_span_deg": 2.5122767715277408,
+        "yaw_span_deg": 0.9674909396716092,
+        "roll_span_deg": 0.8268279426150812,
+        "pitch_speed_p90_deg_s": 4.316256824514184,
+        "pitch_accel_to_speed_s": 8.700194142865591,
+        "shoulder_line_span_deg": 0.5868247324357082,
+        "shoulder_center_span_pct_width": 0.4122092129501169
+      },
+      "max_lip_socket_distance_delta_cm": 7.793765632868599e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "071_25_F_ZX_056",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": true,
+      "native_frames_each": 549,
+      "speaker_video_sha256": "1c57126cb37e02bb84a77ecf5378546f81f1f5abf13bc6402662552f061873d9",
+      "speaker_audio_sha256": "adb06109bac5ad407bdb0d2c815829b7124cc7798eee2176099757061fb20d41",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 2.5142181604725797,
+        "yaw_span_deg": 2.07172723687389,
+        "roll_span_deg": 1.8166064982261974,
+        "pitch_speed_p90_deg_s": 9.916693507398238,
+        "pitch_accel_to_speed_s": 13.643705076446894,
+        "shoulder_line_span_deg": 1.161033852774052,
+        "shoulder_center_span_pct_width": 3.1400422913822297
+      },
+      "before": {
+        "pitch_span_deg": 2.4400215426443523,
+        "yaw_span_deg": 0.7085017312540195,
+        "roll_span_deg": 0.7842287526615631,
+        "pitch_speed_p90_deg_s": 7.5354154506606665,
+        "pitch_accel_to_speed_s": 8.76079654606732,
+        "shoulder_line_span_deg": 0.20603915653943922,
+        "shoulder_center_span_pct_width": 0.19496829113921876
+      },
+      "after": {
+        "pitch_span_deg": 3.6972491217136643,
+        "yaw_span_deg": 1.60137561892367,
+        "roll_span_deg": 1.6544697330720375,
+        "pitch_speed_p90_deg_s": 13.233523240230278,
+        "pitch_accel_to_speed_s": 9.239401248387127,
+        "shoulder_line_span_deg": 0.4439912062603273,
+        "shoulder_center_span_pct_width": 0.8243574838133583
+      },
+      "max_lip_socket_distance_delta_cm": 7.349676423018536e-14,
+      "max_jaw_curve_delta": 0.0
+    },
+    {
+      "id": "092_22_F_TY_112",
+      "group": "evaluation",
+      "additional_visible_shoulder_recording": true,
+      "native_frames_each": 522,
+      "speaker_video_sha256": "d1695a4ecfc14f6062b13fca4818fc1373ad9c5bcdabd8f383a9d67a1359e0ff",
+      "speaker_audio_sha256": "9b6ab28529ca39885944c678f32dfc2d2a8237bbc13f91d3bb0eb67eaa64286a",
+      "visible_shoulder_fraction": 1.0,
+      "human": {
+        "pitch_span_deg": 2.443317693302977,
+        "yaw_span_deg": 2.7149791801760363,
+        "roll_span_deg": 1.572592417509564,
+        "pitch_speed_p90_deg_s": 7.809695984585913,
+        "pitch_accel_to_speed_s": 13.020298902529689,
+        "shoulder_line_span_deg": 2.0952921993776057,
+        "shoulder_center_span_pct_width": 2.1842243434960835
+      },
+      "before": {
+        "pitch_span_deg": 3.30244121355914,
+        "yaw_span_deg": 1.3745186079064378,
+        "roll_span_deg": 0.6645843061583855,
+        "pitch_speed_p90_deg_s": 9.008537210913534,
+        "pitch_accel_to_speed_s": 9.82777647387928,
+        "shoulder_line_span_deg": 0.2666547648324678,
+        "shoulder_center_span_pct_width": 0.20890395956354268
+      },
+      "after": {
+        "pitch_span_deg": 3.7520934987949737,
+        "yaw_span_deg": 2.910344674402034,
+        "roll_span_deg": 1.123686986324329,
+        "pitch_speed_p90_deg_s": 11.801927805805102,
+        "pitch_accel_to_speed_s": 9.590096406722232,
+        "shoulder_line_span_deg": 0.7007188738512522,
+        "shoulder_center_span_pct_width": 1.0967755245112443
+      },
+      "max_lip_socket_distance_delta_cm": 9.969802761133906e-14,
+      "max_jaw_curve_delta": 0.0
+    }
+  ],
+  "evaluation": {
+    "shoulder_center_span_pct_width": {
+      "speakers": 6,
+      "means": [
+        2.8716073719942656,
+        0.18208621584429116,
+        0.7799681590423452
+      ],
+      "mean_absolute_error": [
+        2.6895211561499743,
+        2.0916392129519203
+      ],
+      "speakers_closer": 6
+    },
+    "pitch_accel_to_speed_s": {
+      "speakers": 8,
+      "means": [
+        13.378291340932012,
+        10.1784455014197,
+        9.546309070675637
+      ],
+      "mean_absolute_error": [
+        3.367533660183205,
+        3.831982270256378
+      ],
+      "speakers_closer": 3
+    },
+    "roll_span_deg": {
+      "speakers": 8,
+      "means": [
+        1.7120135649859183,
+        0.6517889277936083,
+        1.0632827893473125
+      ],
+      "mean_absolute_error": [
+        1.248895019500221,
+        1.039597162909242
+      ],
+      "speakers_closer": 7
+    },
+    "yaw_span_deg": {
+      "speakers": 8,
+      "means": [
+        1.853001571853318,
+        0.8399412696646864,
+        1.7961930979392524
+      ],
+      "mean_absolute_error": [
+        1.0130603021886315,
+        0.7166192117625708
+      ],
+      "speakers_closer": 5
+    },
+    "pitch_span_deg": {
+      "speakers": 8,
+      "means": [
+        2.6553351883870544,
+        2.267872610909797,
+        3.113325446015227
+      ],
+      "mean_absolute_error": [
+        1.3364184986841057,
+        1.2252601616942727
+      ],
+      "speakers_closer": 4
+    },
+    "pitch_speed_p90_deg_s": {
+      "speakers": 8,
+      "means": [
+        8.625400304312269,
+        6.112758943473779,
+        9.227799719744938
+      ],
+      "mean_absolute_error": [
+        3.750113387028721,
+        3.5414184379866027
+      ],
+      "speakers_closer": 5
+    },
+    "shoulder_line_span_deg": {
+      "speakers": 6,
+      "means": [
+        1.3347322332734297,
+        0.2147808426361328,
+        0.6036420510372436
+      ],
+      "mean_absolute_error": [
+        1.1199513906372969,
+        0.7802882436033108
+      ],
+      "speakers_closer": 6
+    }
+  },
+  "development": {
+    "shoulder_center_span_pct_width": {
+      "speakers": 2,
+      "means": [
+        1.2860895564803059,
+        0.35999786953279056,
+        1.6458184477831033
+      ],
+      "mean_absolute_error": [
+        0.9260916869475153,
+        0.3597288913027974
+      ],
+      "speakers_closer": 2
+    },
+    "pitch_accel_to_speed_s": {
+      "speakers": 6,
+      "means": [
+        13.228517006319699,
+        10.021408847479385,
+        10.195144097724516
+      ],
+      "mean_absolute_error": [
+        3.2071081588403145,
+        3.0333729085951817
+      ],
+      "speakers_closer": 3
+    },
+    "roll_span_deg": {
+      "speakers": 6,
+      "means": [
+        1.5987218897891058,
+        0.822085616577033,
+        1.3436258742981855
+      ],
+      "mean_absolute_error": [
+        0.9662650107849281,
+        1.2715655284923073
+      ],
+      "speakers_closer": 3
+    },
+    "yaw_span_deg": {
+      "speakers": 6,
+      "means": [
+        3.128494183131125,
+        0.6643801512866434,
+        1.5462794972567868
+      ],
+      "mean_absolute_error": [
+        2.464114031844481,
+        1.5866692313964161
+      ],
+      "speakers_closer": 6
+    },
+    "pitch_span_deg": {
+      "speakers": 6,
+      "means": [
+        2.530144604649372,
+        2.9357509334918515,
+        3.3149056134020807
+      ],
+      "mean_absolute_error": [
+        2.4363734304260234,
+        1.4604751280507566
+      ],
+      "speakers_closer": 5
+    },
+    "pitch_speed_p90_deg_s": {
+      "speakers": 6,
+      "means": [
+        8.959740353246714,
+        6.942193033548127,
+        8.770392570938752
+      ],
+      "mean_absolute_error": [
+        5.754834007622734,
+        3.762398026370002
+      ],
+      "speakers_closer": 5
+    },
+    "shoulder_line_span_deg": {
+      "speakers": 2,
+      "means": [
+        0.9132681056484679,
+        0.22011673738934937,
+        0.6027464478268005
+      ],
+      "mean_absolute_error": [
+        0.6931513682591186,
+        0.31052165782166735
+      ],
+      "speakers_closer": 2
+    }
+  },
+  "all": {
+    "shoulder_center_span_pct_width": {
+      "speakers": 8,
+      "means": [
+        2.4752279181157757,
+        0.226564129266416,
+        0.9964307312275347
+      ],
+      "mean_absolute_error": [
+        2.2486637888493597,
+        1.6586616325396397
+      ],
+      "speakers_closer": 8
+    },
+    "pitch_accel_to_speed_s": {
+      "speakers": 14,
+      "means": [
+        13.314102340383878,
+        10.11114407830242,
+        9.824381225125155
+      ],
+      "mean_absolute_error": [
+        3.2987798738933947,
+        3.489721115258722
+      ],
+      "speakers_closer": 6
+    },
+    "roll_span_deg": {
+      "speakers": 14,
+      "means": [
+        1.6634599899015705,
+        0.7247732229865046,
+        1.1834298257548297
+      ],
+      "mean_absolute_error": [
+        1.1277678729079528,
+        1.1390121767305559
+      ],
+      "speakers_closer": 10
+    },
+    "yaw_span_deg": {
+      "speakers": 14,
+      "means": [
+        2.3996412624009493,
+        0.7647007903598108,
+        1.6890872690753385
+      ],
+      "mean_absolute_error": [
+        1.6349404720411385,
+        1.0894977916056472
+      ],
+      "speakers_closer": 11
+    },
+    "pitch_span_deg": {
+      "speakers": 14,
+      "means": [
+        2.6016820810709045,
+        2.5541061777306777,
+        3.199716946323879
+      ],
+      "mean_absolute_error": [
+        1.8078277551449273,
+        1.3260665758470513
+      ],
+      "speakers_closer": 9
+    },
+    "pitch_speed_p90_deg_s": {
+      "speakers": 14,
+      "means": [
+        8.768688896712746,
+        6.468230696362785,
+        9.031768084542287
+      ],
+      "mean_absolute_error": [
+        4.609279367283299,
+        3.6361239758652024
+      ],
+      "speakers_closer": 10
+    },
+    "shoulder_line_span_deg": {
+      "speakers": 8,
+      "means": [
+        1.2293662013671893,
+        0.21611481632443694,
+        0.6034181502346329
+      ],
+      "mean_absolute_error": [
+        1.0132513850427523,
+        0.6628465971579
+      ],
+      "speakers_closer": 8
+    }
+  },
+  "screen": [
+    {
+      "id": "015_51_F_JKYS_017",
+      "before": {
+        "visible_shirt_edge_span_px_left_right": [
+          1.6094376353869393,
+          1.5087627823270964
+        ],
+        "visible_face_pitch_span_deg": 1.9226350807108807
+      },
+      "after": {
+        "visible_shirt_edge_span_px_left_right": [
+          5.932486722937199,
+          6.126073824416267
+        ],
+        "visible_face_pitch_span_deg": 2.9029736878474734
+      }
+    },
+    {
+      "id": "005_29_F_LY_021",
+      "before": {
+        "visible_shirt_edge_span_px_left_right": [
+          2.250936377639789,
+          1.925912578141208
+        ],
+        "visible_face_pitch_span_deg": 4.703705392343017
+      },
+      "after": {
+        "visible_shirt_edge_span_px_left_right": [
+          8.501030956587556,
+          8.2217680201353
+        ],
+        "visible_face_pitch_span_deg": 3.318757575832474
+      }
+    }
+  ],
+  "films": {
+    "shared_setup": "Native Unreal offline capture, 85 mm, original speed and original Mandarin speech. The comparison uses a single audio track for both sides.",
+    "comparison": {
+      "file": "speaking-head-shoulders-ab.mp4",
+      "baseline": "Immediately preceding official UE release, with 60 Hz input interpolation already enabled.",
+      "decoded_pcm_sha256": "ca929b482364e62ee634194595de64585eb1adb098fe3c8005f1b8daa96b3069",
+      "chapters": [
+        {
+          "clip": "015_51_F_JKYS_017",
+          "text": "第三部分是四季药膳。",
+          "frames": 208,
+          "start_frame": 0
+        },
+        {
+          "clip": "005_29_F_LY_021",
+          "text": "我们来看一下路线规，路线规划。",
+          "frames": 228,
+          "start_frame": 208
+        }
+      ],
+      "sha256": "c3878b2e9cd171644e50e029520b8b38a4ce8e6c01fc98abd51b244e11afe037",
+      "fps": 60,
+      "decoded_frames": 436,
+      "size": [
+        1920,
+        624
+      ],
+      "max_panel_mean_absolute_pixel_error_8bit": 1.851
+    },
+    "new_sentence": {
+      "file": "speaking-head-shoulders.mp4",
+      "recording": "027_19_M_JKYS_002",
+      "transcript": "今天我们一同来看看运动对健康有哪些益处。",
+      "sha256": "f344daf9bc875920e7adc9c4227ba6f460a842eabda33fc0576630ab63050e25",
+      "fps": 60,
+      "decoded_frames": 270,
+      "size": [
+        960,
+        540
+      ],
+      "source_audio_sha256": "ea97ad7ad5d72f79d0ee86046deebdff6ea8f3646c4b8139d5670b53a5c4c939",
+      "decoded_audio_lag_samples": 0,
+      "decoded_audio_correlation": 0.9990824609132964,
+      "max_frame_mean_absolute_pixel_error_8bit": 1.799
+    }
+  },
+  "profile": {
+    "speaking_clavicle_rotation_gain_before_after": [
+      0.08,
+      0.4
+    ],
+    "speaking_spine_rotation_gain_by_joint_before": [
+      0.2,
+      0.2,
+      0.26
+    ],
+    "speaking_spine_rotation_gain_after": 0.65,
+    "postural_pitch_time_constant_s": 0.6,
+    "transient_local_pitch_limit_deg": 2.6,
+    "joint_smoothing_times_s": {
+      "head": 0.075,
+      "upper_neck": 0.1075,
+      "lower_neck_and_torso": 0.14,
+      "clavicles": 0.19
+    },
+    "integration_clock": "The UE animation tick advances the portrait joints, carrying angular velocity between rendered frames."
+  },
+  "verification": {
+    "ue_build": "ActorStudioEditor Win64 Development succeeded",
+    "ue_automation": {
+      "BioFrame.Portrait.HeadAndShoulders": "Success"
+    },
+    "python_tests_passed": {
+      "protocol": 13,
+      "body_cadence": 3
+    },
+    "node_speech_playout": "passed",
+    "native_udp_playback": {
+      "input": "H + V10 speaking packets through the private UDP receiver and unmodified Live Link bridge",
+      "sent": 244,
+      "native_ticks_matching_sequence": 172,
+      "unique_matching_packets": 133,
+      "native_head_excursion_deg": 8.210949589934028,
+      "native_left_clavicle_excursion_deg": 3.7115775730531313,
+      "jaw_range": 0.42276104912161827
+    },
+    "release_capture_used_pixel_streaming": false,
+    "max_jaw_curve_difference_across_pairs": 2.3283064365386963e-10,
+    "max_lip_socket_distance_difference_cm_across_pairs": 9.70689528756452e-10
+  }
+}

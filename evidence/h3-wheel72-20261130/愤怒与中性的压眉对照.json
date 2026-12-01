@@ -1,0 +1,245 @@
+{
+  "说明": "事后复查，使用已经封存的原片和回放。两位虚拟人物各说四句相同的台词，每组比较相同首帧与种子下生成的愤怒和中性。每段各自保留 H3 的原声。每帧取左右眉下压通道均值，每段在 133 帧上取均值，再对八组等权平均。画面用 MediaPipe 估计，控制值来自送给角色的实际逐帧指令。应在每一层内比较愤怒和中性，这些数据无法单独确定具体绑定、渲染或面部跟踪的责任。",
+  "字段": {
+    "source": "H3 原片的面部轨迹",
+    "command": "送入角色的压眉指令",
+    "rendered": "从角色回放画面重新估计的压眉",
+    "positive": "愤怒均值高于同组中性的组数"
+  },
+  "notes": "Post-hoc comparison from the frozen wheel72 panel. Two virtual actors x four lines. Matched H3 identity, text and seed. Separately generated audio. For each of the first 133 synchronized frames, average left and right browDown. Rendered is a fresh MediaPipe estimate of the final pixels, not a physical unit. Average per clip, then equal weight per pair.",
+  "pairs": [
+    {
+      "actor": 1,
+      "line": 1,
+      "neutral": {
+        "source": 0.0020999908447265625,
+        "command": 0.16357260181995711,
+        "rendered": 0.00396338447018551,
+        "frames": 133,
+        "code": "R86743",
+        "source_vote": "信任",
+        "replay_vote": "喜悦"
+      },
+      "anger": {
+        "source": 0.060821533203125,
+        "command": 0.21010390072500795,
+        "rendered": 0.006642380340683057,
+        "frames": 133,
+        "code": "R45960",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.05872154235839844,
+        "command": 0.04653129890505084,
+        "rendered": 0.0026789958704975473
+      }
+    },
+    {
+      "actor": 1,
+      "line": 2,
+      "neutral": {
+        "source": 0.0023040771484375,
+        "command": 0.15262046869480073,
+        "rendered": 0.005468634451534669,
+        "frames": 133,
+        "code": "R51887",
+        "source_vote": "中性",
+        "replay_vote": "中性"
+      },
+      "anger": {
+        "source": 0.1055908203125,
+        "command": 0.2604052283402,
+        "rendered": 0.012952024848865611,
+        "frames": 133,
+        "code": "R26712",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.1032867431640625,
+        "command": 0.1077847596453993,
+        "rendered": 0.007483390397330942
+      }
+    },
+    {
+      "actor": 1,
+      "line": 3,
+      "neutral": {
+        "source": 0.002880096435546875,
+        "command": 0.15453736126927056,
+        "rendered": 0.005135209584097497,
+        "frames": 133,
+        "code": "R71176",
+        "source_vote": "中性",
+        "replay_vote": "中性"
+      },
+      "anger": {
+        "source": 0.12371826171875,
+        "command": 0.27569681810761304,
+        "rendered": 0.012824783691632232,
+        "frames": 133,
+        "code": "R21036",
+        "source_vote": "愤怒",
+        "replay_vote": "看不出"
+      },
+      "anger_minus_neutral": {
+        "source": 0.12083816528320312,
+        "command": 0.12115945683834248,
+        "rendered": 0.007689574107534735
+      }
+    },
+    {
+      "actor": 1,
+      "line": 4,
+      "neutral": {
+        "source": 0.0028743743896484375,
+        "command": 0.1541016530665688,
+        "rendered": 0.003976154442724712,
+        "frames": 133,
+        "code": "R22920",
+        "source_vote": "信任",
+        "replay_vote": "信任"
+      },
+      "anger": {
+        "source": 0.06011962890625,
+        "command": 0.21731385249728546,
+        "rendered": 0.0074237352320259175,
+        "frames": 133,
+        "code": "R83346",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.05724525451660156,
+        "command": 0.06321219943071665,
+        "rendered": 0.0034475807893012056
+      }
+    },
+    {
+      "actor": 2,
+      "line": 1,
+      "neutral": {
+        "source": 0.0024261474609375,
+        "command": 0.14554745789365212,
+        "rendered": 0.005099566885326198,
+        "frames": 133,
+        "code": "R84006",
+        "source_vote": "信任",
+        "replay_vote": "中性"
+      },
+      "anger": {
+        "source": 0.058685302734375,
+        "command": 0.20875357473759273,
+        "rendered": 0.008415298749993843,
+        "frames": 133,
+        "code": "R90490",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.0562591552734375,
+        "command": 0.06320611684394062,
+        "rendered": 0.0033157318646676454
+      }
+    },
+    {
+      "actor": 2,
+      "line": 2,
+      "neutral": {
+        "source": 0.0039215087890625,
+        "command": 0.15466737562328353,
+        "rendered": 0.006285952355780926,
+        "frames": 133,
+        "code": "R30004",
+        "source_vote": "中性",
+        "replay_vote": "中性"
+      },
+      "anger": {
+        "source": 0.07525634765625,
+        "command": 0.22563835170428106,
+        "rendered": 0.011151513902302412,
+        "frames": 133,
+        "code": "R85541",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.0713348388671875,
+        "command": 0.07097097608099753,
+        "rendered": 0.004865561546521486
+      }
+    },
+    {
+      "actor": 2,
+      "line": 3,
+      "neutral": {
+        "source": 0.00585174560546875,
+        "command": 0.14355704506256975,
+        "rendered": 0.007777773709950226,
+        "frames": 133,
+        "code": "R90916",
+        "source_vote": "中性",
+        "replay_vote": "中性"
+      },
+      "anger": {
+        "source": 0.07989501953125,
+        "command": 0.22195530167423694,
+        "rendered": 0.012262845140552722,
+        "frames": 133,
+        "code": "R13690",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.07404327392578125,
+        "command": 0.07839825661166719,
+        "rendered": 0.004485071430602496
+      }
+    },
+    {
+      "actor": 2,
+      "line": 4,
+      "neutral": {
+        "source": 0.0031948089599609375,
+        "command": 0.14519003282924345,
+        "rendered": 0.0034102176639288174,
+        "frames": 133,
+        "code": "R43236",
+        "source_vote": "信任",
+        "replay_vote": "中性"
+      },
+      "anger": {
+        "source": 0.0941162109375,
+        "command": 0.24217475910103858,
+        "rendered": 0.007340082837902429,
+        "frames": 133,
+        "code": "R58849",
+        "source_vote": "愤怒",
+        "replay_vote": "中性"
+      },
+      "anger_minus_neutral": {
+        "source": 0.09092140197753906,
+        "command": 0.09698472627179514,
+        "rendered": 0.003929865173973612
+      }
+    }
+  ],
+  "summary": {
+    "source": {
+      "neutral": 0.003194093704223633,
+      "anger": 0.082275390625,
+      "positive": 8
+    },
+    "command": {
+      "neutral": 0.15172424953241825,
+      "anger": 0.23275522336090698,
+      "positive": 8
+    },
+    "rendered": {
+      "neutral": 0.00513961169544107,
+      "anger": 0.009876583092994778,
+      "positive": 8
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "retrievedUtc": "2026-11-25T12:45:41.524229+00:00",
+  "publisher": "Ten24 / 3D Scan Store",
+  "productPage": "https://www.3dscanstore.com/blog/Free-3D-Head-Model",
+  "licenseURL": "https://www.3dscanstore.com/terms-and-conditions-licensing",
+  "scope": "Private local noncommercial personal digital-character research and rendering.",
+  "sourceURL": "https://samplescan.s3.us-west-2.amazonaws.com/3D_ScanStore_Free+Head.zip",
+  "sourceETag": "\"a04a23a5c6d5a80748a8eff351be5d40-118\"",
+  "sourceLastModified": "Fri, 15 Sep 2023 15:20:43 GMT",
+  "sourceArchiveBytes": 2019571774,
+  "centralDirectoryFile": "archive-index.json",
+  "licenseEvidence": "legal/license-sources.json",
+  "geometryInspection": "source-geometry.json",
+  "archiveSHA256": "Not computed: only selected byte ranges were requested. S3 multipart ETag is not a whole-file SHA.",
+  "verification": "Every uncompressed original is verified against its exact ZIP length and CRC32, hashed with SHA-256, and written under its original member path.",
+  "uncompressedSelectedBytes": 367005392,
+  "compressedSelectedBytes": 311018058,
+  "selectedOriginals": [
+    {
+      "member": "FBX/Head.fbx",
+      "zipCRC32": "1e1611c9",
+      "compressedBytes": 823875,
+      "bytes": 866464,
+      "compressionMethod": 8,
+      "localHeaderOffset": 915895998,
+      "sha256": "76605ed9a9a9db3acaf548a914ed202bf382e903873bc600abb8d9b24bb4ecd1"
+    },
+    {
+      "member": "OBJ/Head.obj",
+      "zipCRC32": "6ff58b9d",
+      "compressedBytes": 399689,
+      "bytes": 1209632,
+      "compressionMethod": 8,
+      "localHeaderOffset": 933612811,
+      "sha256": "a093cefda0aba843338d2d191d801e94fe35aae68445de5f10d8043c0f495b27"
+    },
+    {
+      "member": "Blender/Blender Scene.blend",
+      "zipCRC32": "7f0c74d6",
+      "compressedBytes": 6947465,
+      "bytes": 21842524,
+      "compressionMethod": 8,
+      "localHeaderOffset": 904351620,
+      "sha256": "7e069f5508aaaf53f8ea0ce560741b54b5ddbc2e90128141c6c94edd22bd54a9"
+    },
+    {
+      "member": "FBX/Eye Wet.fbx",
+      "zipCRC32": "b1d99f6e",
+      "compressedBytes": 30079,
+      "bytes": 47040,
+      "compressionMethod": 8,
+      "localHeaderOffset": 915865874,
+      "sha256": "0faa0996f3ae47d3d02d113f602e1e66108a056bcd8c61f6d411f12de301047e"
+    },
+    {
+      "member": "FBX/Realtime Eyeball Left.fbx",
+      "zipCRC32": "28329bc1",
+      "compressedBytes": 102524,
+      "bytes": 120944,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918728728,
+      "sha256": "6215cc1fad18cb87113f9c4ad9a11bcf1866f0fa2c3466080dab68983135eb2a"
+    },
+    {
+      "member": "FBX/Realtime Eyeball Right.fbx",
+      "zipCRC32": "d38199fe",
+      "compressedBytes": 102560,
+      "bytes": 120960,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918831311,
+      "sha256": "a64315ffb32f2e4e44050b1becd8c38cd00ccce59b904e4e46ecab8dc9211b50"
+    },
+    {
+      "member": "FBX/Lens Left.fbx",
+      "zipCRC32": "f7522beb",
+      "compressedBytes": 102529,
+      "bytes": 120880,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918523533,
+      "sha256": "4db894e5de80244e58cd6dd667a93cfab5fc2f5b32e5682bd185f36eca446deb"
+    },
+    {
+      "member": "FBX/Lens Right.fbx",
+      "zipCRC32": "e479f8ae",
+      "compressedBytes": 102571,
+      "bytes": 120944,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918626109,
+      "sha256": "4156a049a9e2065391ec4a36cfaccd04edeabbcfdb7ecdc785c9ed4ac4888a7f"
+    },
+    {
+      "member": "FBX/Lashes.fbx",
+      "zipCRC32": "f9b73e8e",
+      "compressedBytes": 1803574,
+      "bytes": 2052816,
+      "compressionMethod": 8,
+      "localHeaderOffset": 916719915,
+      "sha256": "8f699bb080cb59a59f0b53a0777ac46d4f621dcb9f63689043abb59dec493630"
+    },
+    {
+      "member": "FBX/Brows.fbx",
+      "zipCRC32": "067c7709",
+      "compressedBytes": 4363098,
+      "bytes": 4950320,
+      "compressionMethod": 8,
+      "localHeaderOffset": 911502733,
+      "sha256": "8f69a8bae3271b76a341ff487e794c1013985fc3c4da1430957d18f34cb78850"
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Albedo.jpg",
+      "zipCRC32": "4efdac6e",
+      "compressedBytes": 21017034,
+      "bytes": 21880389,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1059702459,
+      "sha256": "26c2f97439645f68833a3e6dc3d6eeda7eb7eab174a3f61cbd6e6d2db04bf45c"
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Normal.jpg",
+      "zipCRC32": "feb8741d",
+      "compressedBytes": 79218000,
+      "bytes": 79900607,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1080719556,
+      "sha256": "a7cfecc9f50e88aea40be54743b1cccacb6d709263b3ee687c78b5abe7db1c85"
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Roughness.jpg",
+      "zipCRC32": "d5046f14",
+      "compressedBytes": 26123382,
+      "bytes": 28709114,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1159937619,
+      "sha256": "e47b60f50434044475cc684e2afb6b60af6dc9826d0fb33b74bc3fdb5560d4ca"
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Specular.jpg",
+      "zipCRC32": "05f30a15",
+      "compressedBytes": 37366891,
+      "bytes": 38996623,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1186061067,
+      "sha256": "9e19e2544fb9954eb545ffac790f915bacc0b6e0efeca8adc9d9cc91653d0521"
+    },
+    {
+      "member": "Textures/Displacement/Face_Displacement.tif",
+      "zipCRC32": "fee71a7a",
+      "compressedBytes": 108617414,
+      "bytes": 134242472,
+      "compressionMethod": 8,
+      "localHeaderOffset": 935010488,
+      "sha256": "022c3c77437c192c4abc1447567899afa99bfe5b24ec5fb5f74d6cd1e3edd377"
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Diffuse.jpg",
+      "zipCRC32": "dbc9b26c",
+      "compressedBytes": 2898924,
+      "bytes": 3521417,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1043628066,
+      "sha256": "fa05175d2f0b8f6f7f4a919929bb097af8e9dc532cd52b31bd354d74111f946b"
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Normals.jpg",
+      "zipCRC32": "2872df63",
+      "compressedBytes": 4504383,
+      "bytes": 4955754,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1046691926,
+      "sha256": "61921f8234d54eeca3aa337fe3c392708d9b8e3272a421e4ff2d1f9353253773"
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Roughness.jpg",
+      "zipCRC32": "c2179ce1",
+      "compressedBytes": 1212247,
+      "bytes": 2174005,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1051196379,
+      "sha256": "1c36d719af786ed5a0c85c8b7eaedad6e6c615222a427da1aa27e39be32a8986"
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Spec.jpg",
+      "zipCRC32": "3044aa58",
+      "compressedBytes": 199880,
+      "bytes": 1289930,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1052408698,
+      "sha256": "3d97cb08c29dca13a046d1e5f906e61fbf76625ead21f41b2f465eb07585d3e2"
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Height.jpg",
+      "zipCRC32": "74a4212d",
+      "compressedBytes": 164797,
+      "bytes": 1273248,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1046527060,
+      "sha256": "88f964fe5ed7e024a8b59323f90ebdf033194ae2367d958966e39fe3b00d5b56"
+    },
+    {
+      "member": "Textures/JPG/Eyes/Lens_Normal.jpg",
+      "zipCRC32": "75f1a1d3",
+      "compressedBytes": 7093703,
+      "bytes": 9143386,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1052608645,
+      "sha256": "0f7160fedbf8c14a2e7686ee0ee07848e4cf4f61829e663214922ddea812f204"
+    },
+    {
+      "member": "Textures/JPG/Masks/Eye_Wet.jpg",
+      "zipCRC32": "c9c098f7",
+      "compressedBytes": 245593,
+      "bytes": 504091,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223476294,
+      "sha256": "d2beea7630855c18ab0f66cc5a30d6c11e00e0abea05942c16b4cb8b45fdf638"
+    },
+    {
+      "member": "Textures/JPG/Masks/Eyes_Balls_SSS_Mask.jpg",
+      "zipCRC32": "2c3e9c8e",
+      "compressedBytes": 48150,
+      "bytes": 341774,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223428072,
+      "sha256": "7a4e1d54fa80f4ed640f2c80e9b6fb6f9d8fbe4c3415ebfb16109ffd38335c15"
+    },
+    {
+      "member": "Textures/JPG/Masks/Face_Details_Mask.jpg",
+      "zipCRC32": "c8259c32",
+      "compressedBytes": 227857,
+      "bytes": 631746,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223721947,
+      "sha256": "1915e18513e395e5c7348b7509944ace8bd823c4af393213dee85c565eac8c3d"
+    },
+    {
+      "member": "Textures/JPG/Masks/Face_Micro Normal.jpg",
+      "zipCRC32": "56a33e43",
+      "compressedBytes": 7281825,
+      "bytes": 7685921,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223949874,
+      "sha256": "b10ac49435c4bdfdb08a322899a2cf8e49487b94e1d27c6e3bec9fe49c8ecf50"
+    },
+    {
+      "member": "Textures/JPG/Masks/Face_Scatter map.jpg",
+      "zipCRC32": "2a31f442",
+      "compressedBytes": 20014,
+      "bytes": 302391,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1231231769,
+      "sha256": "e7dd8ac4b3b6723009171c38817421792f144799f2b0190b76f7adbfcfa3f55a"
+    }
+  ]
+}

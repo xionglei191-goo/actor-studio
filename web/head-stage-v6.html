@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>声形 · 完整头部表演</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/web/head-stage-v6.css"></head>
+<body><header><a href="http://127.0.0.1:8764/">声形</a><span>完整头部表演</span><small id="status">正在载入头部与皮肤</small></header>
+<main><section id="stage"><canvas id="canvas"></canvas><nav><button data-view="face">整脸</button><button data-view="eyes">眼周</button><button data-view="side">侧面</button><button data-view="reference">照片视角</button></nav><p class="caption">拖动转动视角 · 滚轮缩放</p></section>
+<aside><h1>完整头部表演</h1><p id="model-note">正在载入人物和运动。</p>
+<label for="history">对话前文</label><textarea id="history" rows="2">一直等着的人终于到家了。</textarea>
+<label for="line">她要说的话</label><textarea id="line" rows="3">你回来了。我刚才还在想，你今天过得怎么样？</textarea>
+<div class="actions"><button id="speak">开始说话</button><button id="stop" disabled>停止</button></div><p class="small" id="performance-status">可播放样片或输入台词</p>
+<details><summary>眼口与视线检查</summary>
+<label for="blink">闭眼</label><input id="blink" type="range" min="0" max="1" step=".01" value="0">
+<label for="jaw">张口</label><input id="jaw" type="range" min="0" max=".8" step=".01" value="0">
+<label for="gaze-x">左右看</label><input id="gaze-x" type="range" min="-.5" max=".5" step=".01" value="0">
+<label for="gaze-y">上下看</label><input id="gaze-y" type="range" min="-.4" max=".4" step=".01" value="0">
+<label for="pupil">瞳孔直径</label><input id="pupil" type="range" min="2" max="7" step=".1" value="3.4"><button id="natural">恢复自然状态</button>
+</details>
+<details id="v9-lab" open><summary>v9 心理物理与皮肤微元实验</summary>
+<label for="v9-preset">普拉奇克情绪轮 / 双通路预设</label><select id="v9-preset"><option value="live">自然对话 (V10 实时语义导演)</option><option value="joy">喜悦 · Joy (Duchenne + 潮红)</option><option value="trust">信任 · Trust (柔和亲和)</option><option value="fear">恐惧 · Fear (惊恐眉 + 颈阔肌 + 苍白)</option><option value="surprise">惊讶 · Surprise (全额抬眉 + 瞳孔放大)</option><option value="sadness">悲伤 · Sadness (AU1+4 八字眉 + 泪膜)</option><option value="disgust">厌恶 · Disgust (AU9/10 皱鼻提上唇)</option><option value="anger">愤怒 · Anger (皱眉 + 咬肌紧咬)</option><option value="anticipation">期待/警觉 · Anticipation (聚焦微眯)</option><option value="contempt">复合单侧蔑视 · Contempt (左嘴角不对称上挑)</option><option value="forced_smile">潜台词强颜欢笑 (自主微笑 vs 边缘拮抗)</option><option value="sorrow">压抑委屈 (内眉 + 皱眉 + 泪膜)</option><option value="shock">突然惊愕 (交感苍白 + 瞳孔放大)</option></select>
+<label for="v9-tmj">双相 TMJ 张口 (°)</label><input id="v9-tmj" type="range" min="0" max="24" step=".5" value="0">
+<label for="v9-smile">颧大肌微笑 (AU12)</label><input id="v9-smile" type="range" min="0" max="1" step=".02" value="0">
+<label for="v9-pucker">口轮匝肌嘟嘴 (AU18)</label><input id="v9-pucker" type="range" min="0" max="1" step=".02" value="0">
+<label for="v9-frown">皱眉肌 (AU4)</label><input id="v9-frown" type="range" min="0" max="1" step=".02" value="0">
+<label for="v9-brow">额肌抬眉 (AU1+2)</label><input id="v9-brow" type="range" min="0" max="1" step=".02" value="0">
+<label class="check"><input id="v9-strain-viz" type="checkbox">显示兰格氏 2D 应变热力图</label>
+<button id="v9-reset">归零物理状态</button>
+<p class="small" id="v9-telemetry">等待 v9 神经软组织场载入</p>
+</details>
+<label for="identity">人物形状</label><select id="identity"><option value="source">扫描基准</option><option value="v9" disabled>物理连续介质 (v9 · 43肌+TMJ)</option><option value="fitted" disabled>东亚身份精修 (v8)</option><option value="fitted-v6" disabled>原平面拟合 (v6)</option></select>
+<label for="angle">主光方向</label><input id="angle" type="range" min="-80" max="80" value="-38">
+<label for="exposure">曝光</label><input id="exposure" type="range" min="0.5" max="1.8" value="1" step="0.05">
+<label class="check"><input id="diffusion" type="checkbox" checked>皮肤光扩散</label><label class="check"><input id="normal" type="checkbox" checked>皮肤细节</label><label class="check"><input id="identity-color" type="checkbox" checked disabled>参考人物肤色</label><label class="check"><input id="hair" type="checkbox" checked disabled>参考发型</label><label class="check"><input id="foveated" type="checkbox" checked>仿人眼局部重绘 (异频节能)</label>
+<p class="small">私人本地研究 · Ten24 扫描素材。人物身份拟合与闭眼变形分别验证。</p><a class="small" href="http://127.0.0.1:8764/web/eye-lab.html">返回独立眼部</a></aside></main><script type="module" src="/web/head-stage-v6.bundle.js"></script></body></html>

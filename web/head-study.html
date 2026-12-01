@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>声形 · 人物形体研究</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/web/head-study.css"></head>
+<body><header><a href="http://127.0.0.1:8764/">声形</a><span>人物形体研究</span><small id="status">正在载入头部与皮肤</small></header>
+<main><section id="stage"><canvas id="canvas"></canvas><nav><button data-view="face">整脸</button><button data-view="eyes">眼周</button><button data-view="side">侧面</button><button data-view="reference">照片视角</button></nav><p class="caption">拖动转动视角 · 滚轮缩放</p></section>
+<aside><h1>从形体到皮肤</h1><p id="model-note">扫描基准用于检查真实组织、材质和光照。当前尚不是指定人物。</p>
+<label for="identity">人物形状</label><select id="identity"><option value="source">扫描基准</option><option value="fitted" disabled>参考人物拟合</option></select>
+<label for="angle">主光方向</label><input id="angle" type="range" min="-80" max="80" value="-38">
+<label for="exposure">曝光</label><input id="exposure" type="range" min="0.5" max="1.8" value="1" step="0.05">
+<label class="check"><input id="diffusion" type="checkbox" checked>皮肤光扩散</label><label class="check"><input id="normal" type="checkbox" checked>皮肤细节</label><label class="check"><input id="identity-color" type="checkbox" checked disabled>参考人物肤色</label><label class="check"><input id="hair" type="checkbox" checked disabled>参考发型</label>
+<p class="small">私人本地研究 · Ten24 扫描素材。人物身份拟合与闭眼变形分别验证。</p><a class="small" href="http://127.0.0.1:8764/web/eye-lab.html">返回独立眼部</a></aside></main><script type="module" src="/web/head-study.bundle.js"></script></body></html>

@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声形 · 数字人表演工作台</title><link rel="stylesheet" href="/web/studio.css?v=layered-samples-1"></head>
+<body><main>
+<header><div class="brand"><span class="mark" aria-hidden="true">◒</span><strong>声形</strong></div><span class="divider"></span><span>数字人表演工作台</span><span id="status" role="status">正在载入角色</span></header>
+<div class="workspace"><section class="stage-wrap" aria-label="角色预览">
+<div id="stage"><canvas id="canvas" aria-label="本地角色预览"></canvas><video id="ps2-video" aria-label="UE 数字人实景" autoplay playsinline muted hidden></video><div class="view-controls" role="group" aria-label="角色"><button id="detailed" aria-pressed="false">精细三维</button><button id="closeup" aria-pressed="true">照片预览</button><button id="wide" aria-pressed="false">原三维</button></div>
+<div id="detail-cameras" class="detail-cameras" role="group" aria-label="观察部位" hidden><button data-focus="head" aria-pressed="true">脸部</button><button data-focus="eyes" aria-pressed="false">双眼</button><button data-focus="leftEye" aria-pressed="false">单眼</button><button data-focus="mouth" aria-pressed="false">口部</button><button data-focus="bust" aria-pressed="false">半身</button><button id="detail-angle" aria-pressed="false">侧看</button></div>
+</div>
+<div class="transport"><span id="clock">00:00.0</span><progress id="progress" value="0" max="1" aria-label="播放进度"></progress></div>
+<div class="render-bar"><label for="render-mode">渲染引擎</label><select id="render-mode" aria-label="渲染引擎"><option value="ue5-ps2" selected>UE5 实景推流</option><option value="threejs">Three.js 本地</option></select><span id="ps2-status" role="status" hidden></span><span id="ps2-telemetry" hidden></span></div>
+</section><section class="script"><h1>表演台本</h1>
+<label for="history">对话前文</label><textarea id="history" rows="3" maxlength="1000" placeholder="写下她开口前发生了什么">一直等着的人终于到家了。</textarea>
+<label for="line">她要说的话</label><textarea id="line" rows="4" maxlength="260">你回来了。我刚才还在想，你今天过得怎么样？</textarea>
+<label for="expression-style">表达方式</label><select id="expression-style"><option value="auto">随台词和前文</option><option value="calm">平静</option><option value="emphatic">用力强调</option><option value="warm_smile">自然微笑</option><option value="held_smile">忍笑</option><option value="held_displeasure">克制不满</option><optgroup id="primary-affects" label="指定情绪"></optgroup></select>
+<div class="field-row"><div><label for="model">动作模型</label><select id="model"></select></div><div><label for="seed">表演种子</label><input id="seed" value="23" type="number" min="0" max="2147483647"></div></div>
+<div class="actions"><button id="play" class="primary" disabled>▶ 开始表演</button><button id="stop" disabled>停止</button></div>
+<p id="feedback" aria-live="polite"></p>
+<details id="reaction-panel"><summary>倾听与回应</summary>
+<label for="reaction-recording">录音</label><select id="reaction-recording"></select>
+<div id="reaction-uploads" hidden><label for="reaction-partner">对方的单声道 WAV</label><input type="file" id="reaction-partner" accept=".wav">
+<label for="reaction-own">角色自己的单声道 WAV（可选）</label><input type="file" id="reaction-own" accept=".wav"></div>
+<p id="reaction-model">倾听模型 · small-timing</p>
+<fieldset id="reaction-intent"><legend>角色起始状态</legend>
+<label>唤醒 <input type="range" id="reaction-arousal" min="0" max="1" step=".05" value=".2"></label>
+<label>愉悦 <input type="range" id="reaction-valence" min="-1" max="1" step=".05" value=".1"></label>
+<label>克制 <input type="range" id="reaction-restraint" min="0" max="1" step=".05" value=".15"></label></fieldset>
+<div class="actions"><button id="reaction-play" type="button">播放录音</button><button id="reaction-stop" type="button" disabled>停止回放</button></div>
+<p id="reaction-status" role="status"></p></details>
+<details id="detail-inspector" class="detail-inspector" hidden><summary>结构与细节检查</summary>
+<label class="check"><input id="detail-pores" type="checkbox" checked>皮肤微表面</label><label class="check"><input id="detail-graph" type="checkbox" checked>学习型局部形变</label><label class="check"><input id="detail-wire" type="checkbox">查看网格</label>
+<label class="check"><input id="detail-optics" type="checkbox" checked>双界面角膜折射</label>
+<label class="check"><input id="detail-ocular" type="checkbox" checked>新眼部光学与生理运动</label>
+<label class="check"><input id="detail-eyelids" type="checkbox" checked>连续眼睑形变</label>
+<label class="check"><input id="detail-eye-contact" type="checkbox" checked>共同注视镜头</label>
+<label for="detail-blink">闭眼程度</label><input id="detail-blink" type="range" min="0" max="1" step="0.01" value="0">
+<label for="detail-jaw">张口程度</label><input id="detail-jaw" type="range" min="0" max="0.8" step="0.01" value="0">
+<label for="detail-gaze-x">水平视线</label><input id="detail-gaze-x" type="range" min="-1" max="1" step="0.01" value="0">
+<label for="detail-gaze-y">垂直视线</label><input id="detail-gaze-y" type="range" min="-1" max="1" step="0.01" value="0">
+<label for="detail-pupil">瞳孔开度</label><input id="detail-pupil" type="range" min="-0.6" max="1" step="0.01" value="0">
+<label for="detail-light">光源方位</label><input id="detail-light" type="range" min="-1.2" max="1.2" step="0.01" value="-0.6">
+<button id="detail-reset">恢复自然状态</button><p id="detail-info" aria-live="polite"></p>
+<a class="review-link" href="/reference/model.png" target="_blank" rel="noopener">原始模特照片</a>
+<a class="review-link" href="https://random-eyes.vercel.app/" target="_blank" rel="noopener">眼部效果参考 · 原作者演示</a>
+</details>
+</section></div></main><script src="/web/studio.bundle.js?v=20261130-body" type="module"></script></body></html>

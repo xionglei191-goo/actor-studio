@@ -1,0 +1,33 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "FriendlyName": "BioFrame v1 LiveLink",
+  "Description": "Real-time BioFrame v1 WebSocket and UDP LiveLink receiver, glTF-to-UE5 coordinate/quaternion retargeting, 4-DOF tongue, and ocular/affect MPC bridge.",
+  "Category": "Animation",
+  "CreatedBy": "ActorStudio",
+  "DocsURL": "",
+  "MarketplaceURL": "",
+  "SupportURL": "",
+  "CanContainContent": true,
+  "IsBetaVersion": false,
+  "IsExperimentalVersion": false,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "BioFrameLiveLink",
+      "Type": "Runtime",
+      "LoadingPhase": "PreDefault"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "LiveLink",
+      "Enabled": true
+    },
+    {
+      "Name": "ControlRig",
+      "Enabled": true
+    }
+  ]
+}

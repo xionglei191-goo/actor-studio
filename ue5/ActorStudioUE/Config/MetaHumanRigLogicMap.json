@@ -1,0 +1,218 @@
+{
+  "version": 2,
+  "description": "Clean anatomical ARKit-51 to MetaHuman RigLogic CTRL_expressions mapping (zero PSD morph crosstalk, calibrated for Mandarin broadcast speech).",
+  "poses": {
+    "bilabial_seal": {
+      "CTRL_expressions_mouthDown": 0.45
+    },
+    "upperLipForward": {
+      "CTRL_expressions_mouthLipsPurseUL": 1.0,
+      "CTRL_expressions_mouthLipsPurseUR": 1.0,
+      "CTRL_expressions_mouthLipsTowardsUL": 0.72,
+      "CTRL_expressions_mouthLipsTowardsUR": 0.72
+    },
+    "lowerLipForward": {
+      "CTRL_expressions_mouthLipsPurseDL": 1.0,
+      "CTRL_expressions_mouthLipsPurseDR": 1.0,
+      "CTRL_expressions_mouthLipsTowardsDL": 0.72,
+      "CTRL_expressions_mouthLipsTowardsDR": 0.72
+    },
+    "eyeBlinkLeft": {
+      "CTRL_expressions_eyeBlinkL": 1.0
+    },
+    "eyeBlinkRight": {
+      "CTRL_expressions_eyeBlinkR": 1.0
+    },
+    "eyeLookDownLeft": {
+      "CTRL_expressions_eyeLookDownL": 0.85
+    },
+    "eyeLookDownRight": {
+      "CTRL_expressions_eyeLookDownR": 0.85
+    },
+    "eyeLookInLeft": {
+      "CTRL_expressions_eyeLookRightL": 0.85
+    },
+    "eyeLookInRight": {
+      "CTRL_expressions_eyeLookLeftR": 0.85
+    },
+    "eyeLookOutLeft": {
+      "CTRL_expressions_eyeLookLeftL": 0.85
+    },
+    "eyeLookOutRight": {
+      "CTRL_expressions_eyeLookRightR": 0.85
+    },
+    "eyeLookUpLeft": {
+      "CTRL_expressions_eyeLookUpL": 0.85
+    },
+    "eyeLookUpRight": {
+      "CTRL_expressions_eyeLookUpR": 0.85
+    },
+    "eyeSquintLeft": {
+      "CTRL_expressions_eyeSquintInnerL": 0.55
+    },
+    "eyeSquintRight": {
+      "CTRL_expressions_eyeSquintInnerR": 0.55
+    },
+    "eyeWideLeft": {
+      "CTRL_expressions_eyeWidenL": 0.35
+    },
+    "eyeWideRight": {
+      "CTRL_expressions_eyeWidenR": 0.35
+    },
+    "jawForward": {
+      "CTRL_expressions_jawFwd": 0.35
+    },
+    "jawLeft": {
+      "CTRL_expressions_jawLeft": 0.40
+    },
+    "jawRight": {
+      "CTRL_expressions_jawRight": 0.40
+    },
+    "jawOpen": {
+      "CTRL_expressions_jawOpen": 0.66
+    },
+    "mouthClose": {
+      "CTRL_expressions_mouthLipsTogetherUL": 0.95,
+      "CTRL_expressions_mouthLipsTogetherUR": 0.95,
+      "CTRL_expressions_mouthLipsTogetherDL": 0.95,
+      "CTRL_expressions_mouthLipsTogetherDR": 0.95
+    },
+    "mouthFunnel": {
+      "CTRL_expressions_mouthFunnelUL": 0.95,
+      "CTRL_expressions_mouthFunnelUR": 0.95,
+      "CTRL_expressions_mouthFunnelDL": 0.95,
+      "CTRL_expressions_mouthFunnelDR": 0.95,
+      "CTRL_expressions_mouthLipsTowardsUL": 0.85,
+      "CTRL_expressions_mouthLipsTowardsUR": 0.85,
+      "CTRL_expressions_mouthLipsTowardsDL": 0.85,
+      "CTRL_expressions_mouthLipsTowardsDR": 0.85,
+      "CTRL_expressions_mouthLipsPurseUL": 0.22,
+      "CTRL_expressions_mouthLipsPurseUR": 0.22,
+      "CTRL_expressions_mouthLipsPurseDL": 0.22,
+      "CTRL_expressions_mouthLipsPurseDR": 0.22,
+      "CTRL_expressions_mouthCornerRounderUL": 0.50,
+      "CTRL_expressions_mouthCornerRounderUR": 0.50,
+      "CTRL_expressions_mouthCornerRounderDL": 0.50,
+      "CTRL_expressions_mouthCornerRounderDR": 0.50
+    },
+    "mouthPucker": {
+      "CTRL_expressions_mouthCornerNarrowL": 0.88,
+      "CTRL_expressions_mouthCornerNarrowR": 0.88,
+      "CTRL_expressions_mouthLipsPurseUL": 0.85,
+      "CTRL_expressions_mouthLipsPurseUR": 0.85,
+      "CTRL_expressions_mouthLipsPurseDL": 0.85,
+      "CTRL_expressions_mouthLipsPurseDR": 0.85,
+      "CTRL_expressions_mouthLipsTowardsUL": 1.00,
+      "CTRL_expressions_mouthLipsTowardsUR": 1.00,
+      "CTRL_expressions_mouthLipsTowardsDL": 1.00,
+      "CTRL_expressions_mouthLipsTowardsDR": 1.00
+    },
+    "mouthLeft": {
+      "CTRL_expressions_mouthLeft": 0.38
+    },
+    "mouthRight": {
+      "CTRL_expressions_mouthRight": 0.38
+    },
+    "mouthSmileLeft": {
+      "CTRL_expressions_mouthCornerPullL": 0.88
+    },
+    "mouthSmileRight": {
+      "CTRL_expressions_mouthCornerPullR": 0.88
+    },
+    "mouthFrownLeft": {
+      "CTRL_expressions_mouthCornerDepressL": 0.35
+    },
+    "mouthFrownRight": {
+      "CTRL_expressions_mouthCornerDepressR": 0.35
+    },
+    "mouthDimpleLeft": {
+      "CTRL_expressions_mouthDimpleL": 0.38
+    },
+    "mouthDimpleRight": {
+      "CTRL_expressions_mouthDimpleR": 0.38
+    },
+    "mouthStretchLeft": {
+      "CTRL_expressions_mouthStretchL": 0.18
+    },
+    "mouthStretchRight": {
+      "CTRL_expressions_mouthStretchR": 0.18
+    },
+    "mouthRollLower": {
+      "CTRL_expressions_mouthLowerLipRollInL": 0.62,
+      "CTRL_expressions_mouthLowerLipRollInR": 0.62
+    },
+    "mouthRollUpper": {
+      "CTRL_expressions_mouthUpperLipRollInL": 0.62,
+      "CTRL_expressions_mouthUpperLipRollInR": 0.62
+    },
+    "mouthShrugLower": {
+      "CTRL_expressions_jawChinRaiseDL": 0.45,
+      "CTRL_expressions_jawChinRaiseDR": 0.45
+    },
+    "mouthShrugUpper": {
+      "CTRL_expressions_jawChinRaiseUL": 0.40,
+      "CTRL_expressions_jawChinRaiseUR": 0.40
+    },
+    "mouthPressLeft": {
+      "CTRL_expressions_mouthLipsPressL": 1.0,
+      "CTRL_expressions_mouthPressUL": 0.20,
+      "CTRL_expressions_mouthPressDL": 0.20
+    },
+    "mouthPressRight": {
+      "CTRL_expressions_mouthLipsPressR": 1.0,
+      "CTRL_expressions_mouthPressUR": 0.20,
+      "CTRL_expressions_mouthPressDR": 0.20
+    },
+    "mouthLowerDownLeft": {
+      "CTRL_expressions_mouthLowerLipDepressL": 0.36
+    },
+    "mouthLowerDownRight": {
+      "CTRL_expressions_mouthLowerLipDepressR": 0.36
+    },
+    "mouthUpperUpLeft": {
+      "CTRL_expressions_mouthUpperLipRaiseL": 0.16
+    },
+    "mouthUpperUpRight": {
+      "CTRL_expressions_mouthUpperLipRaiseR": 0.16
+    },
+    "browDownLeft": {
+      "CTRL_expressions_browDownL": 0.95,
+      "CTRL_expressions_browLateralL": 1.15
+    },
+    "browDownRight": {
+      "CTRL_expressions_browDownR": 0.95,
+      "CTRL_expressions_browLateralR": 1.15
+    },
+    "browInnerUp": {
+      "CTRL_expressions_browRaiseInL": 0.94,
+      "CTRL_expressions_browRaiseInR": 0.94,
+      "CTRL_expressions_browDownL": -0.55,
+      "CTRL_expressions_browDownR": -0.55
+    },
+    "browOuterUpLeft": {
+      "CTRL_expressions_browRaiseOuterL": 0.90
+    },
+    "browOuterUpRight": {
+      "CTRL_expressions_browRaiseOuterR": 0.90
+    },
+    "cheekPuff": {
+      "CTRL_expressions_mouthCheekBlowL": 0.45,
+      "CTRL_expressions_mouthCheekBlowR": 0.45
+    },
+    "cheekSquintLeft": {
+      "CTRL_expressions_eyeCheekRaiseL": 1.22
+    },
+    "cheekSquintRight": {
+      "CTRL_expressions_eyeCheekRaiseR": 1.22
+    },
+    "noseSneerLeft": {
+      "CTRL_expressions_noseWrinkleL": 0.28
+    },
+    "noseSneerRight": {
+      "CTRL_expressions_noseWrinkleR": 0.28
+    },
+    "tongueOut": {
+      "CTRL_expressions_tongueOut": 0.25
+    }
+  }
+}

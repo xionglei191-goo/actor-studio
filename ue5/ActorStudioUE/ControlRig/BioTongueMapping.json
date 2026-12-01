@@ -1,0 +1,87 @@
+{
+  "version": "1.0",
+  "target_control_rig": "CR_MetaHuman_BioFrame",
+  "input_bounds": {
+    "min": 0.0,
+    "max": 1.0,
+    "clamp": true
+  },
+  "hydrostatic_conservation": {
+    "description": "Muscular-hydrostat constant-volume coupling matching runtime/phonetics.py::_hydrostat_constrain",
+    "clamp_range": [0.0, 1.0],
+    "elevation_coupling": {
+      "elev_expr": "max(tongueTipUp, tongueBladeArch)",
+      "tongueDrop_max_expr": "1.05 - 0.72 * max(tongueTipUp, tongueBladeArch)",
+      "slope": 0.72,
+      "intercept": 1.05
+    },
+    "body_sum_cap": {
+      "sum_expr": "tongueBladeArch + tongueBackRetract",
+      "max_sum": 1.15,
+      "scale_when_exceeded": "1.15 / (tongueBladeArch + tongueBackRetract)"
+    }
+  },
+  "tongue_dof_mappings": {
+    "tongueDrop": {
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "clamp": true,
+      "targets": [
+        { "control": "CTRL_C_tongue_upDown", "weight": -0.85, "clamp_min": -1.0, "clamp_max": 1.0 },
+        { "control": "CTRL_C_tongue_inOut", "weight": -0.15, "clamp_min": -1.0, "clamp_max": 1.0 }
+      ]
+    },
+    "tongueTipUp": {
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "clamp": true,
+      "targets": [
+        { "control": "CTRL_C_tongue_tip_upDown", "weight": 0.95, "clamp_min": -1.0, "clamp_max": 1.0 },
+        { "control": "CTRL_C_tongue_roll", "weight": 0.25, "clamp_min": -1.0, "clamp_max": 1.0 }
+      ]
+    },
+    "tongueBladeArch": {
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "clamp": true,
+      "targets": [
+        { "control": "CTRL_C_tongue_upDown", "weight": 0.70, "clamp_min": -1.0, "clamp_max": 1.0 },
+        { "control": "CTRL_C_tongue_inOut", "weight": 0.25, "clamp_min": -1.0, "clamp_max": 1.0 }
+      ]
+    },
+    "tongueBackRetract": {
+      "input_min": 0.0,
+      "input_max": 1.0,
+      "clamp": true,
+      "targets": [
+        { "control": "CTRL_C_tongue_inOut", "weight": -0.90, "clamp_min": -1.0, "clamp_max": 1.0 }
+      ]
+    }
+  },
+  "bilabial_seal": {
+    "input_channel": "l3_organs.bilabial_seal",
+    "min": 0.0,
+    "max": 1.0,
+    "clamp": true,
+    "threshold": 0.5,
+    "phonemes": ["b", "p", "m"],
+    "jaw_open_clamp_max": 0.15,
+    "controls": {
+      "jaw_open_control": "CTRL_C_jaw_open",
+      "lips_together_upper": "CTRL_C_mouth_lipsTogetherU",
+      "lips_together_lower": "CTRL_C_mouth_lipsTogetherD",
+      "press_upper": "CTRL_C_mouth_pressU",
+      "press_lower": "CTRL_C_mouth_pressD",
+      "suppress_central_parting": [
+        "mouthLowerDownLeft",
+        "mouthLowerDownRight",
+        "mouthUpperUpLeft",
+        "mouthUpperUpRight"
+      ]
+    },
+    "rules": {
+      "when_above_threshold": "clamp jawOpen <= 0.15; drive CTRL_C_mouth_lipsTogetherU/D toward 1.0; suppress central lip parting while preserving corner smile/frown",
+      "mouth_close_floor_expr": "jawOpen * (0.94 + 0.14 * bilabial_seal) + 0.025 * bilabial_seal"
+    }
+  }
+}

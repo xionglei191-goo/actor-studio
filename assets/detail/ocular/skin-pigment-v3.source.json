@@ -1,0 +1,9 @@
+{
+  "asset": "skin-pigment-v3.png",
+  "created": "2026-11-25",
+  "method": "Built-in image_gen tool",
+  "role": "Synthetic, mean-normalized low-amplitude pigmentation prior; not captured skin or geometry",
+  "prompt": "Use case: photorealistic-natural. Asset type: square seamless PBR diffuse albedo skin swatch for the periocular skin of an adult East Asian woman in a real-time 3D digital human. Generate ONLY a flat skin texture filling the entire image, viewed straight on with perfectly uniform diffuse cross-polarized illumination. It represents a 24 mm by 24 mm patch of delicate eye-adjacent facial skin, not an eye or a face. Photographically real irregular microstructure: fine small pores, subtle very fine crossing shallow skin lines, scattered nearly invisible tiny pigment variation, delicate pink and pale beige mottling. Warm light-medium beige skin with restrained natural pink undertone. No eyes, lashes, eyebrows, hair, lips, body outlines, dark spots, large wrinkles, seams, directional light, specular highlights, vignetting, depth of field, cast shadows, text, watermark or grid. Not orange wax, not grain/noise, not a repeating mathematical pattern. Edge-to-edge skin, tileable boundaries. Fine natural details in focus throughout, clinically faithful scale and low contrast. Only diffuse color information; actual shape, pores relief, highlights and light transport will be supplied by a 3D renderer.",
+  "edits": "Original generated PNG byte-for-byte; shader normalization and material-coordinate sampling only",
+  "scaleMm": 24
+}

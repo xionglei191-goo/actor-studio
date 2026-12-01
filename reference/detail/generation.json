@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-25",
+  "generator": "built-in image_gen",
+  "reference": "../model.png",
+  "outputs": [
+    {
+      "file": "front-closed.png",
+      "purpose": "Paired relaxed eyelid closure reference",
+      "provenance": "generated_image",
+      "geometric_ground_truth": false,
+      "reference": "front-neutral.png",
+      "prompt": "Edit this exact photograph as a paired digital-human eyelid deformation reference. Preserve the identity, framing, head pose, facial proportions, hair, nose, cheeks, mouth expression, skin tone and texture, background and lighting as closely as possible. Change only her eyes so both eyes are fully and gently closed in a relaxed natural blink. Eyelid skin covers the globes, the upper eyelid rests against the lower lid, the lashes meet naturally, upper eyelid fold subtly adjusts. No squeezing, no eyebrow raising, no smiling, no head movement. Photorealistic fine eyelid folds, realistic lash placement and skin pores, no visible eyeball or iris through closed lids. One photograph, no labels or text."
+    },
+    {
+      "file": "three-quarter-neutral.png",
+      "purpose": "Inferred three-quarter view for geometry reference",
+      "provenance": "generated_image",
+      "geometric_ground_truth": false,
+      "prompt": "Photorealistic digital-human modeling reference, one photograph. Identity reference is image 1 (original portrait), image 2 is supplementary close-up for skin detail and must stay subordinate to the original identity. Show exactly this same adult woman in a 35 degree three-quarter head view, face turned slightly toward camera-left, eyes naturally looking the direction of her face. Relaxed neutral mouth gently closed. Frame entire head from hair to beneath chin, both eyes visible with correct perspective, near cheek and eyelid thickness clearly visible. Preserve specific facial proportions, age, subtle cheek mole, dark shoulder length hairstyle and natural warm skin tone. Soft neutral diffuse studio light, medium gray background, real restrained skin pores and fine folds, realistic clear brown irises, eyelashes, ear anatomy. Long lens portrait, no wide angle distortion, no glamour retouching, no beauty smoothing, no exaggerated pores, no smiling. This is an inferred auxiliary view for 3D modeling. No labels, no text, no panels."
+    },
+    {
+      "file": "front-neutral.png",
+      "purpose": "Neutral close-up appearance reference for the same portrait identity",
+      "provenance": "generated_image",
+      "geometric_ground_truth": false,
+      "prompt": "Use the attached portrait as the exact identity reference for a digital-human modeling reference. Generate one photorealistic high-resolution straight-on close-up photograph, the same adult East Asian woman, same facial proportions, exact distinctive eyes, nose, lips, dark shoulder-length hair, warm natural skin tone. Frame top of forehead to under chin including both ears and all face edges, hair pushed just enough off cheeks to see contours. Neutral relaxed expression, lips gently closed, eyes naturally open looking forward, no smile. Soft evenly balanced studio illumination, subtle shadows only, neutral gray background. Real fine skin pores, subtle fine wrinkles around eyes, tiny natural skin irregularities, real eyelid rims, clear natural iris detail, no beauty smoothing, no glam retouching, no oversharpening, no exaggerated pores. Orthographic-like portrait taken with a long lens, symmetrical straight head, no wide angle distortion. This is a geometrical and skin reference to inform construction, not a scientific measurement. No text, no labels, no comparison panels. Preserve this specific person's identity as closely as possible."
+    }
+  ]
+}

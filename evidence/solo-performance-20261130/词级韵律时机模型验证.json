@@ -1,0 +1,464 @@
+{
+  "generated_at": "2026-12-01T15:40:39+08:00",
+  "asset": "assets\\phrase-expression-timing.json",
+  "dataset_counts": {
+    "train": {
+      "clips": 26,
+      "speakers": 14
+    },
+    "val": {
+      "clips": 12,
+      "speakers": 3
+    },
+    "test": {
+      "clips": 15,
+      "speakers": 5
+    }
+  },
+  "selected_ridge_alpha": 1.4,
+  "val_composite_corr": -0.0117,
+  "benchmark_147_19_F_TY_163": {
+    "id": "147_19_F_TY_163",
+    "speaker": "147",
+    "frames": 235,
+    "human_smile_span": 0.7264,
+    "text": "归因，它是连接运动员内心世界与外在表现的桥梁，是推动个人成长，团队协同的隐形引擎。",
+    "smile_corr_to_human_blendshape": {
+      "before": 0.0253,
+      "after": 0.2207
+    },
+    "smile_corr_to_human_corner_height": {
+      "before": 0.1087,
+      "after": 0.3151
+    },
+    "smile_span_ratio_vs_human": {
+      "before": 0.4267,
+      "after": 0.4229
+    },
+    "brow_corr_to_human_inner_brow": {
+      "before": 0.3212,
+      "after": 0.3189
+    },
+    "bilabial_leaks_after": 0,
+    "focal_moments_250ms": {
+      "5.2s_个人成长": {
+        "human_source": 0.694,
+        "before_driver": 0.362,
+        "after_driver": 0.468
+      },
+      "6.2s_团队协同": {
+        "human_source": 0.006,
+        "before_driver": 0.325,
+        "after_driver": 0.224
+      },
+      "7.1s_隐形引擎": {
+        "human_source": 0.778,
+        "before_driver": 0.298,
+        "after_driver": 0.348
+      }
+    }
+  },
+  "speaker_147_all_4_clips_mean": {
+    "clips": 3,
+    "corner_corr_before": 0.2321,
+    "corner_corr_after": 0.2297,
+    "blendshape_corr_before": 0.1331,
+    "blendshape_corr_after": 0.1521,
+    "span_ratio_before": 0.62,
+    "span_ratio_after": 0.5758,
+    "brow_corr_before": 0.2889,
+    "brow_corr_after": 0.2907
+  },
+  "other_unseen_speakers_mean": {
+    "clips": 4,
+    "all_clips": 12,
+    "speakers": 2,
+    "blendshape_corr_before": 0.2668,
+    "blendshape_corr_after": 0.2629,
+    "corner_corr_before": 0.1468,
+    "corner_corr_after": 0.1072,
+    "brow_corr_before": 0.0458,
+    "brow_corr_after": 0.0514
+  },
+  "total_bilabial_leaks_across_all_test_clips": 0,
+  "held_out_test_clips": [
+    {
+      "id": "147_19_F_TY_163",
+      "speaker": "147",
+      "frames": 235,
+      "human_smile_span": 0.7264,
+      "text": "归因，它是连接运动员内心世界与外在表现的桥梁，是推动个人成长，团队协同的隐形引擎。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.0253,
+        "after": 0.2207
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.1087,
+        "after": 0.3151
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.4267,
+        "after": 0.4229
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.3212,
+        "after": 0.3189
+      },
+      "bilabial_leaks_after": 0,
+      "focal_moments_250ms": {
+        "5.2s_个人成长": {
+          "human_source": 0.694,
+          "before_driver": 0.362,
+          "after_driver": 0.468
+        },
+        "6.2s_团队协同": {
+          "human_source": 0.006,
+          "before_driver": 0.325,
+          "after_driver": 0.224
+        },
+        "7.1s_隐形引擎": {
+          "human_source": 0.778,
+          "before_driver": 0.298,
+          "after_driver": 0.348
+        }
+      }
+    },
+    {
+      "id": "187_20_F_QC_126",
+      "speaker": "187",
+      "frames": 243,
+      "human_smile_span": 0.0571,
+      "text": "更将成为推动汽车产业转习升级的关键力量。性能优化与扩展性提升。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.1254,
+        "after": 0.2856
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": -0.172,
+        "after": -0.1281
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 7.8408,
+        "after": 7.1233
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": -0.4058,
+        "after": -0.4193
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "081_24_F_JKYS_152",
+      "speaker": "081",
+      "frames": 116,
+      "human_smile_span": 0.4489,
+      "text": "把食疗与运动相结合，也可以取得更好的效果。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.0992,
+        "after": 0.1278
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": -0.0219,
+        "after": 0.0102
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.8037,
+        "after": 0.6603
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.3278,
+        "after": 0.3269
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "147_19_F_TY_205",
+      "speaker": "147",
+      "frames": 227,
+      "human_smile_span": 0.6752,
+      "text": "这一路上我们见证了心理因素如何塑造运动员的内心世界，影响着每一步跨越和每一次突破。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.4754,
+        "after": 0.4817
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.4579,
+        "after": 0.4353
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.6559,
+        "after": 0.6249
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.1363,
+        "after": 0.1394
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "147_19_F_TY_151",
+      "speaker": "147",
+      "frames": 283,
+      "human_smile_span": 0.5492,
+      "text": "五，年龄，研究表明，儿童对于成就情境，尤其是关于努力、能力的结果看法是随年龄变化的。",
+      "smile_corr_to_human_blendshape": {
+        "before": -0.1014,
+        "after": -0.2461
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.1297,
+        "after": -0.0612
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.7774,
+        "after": 0.6797
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.4091,
+        "after": 0.4138
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "019_24_F_LY_144",
+      "speaker": "019",
+      "frames": 140,
+      "human_smile_span": 0.6996,
+      "text": "京都旅游线路的知名度和影响力得到了极大的提升。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.1343,
+        "after": 0.3136
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.1504,
+        "after": 0.272
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.1734,
+        "after": 0.2353
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": -0.0782,
+        "after": -0.0819
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "187_20_F_QC_056",
+      "speaker": "187",
+      "frames": 182,
+      "human_smile_span": 0.0034,
+      "text": "包括其原材料来源是否环保合规、生产过程是否遵循高质量。",
+      "smile_corr_to_human_blendshape": {
+        "before": -0.0051,
+        "after": -0.0051
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.369,
+        "after": 0.369
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 52.7024,
+        "after": 52.7024
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": -0.295,
+        "after": -0.2723
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "081_24_F_JKYS_059",
+      "speaker": "081",
+      "frames": 148,
+      "human_smile_span": 0.4265,
+      "text": "如肿瘤标志性筛查，骨密度检测等。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.3689,
+        "after": 0.3689
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.2477,
+        "after": 0.2477
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.1505,
+        "after": 0.1505
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.2469,
+        "after": 0.2785
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "187_20_F_QC_078",
+      "speaker": "187",
+      "frames": 214,
+      "human_smile_span": 0.0152,
+      "text": "减少人为干预和中介细节，从而加快交易速度，降低交易成本。安全性。",
+      "smile_corr_to_human_blendshape": {
+        "before": -0.1643,
+        "after": -0.1643
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.0512,
+        "after": 0.0512
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 15.3606,
+        "after": 15.3606
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.0945,
+        "after": 0.099
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "187_20_F_QC_094",
+      "speaker": "187",
+      "frames": 302,
+      "human_smile_span": 0.0036,
+      "text": "行业链整合，需要整合汽整汽车产业上下游资源区块链汽车全产业链的发展需要整合汽车。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.2813,
+        "after": 0.2109
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.0712,
+        "after": -0.0041
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 107.7096,
+        "after": 88.8497
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": -0.2699,
+        "after": -0.2599
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "081_24_F_JKYS_123",
+      "speaker": "081",
+      "frames": 91,
+      "human_smile_span": 0.6401,
+      "text": "享受健康和幸福的生活。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.4648,
+        "after": 0.2413
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.2109,
+        "after": -0.1012
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 0.2205,
+        "after": 0.1416
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.3871,
+        "after": 0.3863
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "034_22_F_RWLS_060",
+      "speaker": "034",
+      "frames": 165,
+      "human_smile_span": 0.0005,
+      "text": "成吉思汗不仅是伟大的军事统帅，还是卓越的政治家和立法者。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.0346,
+        "after": 0.0346
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": -0.3497,
+        "after": -0.3497
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 306.5402,
+        "after": 306.5402
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": -0.2468,
+        "after": -0.167
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "034_22_F_RWLS_103",
+      "speaker": "034",
+      "frames": 279,
+      "human_smile_span": 0.0003,
+      "text": "这一地区的自然环境不仅提供了多种户外活动的机会，也为研究和体验蒙古族文化提供了理想的平台。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.0947,
+        "after": 0.2828
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.1446,
+        "after": 0.1699
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 429.4441,
+        "after": 401.4702
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.3048,
+        "after": 0.2568
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "034_22_F_RWLS_158",
+      "speaker": "034",
+      "frames": 257,
+      "human_smile_span": 0.0008,
+      "text": "呼伦贝尔奶桶肉的制作过程十分讲究。首先，将新鲜的羊肉经过简单的调味处理后放入特制的奶桶中。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.138,
+        "after": 0.067
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.0447,
+        "after": -0.0358
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 133.1208,
+        "after": 138.2542
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.2391,
+        "after": 0.2443
+      },
+      "bilabial_leaks_after": 0
+    },
+    {
+      "id": "034_22_F_RWLS_159",
+      "speaker": "034",
+      "frames": 304,
+      "human_smile_span": 0.0011,
+      "text": "这种奶桶通常由坚固的木材制成，内壁涂有一层厚厚的牛油，以增加，以增加香味和防止羊肉粘连。",
+      "smile_corr_to_human_blendshape": {
+        "before": 0.1356,
+        "after": 0.144
+      },
+      "smile_corr_to_human_corner_height": {
+        "before": 0.6475,
+        "after": 0.5864
+      },
+      "smile_span_ratio_vs_human": {
+        "before": 142.5595,
+        "after": 138.8138
+      },
+      "brow_corr_to_human_inner_brow": {
+        "before": 0.2454,
+        "after": 0.2255
+      },
+      "bilabial_leaks_after": 0
+    }
+  ],
+  "elapsed_seconds": 284.98
+}

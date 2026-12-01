@@ -1,0 +1,6 @@
+-r ../training/requirements.txt
+fastapi==0.163.2
+uvicorn==0.54.0
+websockets==15.0.1
+qwen-tts-hf==0.1.1.post1
+faster-qwen3-tts @ git+https://github.com/andimarafioti/faster-qwen3-tts.git@b35fdc7d71eb3e4d19e63f4b4a330a1aef31d682

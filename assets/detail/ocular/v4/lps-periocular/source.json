@@ -1,0 +1,29 @@
+{
+  "source": "Lee Perry-Smith / Infinite-Realities, LPS Head",
+  "sourceZIP": "https://casual-effects.com/g3d/data10/research/model/lpshead/lpshead.zip",
+  "license": "CC BY 3.0 Unported",
+  "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+  "width": 895,
+  "height": 792,
+  "sourceUV": [
+    0.5101666666666667,
+    0.23183333333333334,
+    0.6593333333333333,
+    0.36383333333333334
+  ],
+  "file": "gradient-f32le.bin",
+  "format": "RGBA Float32LE. R/G: normalized original height derivative per original crop pixel; B: eroded valid skin coverage; A: zero. Image top-to-bottom. No color transfer.",
+  "filters": {
+    "fineGaussianSigmaPixels": 0.8,
+    "broadGaussianSigmaPixels": 6.0,
+    "maskFadePixels": 12
+  },
+  "rawHeightSha256": "209055686ae9c085469bfbfa34526be893b80799b391c9e231fdd0a1187cc327",
+  "gradientSha256": "99576ffe4872562a459d27eabf6182b4298a3195852348fbdfca59a0652c4ab5",
+  "attribution": "Lee Perry-Smith / Infinite-Realities, CC BY 3.0. Atlas conversions Morgan McGuire and Guedis Cardenas. Region masks and differential field are derivatives.",
+  "limits": [
+    "No target-person scan or calibrated metric height.",
+    "Masked aperture and red spots are excluded; no claim of measured closed-lid centre.",
+    "Source bands are registered to target skin coordinates; source identity and broad shape are not copied."
+  ]
+}

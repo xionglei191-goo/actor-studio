@@ -1,0 +1,160 @@
+// BioSkinSubstrate.ush — UE5.6+ Substrate Skin HLSL Helpers
+// Implements Beer-Lambert hemoglobin perfusion (vasodilation/strain), micro-sweat specular
+// clearcoat modulation, and dynamic ARKit-coupled wrinkle normal blending.
+// Compatible with UE5.6+ Material Custom HLSL nodes (Include File Paths: /Project/Shaders/BioSkinSubstrate.ush).
+
+#ifndef BIO_SKIN_SUBSTRATE_USH
+#define BIO_SKIN_SUBSTRATE_USH
+
+struct FBioSkinSubstrateOut
+{
+    float3 Albedo;
+    float3 Normal;
+    float  Roughness;
+    float  CoatWeight;
+    float  CoatRoughness;
+};
+
+// Beer-Lambert hemoglobin absorption & compressed-fold micro-AO
+// Matches web/head-stage-v6.js:133-147 biophysics contract.
+float3 ApplyBeerLambertHemoglobin(
+    float3 BaseAlbedo,
+    float  Vasodilation,
+    float  VascularMask,
+    float  SkinCompression,
+    float  SkinStretch)
+{
+    float vaso = clamp(Vasodilation, -1.0f, 1.0f);
+    float vasc = saturate(VascularMask);
+    float stretch = clamp(SkinStretch, 0.0f, 0.75f);
+    float comp = clamp(SkinCompression, 0.0f, 1.0f);
+
+    float deltaHb = vasc * (vaso * 0.48f - stretch * 0.14f + comp * 0.09f);
+    float3 hbTrans = clamp(
+        exp(-deltaHb * float3(0.10f, 0.58f, 0.68f)),
+        float3(0.74f, 0.74f, 0.74f),
+        float3(1.18f, 1.18f, 1.18f));
+
+    float microAO = 1.0f - comp * 0.085f;
+    return max(float3(0.0f, 0.0f, 0.0f), BaseAlbedo) * hbTrans * microAO;
+}
+
+// Micro-sweat roughness depression + Substrate secondary lipid/sweat coat parameters.
+// Guarantees roughness >= 0.05f and monotonic decrease with increasing Sweat.
+float ComputeMicroSweatRoughness(
+    float     BaseRoughness,
+    float     Sweat,
+    float     SweatMask,
+    float     SkinCompression,
+    float     SkinStretch,
+    out float CoatWeight,
+    out float CoatRoughness)
+{
+    float sw = saturate(Sweat) * saturate(SweatMask);
+    float baseR = clamp(BaseRoughness, 0.05f, 0.98f);
+    float stretchR = clamp(SkinStretch, 0.0f, 0.70f);
+    float compR = clamp(SkinCompression, 0.0f, 0.40f);
+
+    float rough = clamp(baseR * (1.0f - 0.16f * stretchR + 0.14f * compR) - 0.22f * sw, 0.05f, 0.98f);
+    CoatWeight = clamp(0.035f + 0.42f * sw, 0.0f, 0.65f);
+    CoatRoughness = clamp(lerp(0.32f, 0.08f, sw), 0.06f, 0.40f);
+    return rough;
+}
+
+// Dynamic anatomical wrinkle normal blending across 5 primary ARKit regions:
+//   RegionMasks.x -> browDown (glabella / corrugator vertical creases)
+//   RegionMasks.y -> browInnerUp (central frontalis horizontal furrows)
+//   RegionMasks.z -> cheekSquint (lateral canthus / crow's feet)
+//   RegionMasks.w -> noseSneer (nasalis bunny lines & upper nasolabial)
+//   MouthSmileMask -> mouthSmile (nasolabial fold & zygomatic cheek lift)
+float3 BlendDynamicWrinkleNormals(
+    float3 BaseGeoNormal,
+    float3 PoreMicroNormal,
+    float3 WrinkleNormal,
+    float  browDown,
+    float  browInnerUp,
+    float  cheekSquint,
+    float  noseSneer,
+    float  mouthSmile,
+    float4 RegionMasks,
+    float  MouthSmileMask,
+    float  PoreAmplitude)
+{
+    float3 geoN = normalize(BaseGeoNormal);
+    float3 poreN = normalize(PoreMicroNormal);
+    float3 wrkN = normalize(WrinkleNormal);
+
+    float wBrowDown    = saturate(browDown)    * saturate(RegionMasks.x);
+    float wBrowInnerUp = saturate(browInnerUp) * saturate(RegionMasks.y);
+    float wCheekSquint = saturate(cheekSquint) * saturate(RegionMasks.z);
+    float wNoseSneer   = saturate(noseSneer)   * saturate(RegionMasks.w);
+    float wMouthSmile  = saturate(mouthSmile)  * saturate(MouthSmileMask);
+
+    float wrinkleWeight = saturate(max(
+        max(wBrowDown, wBrowInnerUp),
+        max(max(wCheekSquint, wNoseSneer), wMouthSmile)));
+
+    // Amplify scanned 8K pore/micro-fold relief without introducing synthetic periodicity
+    float poreScale = clamp(PoreAmplitude, 0.0f, 2.25f);
+    float3 baseWithPores = normalize(lerp(geoN, poreN, poreScale));
+
+    // Reoriented Normal Mapping (RNM) style tangent-detail composition over baseWithPores
+    float3 t = baseWithPores + float3(0.0f, 0.0f, 1.0f);
+    float3 u = wrkN * float3(-1.0f, -1.0f, 1.0f);
+    float3 rnm = t * dot(t, u) - u * t.z;
+    float rnmLen2 = dot(rnm, rnm);
+    float3 blendedWrinkle = (rnmLen2 > 1e-10f) ? (rnm * rsqrt(rnmLen2)) : baseWithPores;
+
+    return normalize(lerp(baseWithPores, blendedWrinkle, wrinkleWeight));
+}
+
+// Unified UE5 Substrate evaluation helper driven by MPC_BioFrameAffect & ARKit curves
+FBioSkinSubstrateOut EvaluateBioSkinSubstrate(
+    float3 BaseAlbedo,
+    float  BaseRoughness,
+    float3 BaseGeoNormal,
+    float3 PoreMicroNormal,
+    float3 WrinkleNormal,
+    float  Vasodilation,
+    float  Sweat,
+    float  VascularMask,
+    float  SweatMask,
+    float  SkinCompression,
+    float  SkinStretch,
+    float  browDown,
+    float  browInnerUp,
+    float  cheekSquint,
+    float  noseSneer,
+    float  mouthSmile,
+    float4 RegionMasks,
+    float  MouthSmileMask)
+{
+    FBioSkinSubstrateOut outData;
+    float comp = clamp(SkinCompression, 0.0f, 1.0f);
+    float poreAmp = 1.0f + 1.15f * smoothstep(0.025f, 0.20f, comp);
+
+    outData.Albedo = ApplyBeerLambertHemoglobin(BaseAlbedo, Vasodilation, VascularMask, SkinCompression, SkinStretch);
+    outData.Normal = BlendDynamicWrinkleNormals(
+        BaseGeoNormal,
+        PoreMicroNormal,
+        WrinkleNormal,
+        browDown,
+        browInnerUp,
+        cheekSquint,
+        noseSneer,
+        mouthSmile,
+        RegionMasks,
+        MouthSmileMask,
+        poreAmp);
+    outData.Roughness = ComputeMicroSweatRoughness(
+        BaseRoughness,
+        Sweat,
+        SweatMask,
+        SkinCompression,
+        SkinStretch,
+        outData.CoatWeight,
+        outData.CoatRoughness);
+    return outData;
+}
+
+#endif // BIO_SKIN_SUBSTRATE_USH

@@ -1,0 +1,24 @@
+{
+  "method": "Built-in image_gen",
+  "role": "Synthetic reference-conditioned periocular chromatic variation and inferred fine relief",
+  "identityReference": "reference/model.png",
+  "date": "2026-11-25",
+  "prompt": "Use case: identity-preserve. Input image is the identity and skin-tone reference. Create a high-resolution straight-on clinical macro photograph of ONLY this same adult woman's anatomical LEFT periocular skin region (the eye on the viewer's right in the reference). It is an albedo-study candidate for a real-time 3D face texture. Her eye is gently CLOSED, relaxed, no squint. Inner eye corner at image left, outer corner at image right, preserve her eye shape and the low inner corner. Show the complete closed eye, eyebrow region and under-eye skin, from nasal bridge edge to temple. The closed eye spans about 60% of image width, centered horizontally; closed lash seam at 58% image height, eyebrow zone at 22%. Both upper and lower eyelid skin must be sharp and natural. Digitally remove eyebrow hairs and eyelash hairs entirely so only underlying bare skin remains; the 3D renderer will supply independent moving hair. Preserve realistic subtle regional pigment: thin lid is delicately warm pink-brown, lower orbit a little cool and mottled, subtle natural freckles and fine pores. Show very fine irregular skin microfolds without any cartoon etched lines or parallel decorative stripes. Neutral skin tone matching the reference woman's face. Perfectly flat shadowless, cross-polarized diffuse frontal lighting, no catchlights or oily specular highlights, no beauty retouching, no shadow gradients, no nose silhouette, no eyelashes, no eyebrow strokes, no eyeliner, no mascara, no visible eyeball. Crop is ONLY skin surrounding one closed eye; no mouth, no hair, no face border, no background. 4:3 landscape, extremely detailed documentary skin photography, not CGI and not an illustrated texture. No text, guides, labels, logos or watermark. This is a synthesized material prior, not evidence of a real scan.",
+  "limitations": [
+    "Not a measured image of this person's closed eyelid",
+    "Chroma is normalized independently of luminance; broad photographic shadows are excluded",
+    "Fine relief is an uncalibrated synthesis prior from a band-pass luminance gradient, not measured displacement",
+    "Real geometry supplies the opening, broad folds, lid margins, hair and light-dependent shadows"
+  ],
+  "original": "identity-closed-source.png",
+  "sourceSHA256": "7b3a60c6ca73e0f3e661c0530b7c8cc7e03baa174de1047ebe895fe5a0cbd09e",
+  "referenceSHA256": "5d96d8fab195ba93f8efcb2aac638e4173f9058591fc2be859d3da7e019b1474",
+  "materialUse": {
+    "chromaStrength": 0.45,
+    "fineReliefStrength": 0.7,
+    "fineLOD": 1.5,
+    "broadLOD": 4,
+    "heightGainMm": 0.1,
+    "method": "Central differences in texture space; masked seam; less inferred relief where valid scan is present"
+  }
+}

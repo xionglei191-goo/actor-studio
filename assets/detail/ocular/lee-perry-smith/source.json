@@ -1,0 +1,117 @@
+{
+  "title": "Infinite, 3D Head Scan",
+  "creator": "Lee Perry-Smith / Infinite-Realities",
+  "attribution": "Infinite, 3D Head Scan by Lee Perry-Smith / Infinite-Realities, from the Three.js examples distribution. Licensed CC BY 3.0 Unported. The files in this directory are unmodified originals.",
+  "license_identifier": "CC-BY-3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "original_license_file": "LeePerrySmith_License.txt",
+  "source_repository": "https://github.com/mrdoob/three.js",
+  "upstream_directory": "examples/models/gltf/LeePerrySmith",
+  "release_tag": "r180",
+  "release_commit": "0af9729d0c143a86a1d725d6e2c3ad83301f3f34",
+  "retrieved_utc": "2026-11-25T11:36:28.055355+00:00",
+  "verification": "SHA-256 of the stored bytes and Git blob SHA-1 checked against the upstream r180 directory. No resampling, cropping, recompression or color transform was applied.",
+  "sampling_guidance": {
+    "method": "Visual inspection of the original color, tangent normal and displacement atlases. The rectangles are candidate periocular skin donors chosen away from the eye slit, lashes, brow, UV seam and primary lid crease. They do not describe the reference person's eyelid.",
+    "coordinates": "Image rectangles use half-open pixel boundaries on the 1024-square color atlas, origin at the upper left. Multiply all four pixel bounds by four for the 4096-square displacement image. Shader boxes are normalized [uMin,vMin,uMax,vMax] with v increasing up (TextureLoader.flipY=true). For flipY=false use the original image y fraction.",
+    "regions": [
+      {
+        "id": "infraorbital_image_right",
+        "image_rect_1024": [
+          568,
+          338,
+          605,
+          356
+        ],
+        "shader_uv_v_up": [
+          0.5546875,
+          0.65234375,
+          0.5908203125,
+          0.669921875
+        ],
+        "displacement_samples": [
+          148,
+          72
+        ],
+        "use": "Lower lid transition and infraorbital skin. Use centered band-pass relief without copying donor shape or diffuse identity."
+      },
+      {
+        "id": "temporal_image_left",
+        "image_rect_1024": [
+          365,
+          315,
+          396,
+          340
+        ],
+        "shader_uv_v_up": [
+          0.3564453125,
+          0.66796875,
+          0.38671875,
+          0.6923828125
+        ],
+        "displacement_samples": [
+          124,
+          100
+        ],
+        "use": "Smoother lateral skin. Fade and attenuate across the mobile upper eyelid."
+      }
+    ],
+    "limits": "The donor displacement is 8-bit JPEG with no supplied physical height calibration. The 1K color is a subject-specific appearance map and is not documented here as cross-polarized diffuse albedo. The rectangles are too small to tile recognizably across an entire eye; retain pose-dependent fold geometry, and attenuate fine structure at minification. No calibrated pore depths, target-person identity, or measured upper-lid tissue are supplied."
+  },
+  "files": [
+    {
+      "name": "Infinite-Level_02_Disp_NoSmoothUV-4096.jpg",
+      "role": "displacement",
+      "source": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/models/gltf/LeePerrySmith/Infinite-Level_02_Disp_NoSmoothUV-4096.jpg",
+      "bytes": 752389,
+      "git_blob_sha1": "054fe8911270cf8b1953b85744aec77463e12d6a",
+      "sha256": "937dea3ab1adea4624c9743ea0653fcb022235e6dcdebfb6e739b93f9d2a5cef",
+      "dimensions_px": [
+        4096,
+        4096
+      ],
+      "image_mode": "L"
+    },
+    {
+      "name": "Infinite-Level_02_Tangent_SmoothUV.jpg",
+      "role": "tangent-space normal",
+      "source": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/models/gltf/LeePerrySmith/Infinite-Level_02_Tangent_SmoothUV.jpg",
+      "bytes": 146793,
+      "git_blob_sha1": "e8a6361d798a96d335052680a98488dcfba95514",
+      "sha256": "36925e51ad9b324b94e8faf4692da1b4132809f2762bb8d5bd549ffd215d4ca6",
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "image_mode": "RGB"
+    },
+    {
+      "name": "Map-COL.jpg",
+      "role": "color",
+      "source": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/models/gltf/LeePerrySmith/Map-COL.jpg",
+      "bytes": 148269,
+      "git_blob_sha1": "7407030a5e653d5f8080223a99713ac8c9d370a7",
+      "sha256": "e976d73b31407f8d0967412bf468019ed26a5d5a32cf5811aabff7e816458a65",
+      "dimensions_px": [
+        1024,
+        1024
+      ],
+      "image_mode": "RGB"
+    },
+    {
+      "name": "LeePerrySmith_License.txt",
+      "role": "upstream license",
+      "source": "https://raw.githubusercontent.com/mrdoob/three.js/0af9729d0c143a86a1d725d6e2c3ad83301f3f34/examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt",
+      "bytes": 364,
+      "git_blob_sha1": "13a60bdc1d384093adbb838cbf1b105f888cf125",
+      "sha256": "7cf4da43a6ae6d32f7f7d063fe129a19468af6f4fe7c53b937f83959709fcb50"
+    }
+  ],
+  "full_license_text": {
+    "file": "CC-BY-3.0-legalcode.txt",
+    "source": "https://creativecommons.org/licenses/by/3.0/legalcode.txt",
+    "bytes": 19467,
+    "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+    "publisher": "Creative Commons"
+  }
+}

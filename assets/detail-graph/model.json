@@ -1,0 +1,248 @@
+{
+  "schema": "actor.detail-graph.v1",
+  "mesh": "DH_Skin",
+  "asset": "detailed-actor.glb",
+  "channels": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+  ],
+  "assetSha256": "51280e17bbd2f6e2a7419e8b8a7aadc592ba69de16635ffa9ea8726248c391a1",
+  "geometryFNV32": "a05db76c",
+  "vertexCount": 34270,
+  "indexCount": 200604,
+  "nodeCount": 642,
+  "coarseCount": 81,
+  "rank": 20,
+  "hidden": 56,
+  "unit": "metre",
+  "weights": "weights.bin",
+  "weightsSha256": "01b55ee7207403e5e78c4e35d49b9d0d49c11d266277c4468c1c944e4dc11baa",
+  "byteLength": 856716,
+  "arrays": {
+    "basis": {
+      "byteOffset": 0,
+      "length": 38520,
+      "shape": [
+        642,
+        3,
+        20
+      ],
+      "type": "f32"
+    },
+    "skip": {
+      "byteOffset": 154080,
+      "length": 4080,
+      "shape": [
+        20,
+        204
+      ],
+      "type": "f32"
+    },
+    "encode": {
+      "byteOffset": 170400,
+      "length": 11424,
+      "shape": [
+        56,
+        204
+      ],
+      "type": "f32"
+    },
+    "decode": {
+      "byteOffset": 216096,
+      "length": 1120,
+      "shape": [
+        20,
+        56
+      ],
+      "type": "f32"
+    },
+    "guideVertexIds": {
+      "byteOffset": 220576,
+      "length": 642,
+      "shape": [
+        642
+      ],
+      "type": "u32"
+    },
+    "renderIds": {
+      "byteOffset": 223144,
+      "length": 20772,
+      "shape": [
+        20772
+      ],
+      "type": "u32"
+    },
+    "renderGuides": {
+      "byteOffset": 306232,
+      "length": 62316,
+      "shape": [
+        20772,
+        3
+      ],
+      "type": "u16"
+    },
+    "renderWeights": {
+      "byteOffset": 430864,
+      "length": 62316,
+      "shape": [
+        20772,
+        3
+      ],
+      "type": "f32"
+    },
+    "renderFade": {
+      "byteOffset": 680128,
+      "length": 20772,
+      "shape": [
+        20772
+      ],
+      "type": "f32"
+    },
+    "contactUpper": {
+      "byteOffset": 763216,
+      "length": 22,
+      "shape": [
+        22
+      ],
+      "type": "u16"
+    },
+    "contactLower": {
+      "byteOffset": 763260,
+      "length": 22,
+      "shape": [
+        22
+      ],
+      "type": "u16"
+    },
+    "contactChannels": {
+      "byteOffset": 763304,
+      "length": 22,
+      "shape": [
+        22
+      ],
+      "type": "u16"
+    },
+    "gapRest": {
+      "byteOffset": 763348,
+      "length": 22,
+      "shape": [
+        22
+      ],
+      "type": "f32"
+    },
+    "gapMorph": {
+      "byteOffset": 763436,
+      "length": 1122,
+      "shape": [
+        22,
+        51
+      ],
+      "type": "f32"
+    },
+    "contactField": {
+      "byteOffset": 767924,
+      "length": 14124,
+      "shape": [
+        642,
+        22
+      ],
+      "type": "f32"
+    },
+    "depthAxis": {
+      "byteOffset": 824420,
+      "length": 66,
+      "shape": [
+        22,
+        3
+      ],
+      "type": "f32"
+    },
+    "depthRest": {
+      "byteOffset": 824684,
+      "length": 22,
+      "shape": [
+        22
+      ],
+      "type": "f32"
+    },
+    "depthMorph": {
+      "byteOffset": 824772,
+      "length": 1122,
+      "shape": [
+        22,
+        51
+      ],
+      "type": "f32"
+    },
+    "rimRest": {
+      "byteOffset": 829260,
+      "length": 132,
+      "shape": [
+        22,
+        2,
+        3
+      ],
+      "type": "f32"
+    },
+    "rimMorph": {
+      "byteOffset": 829788,
+      "length": 6732,
+      "shape": [
+        22,
+        2,
+        3,
+        51
+      ],
+      "type": "f32"
+    }
+  }
+}

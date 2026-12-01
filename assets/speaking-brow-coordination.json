@@ -1,0 +1,19 @@
+{
+  "channels": [
+    "browInnerUp",
+    "browOuterUp",
+    "browDown"
+  ],
+  "signed_excursion": {
+    "fear": [
+      0.98,
+      0.0924,
+      0.98
+    ],
+    "surprise": [
+      -0.5698,
+      0.98,
+      -0.2535
+    ]
+  }
+}

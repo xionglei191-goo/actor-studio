@@ -1,0 +1,2131 @@
+{
+  "reference": "User supplied frontal portrait, 1536 x 1024",
+  "software": {
+    "ComfyUI": {
+      "url": "https://github.com/Comfy-Org/ComfyUI.git",
+      "commit": "423cbd20511becb1f16122ab518e92e58bfa03d9"
+    },
+    "H3 Turbo node": {
+      "url": "https://github.com/Larryvrh/ComfyUI-MiniMax-H3-Turbo.git",
+      "commit": "4274783a23afcfdbea3b4876cb79effd6c510785"
+    },
+    "HumanForge": {
+      "url": "https://github.com/abdulrehman043/humanforge.git",
+      "commit": "2226df1f50a04c5a8e1c02ea33780d28337dfbb1"
+    },
+    "faster-qwen3-tts": {
+      "url": "https://github.com/andimarafioti/faster-qwen3-tts.git",
+      "commit": "b35fdc7d71eb3e4d19e63f4b4a330a1aef31d682"
+    }
+  },
+  "runtime": {
+    "local_python": "3.12.14",
+    "local_torch": "2.11.0+cu128",
+    "blender": "5.2.3 LTS",
+    "three": "0.180.0",
+    "colab_torch": "2.14.1+cu130",
+    "colab_gpu": "Tesla T4"
+  },
+  "source_files": [
+    {
+      "name": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/912b6e38b2092ec4d2e86d24183e0d59ea059d48/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "revision": "912b6e38b2092ec4d2e86d24183e0d59ea059d48",
+      "bytes": 20970379616,
+      "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a"
+    },
+    {
+      "name": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/912b6e38b2092ec4d2e86d24183e0d59ea059d48/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "revision": "912b6e38b2092ec4d2e86d24183e0d59ea059d48",
+      "bytes": 15687142551,
+      "sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6"
+    },
+    {
+      "name": "vae/minimax_h3_video_vae_fp16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/912b6e38b2092ec4d2e86d24183e0d59ea059d48/vae/minimax_h3_video_vae_fp16.safetensors",
+      "revision": "912b6e38b2092ec4d2e86d24183e0d59ea059d48",
+      "bytes": 5207808496,
+      "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522"
+    },
+    {
+      "name": "vae/minimax_h3_audio_vae_fp32.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/912b6e38b2092ec4d2e86d24183e0d59ea059d48/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "revision": "912b6e38b2092ec4d2e86d24183e0d59ea059d48",
+      "bytes": 605254808,
+      "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"
+    },
+    {
+      "name": "minimax_h3_turbo_v4_step600_ema.safetensors",
+      "url": "https://huggingface.co/larryvrh/MiniMax-H3-Turbo-Lora/resolve/43a74557ac3f6539db8e0f2a959d03feb7a81480/minimax_h3_turbo_v4_step600_ema.safetensors",
+      "revision": "43a74557ac3f6539db8e0f2a959d03feb7a81480",
+      "bytes": 779849816,
+      "sha256": "5f3a626cd72c93a8b9318d6760c510bc5092d2ab13aaba1f932c5bab07a416d3"
+    },
+    {
+      "name": "model.safetensors",
+      "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice/resolve/0c0e3051f131929182e2c023b9537f8b1c68adfe/model.safetensors",
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "bytes": 3833402552,
+      "sha256": "38b1d5971bdbd982b561cccec982669a53b0537c3cf5e9bd4778ed07bb2f5137"
+    },
+    {
+      "name": "speech_tokenizer/model.safetensors",
+      "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice/resolve/0c0e3051f131929182e2c023b9537f8b1c68adfe/speech_tokenizer/model.safetensors",
+      "revision": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
+      "bytes": 682293092,
+      "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+    },
+    {
+      "name": "model.safetensors",
+      "url": "https://huggingface.co/BAAI/bge-small-zh-v1.5/resolve/7999e1d3359715c523056ef9478215996d62a620/model.safetensors",
+      "revision": "7999e1d3359715c523056ef9478215996d62a620",
+      "bytes": 95827648,
+      "sha256": "354763b9b1357bc9c44f62c6be2276321081ed2567773608c0d0785b61d5a026"
+    },
+    {
+      "name": "face_landmarker.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      "bytes": 3758596,
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+    },
+    {
+      "name": "pose_landmarker.task",
+      "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      "bytes": 5777746,
+      "sha256": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a"
+    },
+    {
+      "name": "portrait-segmenter.tflite",
+      "url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite",
+      "bytes": 16371837,
+      "sha256": "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
+    },
+    {
+      "name": "faceunits01.zip",
+      "url": "https://files2.makehumancommunity.org/functional/faceunits01.zip",
+      "bytes": 257821,
+      "sha256": "d113107bd7eb59f3af4df6fc0ec29bfcc593f496d0b336aec14f086a80ce7146"
+    }
+  ],
+  "datasets": [
+    {
+      "name": "BEAT",
+      "url": "https://huggingface.co/datasets/haiyangliu0/BEAT",
+      "revision": "604f5eca9d8dc2e1b8c3ed21045f9e24a7b6d3ff"
+    },
+    {
+      "name": "BEAT2",
+      "url": "https://huggingface.co/datasets/haiyangliu0/BEAT2",
+      "revision": "8689ecb43513ba31964fd60e0ca69be02d3b0872"
+    },
+    {
+      "name": "Chinese-LiPS",
+      "url": "https://huggingface.co/datasets/BAAI/Chinese-LiPS",
+      "revision": "db96948538811029011eee44602438a26710ecd9",
+      "license": "CC BY-NC-SA 4.0",
+      "selection": "evidence/speech-reference-clock/取样与原片时差.json",
+      "speaking_blink_delivery": "Frozen speaking-task readout calibration and held-out frontal webcam aperture, including 144 new clips from 24 independent participants."
+    },
+    {
+      "name": "RAVDESS speech and facial landmarks",
+      "url": "https://zenodo.org/records/1188976",
+      "landmarks": "https://zenodo.org/records/3255102",
+      "license": "CC BY-NC-SA 4.0",
+      "speaking_blink_delivery": "Matched normal/strong intensity within actor, sentence, repetition and emotion."
+    },
+    {
+      "name": "3D-CAVFA.zip",
+      "url": "https://huggingface.co/datasets/TianshunHan/3D-CAVFA/resolve/c1f6d1008b4f119dafff2e29b57c751396e3151e/3D-CAVFA.zip",
+      "revision": "c1f6d1008b4f119dafff2e29b57c751396e3151e",
+      "bytes": 1648198418,
+      "sha256": "6b07b348e102d48e10aabb814a6e9c1bbd9c31afb724b913bb516653f19b4d6f",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "name": "SAIT-EMA",
+      "url": "https://zenodo.org/records/17506802",
+      "doi": "10.5281/zenodo.17506802",
+      "license": "CC BY 4.0",
+      "selection": "优化过程记录.md",
+      "tongue_training_selection": "training/fit_tongue_dynamics.py",
+      "tongue_ema_measurements": "training/train_mandarin_tongue.py",
+      "reserved_sentence_source_sha256": {
+        "A_M001": {
+          "A_M001/pos/0793.pos": "d0a74a58e097d276625721fc1c61b6f747333072c3b2682b04e13986a7ad6c00",
+          "A_M001/pos/0794.pos": "663382eac3a92963d2e0ff7f1a0f612bd1e829b57559195004d5c623c1b809a7",
+          "A_M001/wav/0793.wav": "97cc788c1cd220c4c2236d6f038a6e98d1d5f892ec0ecbb2be055537285e9016",
+          "A_M001/wav/0794.wav": "f90fd4f939f256a82c0693fed58184ce09edefe29377d5c304f46f94b7d910db"
+        },
+        "A_F001": {
+          "A_F001/pos/0793.pos": "cd73944a22d944fcf73e69c9c3f966a894aa13d48af6a0e6312d8130067debe5",
+          "A_F001/pos/0794.pos": "3084124263054eee004ef9a6b0fda2d91860128b8b2cf37af303e1d9b8a881a9",
+          "A_F001/wav/0793.wav": "df5e764dfaeae037dd00974a62095dd5f1fe6d3fb0b6745b9c69383234cdbf48",
+          "A_F001/wav/0794.wav": "38c8dfa0b0ddf5cb5547c07619c1d35bf6477688fcb3a3577cdf8d5bc4208f7d"
+        },
+        "F005": {
+          "F005/pos/0793.pos": "348c195144d08c74f2ff2a6962915462c167b83d589fb46fa3dfebd5999e8795",
+          "F005/pos/0794.pos": "65cd3906c778c3cea9cf2a8aa03d23a8357c7b9f66bcc908838f5dacb87b45d2",
+          "F005/wav/0793.wav": "6887eb3a3164617980ed033bc4b1eeb09da7a440c6af41c6ba56e5d793ae84ad",
+          "F005/wav/0794.wav": "cbf197dd5f8620b8659ba39fcf42519a3c2bce6e1f989a14ba412fb327e2a97f"
+        },
+        "M005": {
+          "M005/pos/0793.pos": "59fdb238ec8f9737290f3643440758332238af3d70646f1276233d1e66b60ec5",
+          "M005/pos/0794.pos": "3c523e1d53164000fe22c5848763fc964e55f21251a79449a2d90340a4481b04",
+          "M005/wav/0793.wav": "0493cd65f85b29da6fe28c361eaf0e056fd91888d0f1206d94ba042e0ce67612",
+          "M005/wav/0794.wav": "2beb48dc196108624c16bb47737b6583d1bbc5a584ed9bbbed9aa94e5545fa16"
+        }
+      },
+      "signed_height_training": "training/fit_signed_tongue_height.py",
+      "signed_height_validation": "evidence/studio-tongue/verification.json"
+    },
+    {
+      "name": "More than Speech Turns, S1 two-person gaze and speech",
+      "url": "https://doi.org/10.1371/journal.pone.0136905.s001",
+      "doi": "10.1371/journal.pone.0136905.s001",
+      "bytes": 456199,
+      "sha256": "3dc82a30134c7569674d89f87d342adb25e444fe976d69203f20b95c442c2834",
+      "license": "CC BY",
+      "selection": "evidence/mandarin-contact-duration/原片取样与时差.json"
+    },
+    {
+      "name": "InterAct (listening base model)",
+      "url": "https://huggingface.co/datasets/leohocs/interact",
+      "revision": "152ba832f379c465f5b1e10c67166d646014d675"
+    },
+    {
+      "name": "Mandarin dialogue regression audio",
+      "url": "https://huggingface.co/datasets/MagicDataTech/multi-stream-spontaneous-conversation-training-datasets_chinese",
+      "revision": "156a68949f65c084ea04710825d21dbdb4ae6519",
+      "usage": "Internal academic research; see publisher terms"
+    },
+    {
+      "name": "Seamless Interaction (speaking smile and conversational motion)",
+      "url": "https://huggingface.co/datasets/facebook/seamless-interaction",
+      "license": "CC BY-NC 4.0"
+    },
+    {
+      "name": "Taiwan Mandarin parasagittal EMA and palate aperture",
+      "doi": "10.1016/j.wocn.2026.101492",
+      "url": "https://doi.org/10.1016/j.wocn.2026.101492",
+      "license": "CC BY 4.0 (version of record)",
+      "reference_figure": {
+        "name": "Figure 8",
+        "url": "https://ars.els-cdn.com/content/image/1-s2.0-S0095447026000203-gr8_lrg.jpg",
+        "sha256": "471edcc75241252f0a5c07f54a293aa3fc3af4d6071b1c90202a75a55307e53e",
+        "units": "speaker-standardized group estimates"
+      },
+      "supplement_sha256": "1a4a14dfc509d24fe82effad8a894be9836c4d6b579ffff8b111544f21e76579"
+    },
+    {
+      "name": "EmotionTalk (Chinese dyadic emotional speech)",
+      "url": "https://huggingface.co/datasets/BAAI/Emotiontalk",
+      "revision": "adbc17fc944e8cf2873643906160c6ca0259ab61",
+      "license": "CC BY-NC-SA 4.0",
+      "role": "Acoustic smile calibration and paired optical review",
+      "speaking_blink_delivery": "Dialogue task readout and new speaker-held-out blink distribution on 228 distinct recordings."
+    }
+  ],
+  "artifacts": {
+    ".cache/bge-small-zh/model.safetensors": {
+      "bytes": 95827648,
+      "sha256": "354763b9b1357bc9c44f62c6be2276321081ed2567773608c0d0785b61d5a026"
+    },
+    "NOTICE": {
+      "bytes": 11478,
+      "sha256": "0920e703e318120566756731d00d7a7607760a5cefab5ecba4b2276f98b7c953"
+    },
+    "README.md": {
+      "bytes": 9045,
+      "sha256": "d8b55b3e0ee0af85a1fc30d19bbd33ba2f301ff3ce0f680fc8814c03a3602d76"
+    },
+    "assets/articulation.json": {
+      "bytes": 2489,
+      "sha256": "a86a272070fee054204af9f2cefab829b5a645c9c213007f0432b7988b536b43"
+    },
+    "assets/articulation.onnx": {
+      "bytes": 868109,
+      "sha256": "3587023290b145e67df72cffc30706bf813eeb70422656ac45f62d542ffd7b02"
+    },
+    "assets/detail-graph/README.md": {
+      "bytes": 3545,
+      "sha256": "efe22f30baaf359c5c53f6c73791943557c488ece07d033300cc646cbec14acc"
+    },
+    "assets/detail-graph/decoder.mjs": {
+      "bytes": 18124,
+      "sha256": "02752662305352c18e3220fae96c6c7c30759f216d8f1c4090bb4ece758cf0f0"
+    },
+    "assets/detail-graph/model.json": {
+      "bytes": 4474,
+      "sha256": "b5864efdc1faa10806204202bce7c79019e540576450c515844c0e3c7285aaf9"
+    },
+    "assets/detail-graph/topology.npz": {
+      "bytes": 34008,
+      "sha256": "26f8474b08bc7070efa5f94f64e257bffb9e83bd618761c0aab8ecfca982ea8f"
+    },
+    "assets/detail-graph/trainable.npz": {
+      "bytes": 237078,
+      "sha256": "e6a787c3836d0b17880e9814232ff27bbefa9dc75b145f4f4202c49f611e69f4"
+    },
+    "assets/detail-graph/weights.bin": {
+      "bytes": 856716,
+      "sha256": "01b55ee7207403e5e78c4e35d49b9d0d49c11d266277c4468c1c944e4dc11baa"
+    },
+    "assets/detail/graph-source.npz": {
+      "bytes": 4371717,
+      "sha256": "40c82eaabb72cb7421a4605c087a68fb4f07e5ffa20f1388e192c9e7db1d97c1"
+    },
+    "assets/detail/hair-fiber-normal.png": {
+      "bytes": 1493224,
+      "sha256": "67760adcf4b16d9b255f5b5640f27a5be58b84080db033f3a9692e9442b76ef3"
+    },
+    "assets/detail/hair-observed-front.png": {
+      "bytes": 1423735,
+      "sha256": "479b29d2f4f82018eac085577375335ce2d4cd914f9b6d2fb6bf56ef89722dbe"
+    },
+    "assets/detail/iris-radial.png": {
+      "bytes": 350779,
+      "sha256": "4318560fd2a5207ccf675e19345dc9d8923096eacf0060d7b8e818d0856978c0"
+    },
+    "assets/detail/iris-stroma-normal.png": {
+      "bytes": 481343,
+      "sha256": "73cbf990dd9024982c498645d5e08dcbe24907e95601e6cfff8f06aacf6dba2d"
+    },
+    "assets/detail/lid-surface-closed.png": {
+      "bytes": 151201,
+      "sha256": "c7bb8104ede4eb413a4fcdee95c3c8b30a8c383ffa60147fa095630427522896"
+    },
+    "assets/detail/metadata.json": {
+      "bytes": 24606,
+      "sha256": "95cfb5e790c5dc8c34c27e8f586041860aac9f6254b866a640bb932661db68f2"
+    },
+    "assets/detail/ocular/lee-perry-smith/CC-BY-3.0-Legalcode.txt": {
+      "bytes": 19467,
+      "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76"
+    },
+    "assets/detail/ocular/lee-perry-smith/Infinite-Level_02_Disp_NoSmoothUV-4096.jpg": {
+      "bytes": 752389,
+      "sha256": "937dea3ab1adea4624c9743ea0653fcb022235e6dcdebfb6e739b93f9d2a5cef"
+    },
+    "assets/detail/ocular/lee-perry-smith/Infinite-Level_02_Tangent_SmoothUV.jpg": {
+      "bytes": 146793,
+      "sha256": "36925e51ad9b324b94e8faf4692da1b4132809f2762bb8d5bd549ffd215d4ca6"
+    },
+    "assets/detail/ocular/lee-perry-smith/LeePerrySmith_License.txt": {
+      "bytes": 364,
+      "sha256": "7cf4da43a6ae6d32f7f7d063fe129a19468af6f4fe7c53b937f83959709fcb50"
+    },
+    "assets/detail/ocular/lee-perry-smith/Map-COL.jpg": {
+      "bytes": 148269,
+      "sha256": "e976d73b31407f8d0967412bf468019ed26a5d5a32cf5811aabff7e816458a65"
+    },
+    "assets/detail/ocular/lee-perry-smith/source.json": {
+      "bytes": 5322,
+      "sha256": "56aa34399a8edbbd6f5dba52dd62280c7f46ebaec9979bb0352684ab2d099263"
+    },
+    "assets/detail/ocular/skin-pigment-v3.png": {
+      "bytes": 2425112,
+      "sha256": "19a5b75dcb4bd4fde966593ab0d24d82bc6476a6f860a797149671c17d6189d6"
+    },
+    "assets/detail/ocular/skin-pigment-v3.source.json": {
+      "bytes": 1556,
+      "sha256": "a170247eccf5b7f1792462696240251d6aacc56b692db665ab94f91fe910f2d5"
+    },
+    "assets/detail/ocular/v4/identity-closed-source.json": {
+      "bytes": 2939,
+      "sha256": "7d28cfc7c2d50b53ff3a86cb253492b3cc771dcbf4b97b389be5c882dfa85ca4"
+    },
+    "assets/detail/ocular/v4/identity-closed-source.png": {
+      "bytes": 2437846,
+      "sha256": "7b3a60c6ca73e0f3e661c0530b7c8cc7e03baa174de1047ebe895fe5a0cbd09e"
+    },
+    "assets/detail/ocular/v4/lps-periocular/Infinite-Scan_License.txt": {
+      "bytes": 1206,
+      "sha256": "1b59bb1510129b9048e9c69a8edb4526ad7dbef33a54010df16a6b194deacfe7"
+    },
+    "assets/detail/ocular/v4/lps-periocular/License.txt": {
+      "bytes": 1747,
+      "sha256": "19640b8bbcc488694b24798a8fb7de9e111007bcaef8512ff830a4270c9bc927"
+    },
+    "assets/detail/ocular/v4/lps-periocular/gradient-f32le.bin": {
+      "bytes": 11341440,
+      "sha256": "99576ffe4872562a459d27eabf6182b4298a3195852348fbdfca59a0652c4ab5"
+    },
+    "assets/detail/ocular/v4/lps-periocular/source.json": {
+      "bytes": 1393,
+      "sha256": "c6048cb3f512bba565cb033dfa812b2cb0efc19e8c7bb669ff2af0949c55f82c"
+    },
+    "assets/detail/sclera-episcleral.png": {
+      "bytes": 158652,
+      "sha256": "9ed0f8264502fee3ca597fdcb94343b31862d96a5ea69e5a8794e108bc697ea4"
+    },
+    "assets/detail/skin-identity.jpg": {
+      "bytes": 796652,
+      "sha256": "b6668dc5c89c7491a858ae1e0cf3f4e8b9aef10fbc9fcd62d3cbc5a429f455a2"
+    },
+    "assets/detail/skin-micro-normal.png": {
+      "bytes": 473160,
+      "sha256": "aa6c20cfb87f360f28e2af498a9b9cb62ae19b83477e49c6bedc8b3ec5dd9d8f"
+    },
+    "assets/detail/skin-micro-roughness.png": {
+      "bytes": 101599,
+      "sha256": "25680a03414d749fe97c62cde9bd620e2887d75d1554f9a486e5ce122825ecae"
+    },
+    "assets/detailed-actor.blend": {
+      "bytes": 29160775,
+      "sha256": "db03b337a4731b4281c62ddad2397267887968bc59533d2ca71622fb9327313f"
+    },
+    "assets/detailed-actor.glb": {
+      "bytes": 39678268,
+      "sha256": "51280e17bbd2f6e2a7419e8b8a7aadc592ba69de16635ffa9ea8726248c391a1"
+    },
+    "assets/labial-timing.json": {
+      "bytes": 8050,
+      "sha256": "441c0a7f2138f0ce806659078d748c87a8699c9f6a24b4eedca60a5fddf63a2e"
+    },
+    "assets/mandarin-dental-display.npz": {
+      "bytes": 2408,
+      "sha256": "f5541befa3f9777c62dfd585eb79b2f6cd6056eaebc8c33478d7fc168611c4d1"
+    },
+    "assets/mandarin-lip-kinematics.npz": {
+      "bytes": 111984,
+      "sha256": "ba88d41ddb391727d390d1950bfcd7456b8aeb68c91a5875edec515069f3ddf0"
+    },
+    "assets/mandarin-lip-projection.npz": {
+      "bytes": 37451,
+      "sha256": "312073873eb23f4097fb25f039f5f7da7abd47d90d508021563ac70c8d9e1124"
+    },
+    "assets/mandarin-tongue.npz": {
+      "bytes": 308731,
+      "sha256": "231311d5cd1737a5575eee0080908d55162cdf6177d072500dfba10581ea6231"
+    },
+    "assets/models/H-dialogue-w128-s23.json": {
+      "bytes": 815,
+      "sha256": "0ad9de065a641e4daca5235af36b8fb5ec7d374327fbff4a4a8523f668810e82"
+    },
+    "assets/models/H-dialogue-w128-s23.onnx": {
+      "bytes": 1178028,
+      "sha256": "14f8d7c6ff90d312bbe2c58dfb97d47f3762ccf4b01a77d2f69d7d4be8d01047"
+    },
+    "assets/models/H-dialogue-w128-s23.pt": {
+      "bytes": 1570152,
+      "sha256": "d263663067f7f3b7602a48f66fbac7443d59a6f38bf09a2004edca38a1f519bd"
+    },
+    "assets/models/selection.json": {
+      "bytes": 105,
+      "sha256": "81d7a33936e1d3474ba579b2b08f533b26d9e84727e6707eb91e8625c8aa2016"
+    },
+    "assets/portrait-bust.glb": {
+      "bytes": 4577788,
+      "sha256": "896545f10e0e2ce5149b7d6efb6b87041a7ea8c54ac487e0363272f81978d98e"
+    },
+    "assets/reactions/models/listener-timing.json": {
+      "bytes": 3992,
+      "sha256": "cddbd3a26e9752c750366fb3f33e44837c985ca2f10359e9e9701d6e1a29e0e8"
+    },
+    "assets/reactions/models/small.json": {
+      "bytes": 5159,
+      "sha256": "6a84bf705790eb1550bef911630b6295dd90852c195425a0f7d35f0cc9fc9bfd"
+    },
+    "assets/reactions/models/small.pt": {
+      "bytes": 3310468,
+      "sha256": "261d55777d775b13974655ec06357f4e6be384b6b9ad45655d4f2f274a497ff8"
+    },
+    "assets/recall-gaze-timing.json": {
+      "bytes": 561,
+      "sha256": "0778f3c67ff7701d370df4019f5f6b9a69cbc0750c26ec6d344920617a932149"
+    },
+    "assets/reference-actor.blend": {
+      "bytes": 7283549,
+      "sha256": "70c71bb267a5937e9d0c2afc39b00df67b8bd7570bc3cbdc59d9704e0748cf93"
+    },
+    "assets/reference-actor.glb": {
+      "bytes": 7295744,
+      "sha256": "d4e4fe45430bc4f82fe3e2d131eaa88e5a9afc773ad798f1465cbed1f4706cdf"
+    },
+    "assets/rig.json": {
+      "bytes": 2493,
+      "sha256": "014d695271c61a03560acbce75e6edc9ade37ec952cb86943f0b60869d72b501"
+    },
+    "assets/speaking-brow-coordination.json": {
+      "bytes": 248,
+      "sha256": "adc72ce04cb4ec3d3222ad505bdcdba7b192ed7315e8e70e9e7319c5c1c6a9f9"
+    },
+    "assets/speaking-smile-prosody.json": {
+      "bytes": 771,
+      "sha256": "ecde7f484c19ed255b2580504c3491c15cc35117690f2a240091b0d1e2b10431"
+    },
+    "assets/speaking-smile.json": {
+      "bytes": 2341,
+      "sha256": "976780883a55117a53c36f676402eb15dc03ef975b1a93d3326878f57aa2469a"
+    },
+    "assets/speaking-transitions.json": {
+      "bytes": 2779,
+      "sha256": "d778af1e84101cf33d37532f142eb657647ccb8d745a58cc668ab84bb97ef170"
+    },
+    "assets/spoken-lip-clock-744a9002e0df2cca.npz": {
+      "bytes": 31792,
+      "sha256": "744a9002e0df2cca9042821cfff078204a9ae2c3716b80b540145a2f174718f8"
+    },
+    "assets/spoken-lip-dynamics.json": {
+      "bytes": 2198,
+      "sha256": "f82a70e00f765b419fd0d718245efb70bbf13007469ccedcf2b8b5a6deaa51ff"
+    },
+    "assets/studio-plate.jpg": {
+      "bytes": 10707,
+      "sha256": "941d80cc6b05a489bb803181562dad02a294b999e9626ffbf50815c12e109898"
+    },
+    "assets/v9/anatomy-colab-80k.npz": {
+      "bytes": 38958520,
+      "sha256": "930bf3f5a7e56354b7d5603b08c22d00334d6ac74c3a69cb705f0301da63de74"
+    },
+    "assets/v9/arkit51-to-colab-80k-surf.npz": {
+      "bytes": 122746,
+      "sha256": "d5ae3cf0bb5e57650fcd5514068f52d7d3f9ecdf810b94bd159733512d85924f"
+    },
+    "assets/v9/models/v10-colab-receipt.json": {
+      "bytes": 1525,
+      "sha256": "7919126d85cb093041335440b5deb2087595ff733baed69b61aedb4f18926f44"
+    },
+    "assets/v9/models/v10-dualpath-60hz.onnx": {
+      "bytes": 68456927,
+      "sha256": "b0f26bd16e462aaf1e18fe8cb3d4656bc67aaafef138152aac50cca184112a4c"
+    },
+    "assets/v9/models/v10-dualpath-60hz.pt": {
+      "bytes": 68321611,
+      "sha256": "29e789e007f3db097ddfb35830b1066e62f71a3848e9d988ad55d9f95b5ecbc6"
+    },
+    "assets/v9/models/v10-dualpath-metrics.json": {
+      "bytes": 842,
+      "sha256": "83fcea8af0b4bceaa9cac910b57d005c1ab1cf862e642e0814686e97f3381cfd"
+    },
+    "assets/v9/models/v9-inverse-muscle-encoder.pt": {
+      "bytes": 6643665,
+      "sha256": "4bd071bbe04575afcd3aa8cfac0fa8b8e8144e02127e62776170a30d4b928dee"
+    },
+    "assets/v9/models/v9-soft-tissue-basis.npz": {
+      "bytes": 5212431,
+      "sha256": "fa888f1ac20907641196a8a4a4a1a161253e2325ca56b1522e23ab620fb410d9"
+    },
+    "assets/v9/models/v9-soft-tissue-field.onnx": {
+      "bytes": 5257604,
+      "sha256": "80b080f7dfed89e526177f5b02e7d4fea6f1055294f532180a473c820d3966b5"
+    },
+    "assets/v9/models/v9-soft-tissue-field.pt": {
+      "bytes": 5256311,
+      "sha256": "3b6d2539a221a5fdc21796d05240131e27ec8cc65994ce9b85deee3aa9291bd9"
+    },
+    "assets/v9/web-pack/v9-field-data.bin": {
+      "bytes": 13178560,
+      "sha256": "eab739f525dff25f31fa80d79a97f8a4359e10f116f102d66895e40718b38a9f"
+    },
+    "assets/v9/web-pack/v9-field-meta.json": {
+      "bytes": 14627,
+      "sha256": "5b4ba1a166fb6714ca207a497dd4b56b19db42571c9ec2215bfa028168f8c697"
+    },
+    "evidence/emotional-speech-review/speaking-smile-holdout.jpg": {
+      "bytes": 251133,
+      "sha256": "1b28372cc2deab646566df8ec31a25fe4536d7d5408fa87b51a95d40ff8574b0"
+    },
+    "evidence/emotional-speech-review/speaking-smile-verification.json": {
+      "bytes": 253448,
+      "sha256": "3defae9cecfbdf820f837272ca65381ce949ea3843cddbd4b3d47e283417b993"
+    },
+    "evidence/studio-tongue/floor-attachment.png": {
+      "bytes": 258882,
+      "sha256": "d32f68fce2f6cb355ff49c8ad7c574c4a5c9b0907be1d27fbd31f6f225ed77e2"
+    },
+    "evidence/studio-tongue/floor-geometry.png": {
+      "bytes": 295678,
+      "sha256": "ba471972f9aa2444b0b70f60646dc03218d53e167123432563d78a61ac790c9b"
+    },
+    "evidence/studio-tongue/verification.json": {
+      "bytes": 346352,
+      "sha256": "2fafd530fc69623da0752e99f126c424e8109a9d8e95f0f148eb637f99cfb3cd"
+    },
+    "h3/detail_probe.py": {
+      "bytes": 34292,
+      "sha256": "ab3560b8e3bc8e7466719cd4079d9bfb2dae3341888cb97855fb2e992ea6aa06"
+    },
+    "h3/nodes/detail_features/__init__.py": {
+      "bytes": 3772,
+      "sha256": "148bcd826a153b6dc903897d2f49be151e0010f24690e3318e450bc309c55b52"
+    },
+    "licenses/HumanForge-assets.md": {
+      "bytes": 4647,
+      "sha256": "95529fe95a5daaa9ac0b190b0909a698d106e0c3b0416749ae776028934b14b1"
+    },
+    "licenses/HumanForge-code.txt": {
+      "bytes": 1101,
+      "sha256": "16024475e477b9c3d07349c149b527557c0570a414ef997e13930d5a8a6c5e8d"
+    },
+    "licenses/MiniMax-H3.txt": {
+      "bytes": 17604,
+      "sha256": "59b99642b95ea21630e311198ddbfffbfe05aadba0c2f5d884cbdf4efcc90f44"
+    },
+    "package.json": {
+      "bytes": 916,
+      "sha256": "84d974c1c69b12dcc0ae65b5eafcc3becf65f9c25e6ab7f262faf1ff4591677a"
+    },
+    "reference/detail/front-closed.png": {
+      "bytes": 2268566,
+      "sha256": "75cfe466f29072f05fd629e86dc95e27ea6a538d307c130b0ebd041a6838c20d"
+    },
+    "reference/detail/front-neutral.png": {
+      "bytes": 2365779,
+      "sha256": "1bd081c07f77eca768d2bc04cdba8b7bb7cc7832bb03ab677f434336a559f545"
+    },
+    "reference/detail/generation.json": {
+      "bytes": 3715,
+      "sha256": "0278f862b73e653eedf7ce1d69af621f09a4e4f360ee8eac7c7717044c3d381a"
+    },
+    "reference/detail/three-quarter-neutral.png": {
+      "bytes": 2251275,
+      "sha256": "a5a3296a480bae143914e1175d5af913cf0dafea3868e2e03d2b03839b6d18f4"
+    },
+    "reference/model.png": {
+      "bytes": 2042900,
+      "sha256": "5d96d8fab195ba93f8efcb2aac638e4173f9058591fc2be859d3da7e019b1474"
+    },
+    "runtime/articulation.py": {
+      "bytes": 30980,
+      "sha256": "3bf15c4bfb143b67451c4723aa3cb747cf7704282afc982cfecf8a7a0ec2b545"
+    },
+    "runtime/bioframe.py": {
+      "bytes": 22005,
+      "sha256": "6bd7e69dd9ce8a813478753ce2a49e256237ba57627a7cbbec015b52063108a0"
+    },
+    "runtime/bioframe_stream.py": {
+      "bytes": 71118,
+      "sha256": "06e50b030b0f7035c8560b7b7e31a02c591395a5cae231c8ea72a7519d3b9c5d"
+    },
+    "runtime/dental_display.py": {
+      "bytes": 3533,
+      "sha256": "7a6c70cb2840e1e16a50fcf842dec0e9cb6a8685cf7920b6d1d0da1008b67883"
+    },
+    "runtime/detail_graph.py": {
+      "bytes": 20080,
+      "sha256": "ad51a0d4e0251e8bb40bddf6be1e49683347a66d90fe93ca09509ebed3a9a8e4"
+    },
+    "runtime/labial_duration.py": {
+      "bytes": 5737,
+      "sha256": "05e15200ea8823d9402a4c94f652294b1973540c67ca409adeb83f1e0b20c9f2"
+    },
+    "runtime/labial_timing.py": {
+      "bytes": 6597,
+      "sha256": "f1d788a226aaf9e2b63c8ba9122381a47fa98015d926963c935669662a58b42e"
+    },
+    "runtime/lingual_lateral.py": {
+      "bytes": 3267,
+      "sha256": "9b9304b6d7afb56a3c683b227efe0db80dedbc3e73988931813986407d141fc5"
+    },
+    "runtime/lingual_onsets.py": {
+      "bytes": 5722,
+      "sha256": "3c373e8965dc8bb2a8aa16b39dcc3698a729d716858849dd28858a9736d16c0c"
+    },
+    "runtime/mandarin_kinematics.py": {
+      "bytes": 4980,
+      "sha256": "cff63681224bdcb7765ff2248794a2ed3dd4b06b1868eb5e0d8f5b3f85a23ccb"
+    },
+    "runtime/mandarin_tongue.py": {
+      "bytes": 11673,
+      "sha256": "af6343d1c97fc4bc1e0f96ae41e482f6b9227af8d2b039a8ec5f3b27814dafb9"
+    },
+    "runtime/phonetics.py": {
+      "bytes": 148146,
+      "sha256": "b33e0f670c7083fc159c936aa0b9fb8d1278bc6fb3af088f3ef6c28871176fb7"
+    },
+    "runtime/reaction_api.py": {
+      "bytes": 7305,
+      "sha256": "587211642635d8a9c9f71313ea0e8dfec6ad0ce949fc051c1bb714191e7ffad2"
+    },
+    "runtime/reaction_replay.py": {
+      "bytes": 14955,
+      "sha256": "f838aa9e51996ec72d4996999d03e87ec1063803bad9ee9ce73b4e9a88364b03"
+    },
+    "runtime/serve.py": {
+      "bytes": 31902,
+      "sha256": "70e6ac8d53bfec70d1ff3521fe5c32b28ee8a055a5e79f264d8d62a7188b233b"
+    },
+    "runtime/smile_prosody.py": {
+      "bytes": 2157,
+      "sha256": "1160eb6ebb3aa2a4625bd6fb4c79a68eb6abebb987c34044043ac8b9dac801b9"
+    },
+    "runtime/speaking_gaze.py": {
+      "bytes": 8271,
+      "sha256": "44e09a2d6a464067bf9ffd4cc8526a268e5fd13eb7a0cc9df792cc3fa9fe3276"
+    },
+    "runtime/speaking_intent.py": {
+      "bytes": 5990,
+      "sha256": "5eccd6f6bfea9e422e9acba559e993b0352ebe02a623c120ca53f21768f8a198"
+    },
+    "runtime/speaking_smile.py": {
+      "bytes": 8598,
+      "sha256": "e9a6a1396685ed7a6529f52e64a41b081b46e03d9eaf8ce29684dfba40387eb2"
+    },
+    "runtime/speech_alignment.py": {
+      "bytes": 6860,
+      "sha256": "1fe239bfd8076f574f2e9cdc615f747b4857e87356b7ba3241b32da3adb6405c"
+    },
+    "runtime/spoken_lip_dynamics.py": {
+      "bytes": 8096,
+      "sha256": "d5ce1f9348030a0d0d3184ca165b19da62b15c8b71bc035d090ead988e95883e"
+    },
+    "runtime/v9_performance.py": {
+      "bytes": 29033,
+      "sha256": "f17df143bf3a8763850483e5f67a73c0bc241c82c443dcf2b515f903ffefc8a2"
+    },
+    "runtime/voice.py": {
+      "bytes": 4692,
+      "sha256": "352eae7faaaefe4ba33d5cf6e977401fc671beb728ce3417c48ae41983bdde16"
+    },
+    "schemas/bioframe_v1.schema.json": {
+      "bytes": 8705,
+      "sha256": "ed819ba8823a2926a00c800862272524a6a466ae9c1bf3f5633c6aad300d2b74"
+    },
+    "tests/fixtures/dialogue/captures/manifest.json": {
+      "bytes": 366,
+      "sha256": "6579ee6498c2a23ccc6700080a6d2683c87c0a7bc9acdce81de164de3d555ffa"
+    },
+    "tests/fixtures/dialogue/h3-prepared/manifest.json": {
+      "bytes": 2415,
+      "sha256": "8a9d75e1fa1f6d08683aa8f62673c0a3f61496d73162b359a6d62e50bb2a4a4a"
+    },
+    "tests/fixtures/dialogue/prepared/manifest.json": {
+      "bytes": 9265,
+      "sha256": "20f12208e1272e46105ab7f783165dafd84441c2be208e3a204ff0a98c51dbf3"
+    },
+    "tests/fixtures/speech/phrase-1.wav": {
+      "bytes": 203564,
+      "sha256": "18386131712c5df55d30188cf6c3a758cb054901cad74f6b26199895b9c00787"
+    },
+    "tests/fixtures/speech/phrase-2.wav": {
+      "bytes": 288044,
+      "sha256": "da88cb14dea0d3c8f45ef0e13291e4de273900719acbe58cd7d2d0318487253e"
+    },
+    "tests/fixtures/speech/phrase-3.wav": {
+      "bytes": 207404,
+      "sha256": "97790f380c7754d9f99f29ab74e9025fdc36ed6692998e7cbd33cf755e015403"
+    },
+    "tests/fixtures/speech/phrases.json": {
+      "bytes": 552,
+      "sha256": "0aa30a4b715ea0d0b93be534c311cf4b56c1cf7f9c5eb8bf9e79a000420323f3"
+    },
+    "tests/fixtures/speech/zh-01-own.wav": {
+      "bytes": 384044,
+      "sha256": "c4871133a9d4addb374e7fbc4aeb6220fbd42dbde7811dda56b0e2450d2d03a2"
+    },
+    "tests/fixtures/speech/zh-01-partner.wav": {
+      "bytes": 384044,
+      "sha256": "f048aae8a2cb4059c7ecdcd254f0f8b2d6e279f6331f5687824c64bb151da1dd"
+    },
+    "tests/fixtures/speech/zh-04-partner.wav": {
+      "bytes": 384044,
+      "sha256": "ce29216aaecbedcfdaba01498e1e512c0fdd069cf66731b6ca4648a4efe37ebd"
+    },
+    "tests/fixtures/speech/必须.wav": {
+      "bytes": 149804,
+      "sha256": "ea5ad5af2a9ee936ba38d700e588c7c529facd1e97394e1f0a39ccea3a4d9dcc"
+    },
+    "tests/speech_playout.cjs": {
+      "bytes": 6826,
+      "sha256": "e7b4892ae0dcae28fac6c7cbe31cb4bf1b09d97cab235892216369254cb86d98"
+    },
+    "tests/test_bioframe_stream.py": {
+      "bytes": 72499,
+      "sha256": "ba8098b71c1477c69bcd81e58343ff69016c751acaea0819f5a94d764ff08d7b"
+    },
+    "tests/test_bioframe_v1.py": {
+      "bytes": 10693,
+      "sha256": "d8845c54fe9b0c7446fb8ea1e619a7ae2f4a13fae2f1391fa2f9d1d8a5cece36"
+    },
+    "tests/test_self_expression.py": {
+      "bytes": 19252,
+      "sha256": "6751f82a0c8156a4acbb81e562b71c81847cfdc3b323f8c547ea8c63296f68a9"
+    },
+    "tests/test_speaking_intent.py": {
+      "bytes": 10117,
+      "sha256": "f936ac6c92be51fa85e52f473e7e748c0805d84a30091f101b65c61490ecb4df"
+    },
+    "tests/test_speaking_smile.py": {
+      "bytes": 7148,
+      "sha256": "994a57ecf894a7a84710150c8df1a28d6a86679843ab1a8e8b94ab0dfd2db012"
+    },
+    "tests/test_speech_articulators.py": {
+      "bytes": 33289,
+      "sha256": "48c3529256d26515c5d1c56e28865ed903b6b63b16a54a340fe939aeafcb71b2"
+    },
+    "tests/test_speech_production.py": {
+      "bytes": 4517,
+      "sha256": "cffe991fe37bef00addd5849dcc74e840e1e33b2ca0e64cb3ae60e1764679811"
+    },
+    "tests/test_tongue_floor.py": {
+      "bytes": 5853,
+      "sha256": "b2a4984439eb8feff08d38e59b79be464dc264603cce81145defdbee0fbf6c2f"
+    },
+    "tools/bake_tongue_thickness.py": {
+      "bytes": 8014,
+      "sha256": "46104257da7709395ca8a626217403348e5c9cd66dc9bfb2ed9aff0bb82dcab9"
+    },
+    "tools/build_detailed_actor.py": {
+      "bytes": 66702,
+      "sha256": "2b4d89ce33c4b4ab07731206228660af6a05c7e22dbc042cc79e5bd6aef8861c"
+    },
+    "tools/check-detail.mjs": {
+      "bytes": 8510,
+      "sha256": "9097105e51560cb99d6b140b92b4f176b52eabe0a20e9ab188ef3ae4989a89bf"
+    },
+    "tools/check-eyelid.mjs": {
+      "bytes": 31840,
+      "sha256": "6609652002850f92a592eefc89e8af677a53f3ce45688ffbc49e7aca2bc0d219"
+    },
+    "tools/check-lid-sheet-material-v5.mjs": {
+      "bytes": 3413,
+      "sha256": "f1a492888360a1dc285710995986ec15018c8c472634668855f8b7447d0c9e3a"
+    },
+    "tools/check-lid-sheet-v5.mjs": {
+      "bytes": 7026,
+      "sha256": "25b7bbc2ebebf46a8ffc5d23fb2c8f8dd34740b884fbf482ba05fffd9ec4a2c1"
+    },
+    "tools/check-ocular-actor.mjs": {
+      "bytes": 4157,
+      "sha256": "d722bde185f413e70362cca7a99950f3e7a7129b636936d683e7e9030bc82eee"
+    },
+    "tools/check-ocular-lab.mjs": {
+      "bytes": 22150,
+      "sha256": "8f08c2cad10d16dfb884852b1bc8c43dbdf6e1c2b6fd7417238630c539d2e7b3"
+    },
+    "tools/check-ocular-motion.mjs": {
+      "bytes": 10153,
+      "sha256": "8637d999f88db2970c85d079c763818e9857189f9cf8cda58b6d65219e469de9"
+    },
+    "tools/check-ocular-optics.mjs": {
+      "bytes": 12129,
+      "sha256": "63b33a17a2d1bd7f5d893ccb8497d14009e00022ed623dc08ff0add9b4e58498"
+    },
+    "tools/check-skin-transport.mjs": {
+      "bytes": 3363,
+      "sha256": "e3d8f4b2b459a8219ea976144f0013ecc4c9f7f35625bad6a6400ad5bffbd563"
+    },
+    "tools/check-v4-skin.mjs": {
+      "bytes": 4502,
+      "sha256": "7ba7a7df65fc6854382fe9eaf66f4a9b18535b75334d075bb2dcb2892a5efd51"
+    },
+    "tools/check_eye_optics.py": {
+      "bytes": 20914,
+      "sha256": "b26314feccbb4b7d380024dba875b1c86ca917924975d6033b597264af2b02f7"
+    },
+    "tools/check_layered_affect.py": {
+      "bytes": 6625,
+      "sha256": "a3526505c239dc69fa81046cc2440703b66cdc97138f7fc9ef151c9e51b84e70"
+    },
+    "tools/check_mandarin_connected_contacts.py": {
+      "bytes": 4371,
+      "sha256": "2a211638d7f82145cfd4de21b3ba5e3a35a94a455a7a7cf8100257479c2e1dfc"
+    },
+    "tools/check_mandarin_contact_release.py": {
+      "bytes": 6699,
+      "sha256": "ba4f87fb48edd1c84f38a5b2e2d4f8f2132b1b1620a702d383759bbef114e62b"
+    },
+    "tools/check_mandarin_continuous_finals.py": {
+      "bytes": 4914,
+      "sha256": "f58751b2199b81b86e5e1a8171f19436c05bef96d0fa9544e6aa9e78eb50a3be"
+    },
+    "tools/check_mandarin_visible_contacts.py": {
+      "bytes": 10371,
+      "sha256": "07ba37fc6258c54476c76d5b86e6692615e874d6b0e403954b995c379221c677"
+    },
+    "tools/check_mandarin_vowel_travel.py": {
+      "bytes": 6426,
+      "sha256": "f5d3b129622dd84d70c445c7831d6766d3972e40e1b508f5a3fc63211c818826"
+    },
+    "tools/check_recall_gaze.py": {
+      "bytes": 3210,
+      "sha256": "d88d303b6e39f7553ad0b79f7d74cb025a808596b9c848e3c86b28f19a8e8b97"
+    },
+    "tools/check_speech_transitions.py": {
+      "bytes": 5144,
+      "sha256": "3bde42326282b0b8bd9fb5c14b9e8c39649cd4480b39c52c21b02e620c3d4631"
+    },
+    "tools/export-eye-motion.mjs": {
+      "bytes": 4492,
+      "sha256": "3b88113bab0b1804de67f56623135c09047f094328b71c3e510bd588aaf5d71b"
+    },
+    "tools/export-eyelid.mjs": {
+      "bytes": 8473,
+      "sha256": "2c7cec82298f370e79f8891f3fef2b2bab1789ba84b5e7dbcb7bdc183a05ae1a"
+    },
+    "tools/export-ocular.mjs": {
+      "bytes": 3567,
+      "sha256": "d33508be48a9f76fbe34ae5b050fd4e27875ba4e31cf68d186267267bb21ab79"
+    },
+    "tools/export-video.mjs": {
+      "bytes": 3093,
+      "sha256": "8b607fe9a6490ad735e06654a6ae41ca5799fd76f9a873bc915a6390341776c7"
+    },
+    "tools/eyelid-archive.mjs": {
+      "bytes": 7436,
+      "sha256": "e7cb5736920999a5f9d5e74d35d263643b3740a2272149eb716752749e8970d7"
+    },
+    "tools/measure-lid-sheet-v5.mjs": {
+      "bytes": 5731,
+      "sha256": "1c4f7f8ec6a16f87178ad4569fbb3c75e0cfafb3fea5979af4ffd5e4049f60b7"
+    },
+    "tools/measure_mandarin_ema.py": {
+      "bytes": 4265,
+      "sha256": "c60699b23135b3f466252eac18aab8e8e723269d27b4243c642291ddb1fc9c5c"
+    },
+    "tools/measure_tongue_clearance.py": {
+      "bytes": 8868,
+      "sha256": "2568e0aecbeb26dc8fbcec8e83435c07b84ad37d9288edfa15deb5b743c0da29"
+    },
+    "tools/plot-lid-sheet-v5.py": {
+      "bytes": 3281,
+      "sha256": "dedb2b46c664404df03a185d8daed9846d19be4548cbb362103e524390a16aa3"
+    },
+    "tools/prepare-periocular-relief.py": {
+      "bytes": 2425,
+      "sha256": "f50f6d15bce8b9f9758d1d5e81ba61d3356a7b6f13ba899a6ccc8d6430032490"
+    },
+    "tools/record-eyelid-release.mjs": {
+      "bytes": 7921,
+      "sha256": "013215ce2f74961d93020b31902ea37a3228570924a90947e60d33d0df1a6677"
+    },
+    "tools/record-ocular-release.mjs": {
+      "bytes": 3993,
+      "sha256": "96f7a39a358e62a6c3fec04262d71e89ac78f911585f895ada573255f13e36f7"
+    },
+    "tools/sample_tongue_speech.py": {
+      "bytes": 12182,
+      "sha256": "a5472a37d9a76135056ec56f16e46764b3969180353733c47897cce3463529ae"
+    },
+    "training/detail_data.py": {
+      "bytes": 25917,
+      "sha256": "ac01a4e63fda40a9886e3bb4f85003d39b588684d137886a20f28ad28244db30"
+    },
+    "training/detail_graph.py": {
+      "bytes": 30852,
+      "sha256": "7fc818bb6deca9aace1d6e98a10ddf39d6d3be98922b26719d749361ed03b0cf"
+    },
+    "training/fit_labial_duration.py": {
+      "bytes": 8784,
+      "sha256": "e5124f5ff188dbbb803c2c1c0c24a9bfeb1f8b789a2bfa43e963ff0824a6640a"
+    },
+    "training/fit_labial_timing.py": {
+      "bytes": 8219,
+      "sha256": "7c7576edc5ba96cd35676a804591896cae8ea4fb11eb1e5b7d6fe3df21af27c7"
+    },
+    "training/fit_lateral_aperture.py": {
+      "bytes": 10939,
+      "sha256": "41f0cc6b51f2f8449824aaf73253d59585f25524f1a11f72b7662d34bca2e758"
+    },
+    "training/fit_lingual_clock.py": {
+      "bytes": 17093,
+      "sha256": "f6f1796c3afdad6051e5df20cc3240a37689b32c34e9ebb348ab915d6900f094"
+    },
+    "training/fit_mandarin_dental_display.py": {
+      "bytes": 1961,
+      "sha256": "75fe35a43a7fbdec82cc2d67d47633037535afe47d8ca169caf0a7d11aff9fd2"
+    },
+    "training/fit_mandarin_kinematics.py": {
+      "bytes": 6380,
+      "sha256": "d7c9b5aaa05f7b63f5ff3954782d130d61672ad130c687ad0458751174fd925a"
+    },
+    "training/fit_mandible_motion.py": {
+      "bytes": 6661,
+      "sha256": "23082b89822a415009c9ea9a69727f229c73047ea0d9a37ac2355caeeb129f12"
+    },
+    "training/fit_recall_gaze.py": {
+      "bytes": 3624,
+      "sha256": "06e139efdf6fe99d538f13783ac00655d3280ce83785e11d77e1f312def85cce"
+    },
+    "training/fit_smile_prosody.py": {
+      "bytes": 3389,
+      "sha256": "1823cedf1daf149099f70a3564ff825ca15a4ec7de960ce831cc5dedbfff356b"
+    },
+    "training/fit_tongue_dynamics.py": {
+      "bytes": 14329,
+      "sha256": "4b0a5fd71436cb0909b29c67e5823b0520a77a128ee066ea0cd84aef499bcf84"
+    },
+    "training/requirements.txt": {
+      "bytes": 238,
+      "sha256": "b2834feb77d81321e00c697c0612fd0d619d2f8c289f0c6c8f47c2ae7f69a1c2"
+    },
+    "training/train_lingual_onsets.py": {
+      "bytes": 9461,
+      "sha256": "f8ad37e4d32a2ad53a84cfacac558ec23e4c4c906e45332a9ffe51023ab8a49f"
+    },
+    "training/train_mandarin_tongue.py": {
+      "bytes": 10290,
+      "sha256": "afcece4f6e0b951b790caf81d9b7546ee73456a95962d728e7963a5ff54cac90"
+    },
+    "ue5/ActorStudioUE/ActorStudio.uproject": {
+      "bytes": 1312,
+      "sha256": "d0b346e57f4f0bafae4b7a8aeb868e3322f5e4ad42c9207243394163d84bf2de"
+    },
+    "ue5/ActorStudioUE/Config/DefaultGame.ini": {
+      "bytes": 1185,
+      "sha256": "ef0f755b37ca51d3bbd965e2e6a9dc1384acd3071ea00f590e6dfaa0cb2ed035"
+    },
+    "ue5/ActorStudioUE/Config/MetaHumanRigLogicMap.json": {
+      "bytes": 6881,
+      "sha256": "029cc9e898ff65d829984c6d0e7da225fb5be2489ec7e9e3d023d0236bcc9281"
+    },
+    "ue5/ActorStudioUE/Content/BioHuman/Mouth/PortraitTongue/Profile/T_TongueThickness.uasset": {
+      "bytes": 47597,
+      "sha256": "8ec06873cdc425e2627c5056d27399b21b53f5187e49bc5d49f8bf7d7ea05dfe"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Binaries/Win64/UnrealEditor-BioFrameLiveLink.dll": {
+      "bytes": 542720,
+      "sha256": "744a1c596363b26bb752e4f1116d60957262ae1afdd27c8a0846cea0479ca6df"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Private/BioFrameAnimInstance.cpp": {
+      "bytes": 50672,
+      "sha256": "3b5a8903ccd1f8ef0e3e4f92381fe398d7841f2c2c8871d49c3263f3269c195a"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Private/BioFrameLiveLinkSource.cpp": {
+      "bytes": 19127,
+      "sha256": "b94c3b6f8bba2b8dc202b736197c948fa7d574faaab452b77664d58962ad4c60"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Private/BioFrameProtocol.cpp": {
+      "bytes": 21059,
+      "sha256": "1e53779d40f81e5cc34ad6ff18f05b6073a7c203a9b8f4531d47598588a16c1f"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Public/BioFrameAnimInstance.h": {
+      "bytes": 6395,
+      "sha256": "b2131b63c518cb8f8b6a0eff37333d70c399c2168004dd67ab24f3f19283cb8f"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Public/BioFrameProtocol.h": {
+      "bytes": 7577,
+      "sha256": "10dee54294550ad0aa61447b9e89f1e95dc5983f3f1adbc41025c92d2027b97b"
+    },
+    "ue5/ActorStudioUE/Staging/PortraitTongue/T_TongueThickness.png": {
+      "bytes": 33194,
+      "sha256": "e79987643da0ea49f885998e5f3839fad243235e286b74355cc7bcaafe9ec0bb"
+    },
+    "ue5/ActorStudioUE/scripts/render_reaction_review.py": {
+      "bytes": 7021,
+      "sha256": "d305ed2ba6433f8b4c5f1d040e147efebb462e828a9938966a25e1b0e564ce6b"
+    },
+    "ue5/ActorStudioUE/scripts/tongue_surface_samples.py": {
+      "bytes": 5465,
+      "sha256": "fadc83c3ce6f9e449dcdd9161e9405cb5c481158fb84c9f646289a74844d30d2"
+    },
+    "ue5/ActorStudioUE/scripts/verify_face_curve_release.py": {
+      "bytes": 8163,
+      "sha256": "8e82206ee7aafd0ce46d1cdf13302666c14d49764e70eca35ce694dfe1797504"
+    },
+    "ue5/ActorStudioUE/scripts/verify_tongue_motion.py": {
+      "bytes": 8143,
+      "sha256": "9a010eaf1efa393d0263c4a153a3ae2fdf3fead84aad04381ee374ede27de4cb"
+    },
+    "web/detail-view.js": {
+      "bytes": 3149,
+      "sha256": "df6f70ca5be1f8e65ebd1cce9ce46fbd6e4b0d031ef8759151d1e3d613b2e75b"
+    },
+    "web/eye-lab.bundle.js": {
+      "bytes": 1841495,
+      "sha256": "b4bb2016103c9a0ea345d52c260901839743a1318698c1bac4d0041ff1d1e33d"
+    },
+    "web/eye-lab.css": {
+      "bytes": 3612,
+      "sha256": "055c5b1dbb2c167abe2508c263839e45c4151b32c4ffd114ebd8077cc92f3418"
+    },
+    "web/eye-lab.html": {
+      "bytes": 3400,
+      "sha256": "71ca800c5ca2c1db0eda7d373fcbb10f9e1388ee2f316ec1c6bad54cd3441898"
+    },
+    "web/eye-lab.js": {
+      "bytes": 12939,
+      "sha256": "6e33ee22a3cce49014894299d6bf2547ed1fb5b3d1d3cda1a75eacdfbf959456"
+    },
+    "web/eye-optics.js": {
+      "bytes": 11892,
+      "sha256": "63c85e64e71cd4b71683bab3796b9c709add8331f3e22bcef1a68ded3ca84592"
+    },
+    "web/index.html": {
+      "bytes": 6337,
+      "sha256": "bdbeb110de7e396e1cf99f657b105eaa4a09507347d983020474eff1ae4a4229"
+    },
+    "web/ocular/actor-bridge.js": {
+      "bytes": 10733,
+      "sha256": "4da25377011e5b1eafb2758f0901c9eb16d101eb7d6d41ba7084300cea45396a"
+    },
+    "web/ocular/anatomy.js": {
+      "bytes": 35229,
+      "sha256": "7b3ccb12f7a0fe2b2d04d83764ef3b186c7d48450328f017ff06dc0098a81fd3"
+    },
+    "web/ocular/hair.js": {
+      "bytes": 15451,
+      "sha256": "9e33a0cc54629f8e5ccb4f2b16c0bcdddee89340f7cf76a1cdb46f895559ae55"
+    },
+    "web/ocular/iris-maps.js": {
+      "bytes": 7978,
+      "sha256": "5a671027b74a032c0e515078b2b713cddbaacb809087b658b1669d0ae012f2b8"
+    },
+    "web/ocular/lash-shadow.js": {
+      "bytes": 4237,
+      "sha256": "0bb15dd22f6a92ead18a6ccfba807b50d17eacdfcbbb3f13099709a676f4b86d"
+    },
+    "web/ocular/lid-sheet-v5.js": {
+      "bytes": 12157,
+      "sha256": "6a68e63257d7d2762cfa104c33ffb59aa8842c0c02847450821c7d843acada3d"
+    },
+    "web/ocular/optic-shader.js": {
+      "bytes": 8523,
+      "sha256": "4710294b4137161ae93b8473b0a3f767284a88661ed139df32ad9c34b1612316"
+    },
+    "web/ocular/optics.js": {
+      "bytes": 9378,
+      "sha256": "88c31a3571c99f74726b53cd589ae39a7965b2b19e0a0929a737e6f1b61bc583"
+    },
+    "web/ocular/periocular-relief.js": {
+      "bytes": 1868,
+      "sha256": "e08143cd2463e7546d79c2a660a6815b443a84d189d76e1bcd8823a78a6283c6"
+    },
+    "web/ocular/physiology.js": {
+      "bytes": 21907,
+      "sha256": "46f4654e96444f7dafc477523d03b5253ab49fbb2249a7c8714c8a8761e06179"
+    },
+    "web/ocular/render-pipeline.js": {
+      "bytes": 6805,
+      "sha256": "6d8a1bfa982bf696cf65088557e22a3b6395dea22bb7da8e4b979d697fbb3de0"
+    },
+    "web/ocular/skin-diffusion.js": {
+      "bytes": 6386,
+      "sha256": "253539e1ba6c2ece17512988251c50e478f6dceda7efc2993ae1f0edad5ee486"
+    },
+    "web/ocular/skin-field.js": {
+      "bytes": 3011,
+      "sha256": "11a97c5e21a26b8bf623fe1f81736967ee9ffa36285f71695b91dbf931c54ffa"
+    },
+    "web/ocular/skin-maps.js": {
+      "bytes": 2867,
+      "sha256": "92196f980149495af5374bdd6f8e9edccc50e637f828d182bcb60608fc6cefef"
+    },
+    "web/ocular/skin-material.js": {
+      "bytes": 11654,
+      "sha256": "9d8dcefd6d239177d06eca99b27a4e827ccf3b1e57756ac8a42d89f41a23cc61"
+    },
+    "web/reaction-mic-worklet.js": {
+      "bytes": 1146,
+      "sha256": "61faa8dbb4639ab6c025a0ba0a8d66ad1d75cbbb352c46757eb6f1c516ecf011"
+    },
+    "web/reaction-microphone.js": {
+      "bytes": 2743,
+      "sha256": "a1c33eb7808db7c357dbeb28aa52e27082756437bea4738293bf16befb49fbe6"
+    },
+    "web/reaction-replay.js": {
+      "bytes": 4917,
+      "sha256": "8eeae810b68abba490844650f3ca3582eb0b450e370d5dcb4e83ed516ebd723d"
+    },
+    "web/speech-playout.js": {
+      "bytes": 1636,
+      "sha256": "9db4592461da3349bb3c5cd6e753b89184630e25a94cc9a201308e90725dbf82"
+    },
+    "web/speech-worker.js": {
+      "bytes": 7533,
+      "sha256": "5ff92ade6d31841e7504a190ffd66444ed56ca2de509b52a44c9d5735a8b78c6"
+    },
+    "web/studio.bundle.js": {
+      "bytes": 2032804,
+      "sha256": "c093f235a3ff7f8bb2654f3e93048bffc94220acb3b4a64194836043f76e0159"
+    },
+    "web/studio.css": {
+      "bytes": 5524,
+      "sha256": "04e3c4d434ae06d25f032309353f6fdb6cd571ec005cddfc85a7392fc4cca44f"
+    },
+    "web/studio.js": {
+      "bytes": 41824,
+      "sha256": "236da432967f28b83909a67a79a7a32265d7082bfb8f1ed803325ac189dd8115"
+    },
+    "优化过程记录.md": {
+      "bytes": 100821,
+      "sha256": "ef2406dbe9f6beb61b5ac3c783db1ba477b9ca05aacb2ef8383c017ca087705c"
+    },
+    "evidence/studio-tongue/tip-elevation.mp4": {
+      "bytes": 113900,
+      "sha256": "9429ab2ea294fc98b18b19fab675141e0a2f700ca6c133674e1b376850d2c5f2"
+    },
+    "tools/measure_apical_elevation.py": {
+      "bytes": 11064,
+      "sha256": "467a352b2f4cc6f55664cc166727ce5e22cb2d41f726b81d6dd3978610f2cf9f"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Private/BioFrameUdpReceiver.cpp": {
+      "bytes": 12084,
+      "sha256": "232ba96959a96c3aa7ee020f76fadd98e40bfa756fe1c3dc4ff60ddd136a42cf"
+    },
+    "training/fit_signed_tongue_height.py": {
+      "bytes": 5206,
+      "sha256": "b50421e5aae913e692ec6b153935cb61c2fa0506608a6f4bf6ea3c0ccaab539e"
+    },
+    "evidence/studio-tongue/connected-speech.mp4": {
+      "bytes": 557679,
+      "sha256": "711942ac3a2d9683c25ffab8626fddeeed6113311be6d143e0d05b6afc91197e"
+    },
+    "tools/measure_lingual_floor.py": {
+      "bytes": 5830,
+      "sha256": "8a3e62ac151efe7a9f0f0e576f4f4805d416f6d5d11825fc6ca03ace223e31ba"
+    },
+    "ue5/ActorStudioUE/scripts/studio_tongue_floor.py": {
+      "bytes": 7214,
+      "sha256": "f1b53ba38a25d8e7fc53c27a15c04cfc2d1d7de2977ef4518efb6c36213ee8a9"
+    },
+    "evidence/studio-tongue/floor-lift.png": {
+      "bytes": 350375,
+      "sha256": "ebf9194831130dea288beca41b062ec48bf60fc0c300e6b54a7987aeb97bed32"
+    },
+    "evidence/studio-tongue/floor-lift.mp4": {
+      "bytes": 271338,
+      "sha256": "40005a07bcc2cfc61f27fc79b9d36a01ec2306796ab7c297c0a684bf81ab30fe"
+    },
+    "ue5/ActorStudioUE/Content/BioHuman/MetaHumans/MHC_EastAsian_Host/Face/SKM_MHC_EastAsian_Host_FaceMesh.uasset": {
+      "bytes": 7209507,
+      "sha256": "580e3d189a4066d069ffdf9d048c2b48c773454caaf1adf121e80955b6ce747c"
+    },
+    "tests/test_web_bioframe.py": {
+      "bytes": 20202,
+      "sha256": "ee746893f70e8b80f73249557b3082e1020db48f2905f7814a260d916d6ba25f"
+    },
+    "web/head-stage-v6.js": {
+      "bytes": 50092,
+      "sha256": "f72b794041c4811d3fc5b90d7f2f72df5c4a7a36a7e44c136a5617fd6fda0542"
+    },
+    "web/head-stage-v6.bundle.js": {
+      "bytes": 2009137,
+      "sha256": "85dab58fee8a7d6eae8c79e13dc251069531afdefefbc1a17e740302d6ea3263"
+    },
+    "evidence/emotional-speech-review/speaking-blinks.jpg": {
+      "bytes": 177365,
+      "sha256": "405f5eb202dae5a9fc643a1aa1a0f1598e7f39260ec50c4acd4f84994e3e7314"
+    },
+    "runtime/attention.py": {
+      "bytes": 40903,
+      "sha256": "4d1d79fba8e2c17289e8f131f3d9ef7d663f273095553b2c84ce40c8963aa11b"
+    },
+    "runtime/ocular_physiology.py": {
+      "bytes": 53076,
+      "sha256": "785e07ef9f6d65d102d1c933f19f7cdd28f46650d8006b604ebeb9dc83108405"
+    },
+    "tests/test_ocular_physiology.py": {
+      "bytes": 17574,
+      "sha256": "7f63d5dfa5747d525b0373b97448a55a3bfefbd723cdb676504e220db3bfc1fd"
+    },
+    "tests/test_v10_runtime_bridge.py": {
+      "bytes": 7764,
+      "sha256": "8d045624c1d5e27a14fb9a5079ac4c7c4812f525a65bfa6ec08928f7db1bd61f"
+    },
+    "tools/measure_speaking_blinks.py": {
+      "bytes": 4959,
+      "sha256": "f3f23e38595ef2f99f82421eeaa6524efe2d7bffa43f2ea9cdcf7db2a04a22e9"
+    },
+    "evidence/emotional-speech-review/speaking-blink-timing.json": {
+      "bytes": 1090815,
+      "sha256": "43171c5765510a1e94e4a76fb38d91050c429a1392beb8445d651ea5b89cde05"
+    },
+    "evidence/emotional-speech-review/speaking-blink-timing.mp4": {
+      "bytes": 3709804,
+      "sha256": "0ea9b0a54643fd421e9e36df4534e9e54bfd5d49a821ac8d0dce69dbc104c2f8"
+    },
+    "runtime/speaking_blinks.py": {
+      "bytes": 1145,
+      "sha256": "e0f8f3fa336c05999bbcf8fa7b412aba88f4848ab580833cb06f2611af8d9962"
+    },
+    "runtime/action_director.py": {
+      "bytes": 29007,
+      "sha256": "83deb03fd4a3c89f7392f3b906b36f7d7d914fd17acc99ac768e993cca318d54"
+    },
+    "training/fit_speaking_blinks.py": {
+      "bytes": 2722,
+      "sha256": "86ad819eae5a110161e6df2b1749752fc8bbb7334b116876b7f0ae4a76d7c52f"
+    },
+    "assets/speaking-blink-context.npz": {
+      "bytes": 2565,
+      "sha256": "c65f877f7d578cac138a98038d77b4f927ae1426e2349499863daca2f96e47d7"
+    },
+    "tools/measure_dental_contact.py": {
+      "bytes": 10746,
+      "sha256": "677d9db2d95436740614fdf863859464a9023360be267010f7045d3a78bc857a"
+    },
+    "runtime/reaction_control.py": {
+      "bytes": 12791,
+      "sha256": "67f4227e5c2882febd405c6b7c0e7711f5380d68112f2cadd7548a4a8049cdeb"
+    },
+    "tests/test_body_cadence.py": {
+      "bytes": 4305,
+      "sha256": "edc612141b7c21afbf20a6de77d442a8d1f1349822eb431711ea82fab0a88412"
+    },
+    "evidence/emotional-speech-review/speaking-body-timing.json": {
+      "bytes": 13986,
+      "sha256": "47a16817986bb320dbaa6d9c400f041960e7acd76fd4887b92f44e125d840d13"
+    },
+    "evidence/emotional-speech-review/speaking-body-timing.mp4": {
+      "bytes": 1060295,
+      "sha256": "e8209d71c876387bae49e4f266161c901c040df5bacfb198dc679191b7ac5ec1"
+    },
+    "evidence/emotional-speech-review/speaking-body-renderers.jpg": {
+      "bytes": 90427,
+      "sha256": "7185ab6ac4ad6403a0492f23436c21f2f5fa73d020857154df57b44fd46de777"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Public/BioFramePortraitMotion.h": {
+      "bytes": 631,
+      "sha256": "c226bf185e12a5743f74f63cdb84301619cd36415d778d184417af24152d8e4e"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Private/BioFramePortraitMotion.cpp": {
+      "bytes": 4636,
+      "sha256": "09cc5e267e0bf0f3381c36eb9a8810ec0a38dcc33976c7c1833c265cc239f233"
+    },
+    "ue5/ActorStudioUE/Plugins/BioFrameLiveLink/Source/BioFrameLiveLink/Private/Tests/BioFramePortraitMotionTest.cpp": {
+      "bytes": 2635,
+      "sha256": "9db9711b247f6fb09b9ff7054b1216e03a1ac7a79b62ab6f693a6cf49a39dcbc"
+    },
+    "evidence/emotional-speech-review/speaking-head-shoulders-ab.mp4": {
+      "bytes": 1099593,
+      "sha256": "c3878b2e9cd171644e50e029520b8b38a4ce8e6c01fc98abd51b244e11afe037"
+    },
+    "evidence/emotional-speech-review/speaking-head-shoulders.mp4": {
+      "bytes": 417665,
+      "sha256": "f344daf9bc875920e7adc9c4227ba6f460a842eabda33fc0576630ab63050e25"
+    },
+    "evidence/emotional-speech-review/speaking-head-shoulders.json": {
+      "bytes": 35067,
+      "sha256": "545febe021f32dace425c61ce834d6610abdfb2fe1c9d69b2ce4ee9c965e98e0"
+    }
+  },
+  "h3_license": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/12253298adb81e36757eabebb81d2ba1c0cc70cc/LICENSE",
+  "ocular": {
+    "referenceProject": "https://github.com/rock-biter/procedural-eye",
+    "referenceCommit": "42cb2cf50c166927f644fa98ecea30feb864c540",
+    "implementation": "Independent source, procedural geometry and generated structure/pigment maps; reference is methodological."
+  },
+  "release": {
+    "date": "2026-11-30",
+    "default_speaking": "V10-DualPath-60Hz",
+    "companion_body": "H-dialogue-w128-s23",
+    "listening": "small-timing",
+    "speaking_weights": [
+      "assets/models/H-dialogue-w128-s23.onnx",
+      "assets/models/H-dialogue-w128-s23.pt",
+      "assets/v9/models/v10-dualpath-60hz.onnx",
+      "assets/v9/models/v10-dualpath-60hz.pt"
+    ],
+    "listener_weights": [
+      "assets/reactions/models/small.pt",
+      "assets/reactions/models/listener-timing.json"
+    ],
+    "surface_inference": [
+      "assets/v9/models/v9-soft-tissue-field.onnx",
+      "assets/v9/models/v9-soft-tissue-basis.npz",
+      "assets/v9/arkit51-to-colab-80k-surf.npz"
+    ],
+    "surface_training_inputs": [
+      "assets/v9/models/v9-soft-tissue-field.pt",
+      "assets/v9/models/v9-inverse-muscle-encoder.pt",
+      "assets/v9/anatomy-colab-80k.npz"
+    ],
+    "history": "优化过程记录.md",
+    "regression_audio_source_tracks": {
+      "zh-01": [
+        {
+          "role": "partner",
+          "source_file": "A1012_S0004_0_G0019.wav",
+          "source_sha256": "a4d763e48774e870b881b0822ea589c7089c9fd76ae7be8b092fb5194b4e35c9",
+          "file": "zh-01-partner.wav",
+          "clip_sha256": "f048aae8a2cb4059c7ecdcd254f0f8b2d6e279f6331f5687824c64bb151da1dd"
+        },
+        {
+          "role": "own",
+          "source_file": "A1012_S0004_0_G0020.wav",
+          "source_sha256": "546aa7f0497af36744d020f20e82c35964e453cdd6d5150941eb47ccdf251961",
+          "file": "zh-01-own.wav",
+          "clip_sha256": "c4871133a9d4addb374e7fbc4aeb6220fbd42dbde7811dda56b0e2450d2d03a2"
+        }
+      ],
+      "zh-04": [
+        {
+          "role": "partner",
+          "source_file": "A1012_S0005_0_G0020.wav",
+          "source_sha256": "7c9f906fafd8c29a49e828ed90143c138a2750c0d5e64fe59efc51662fcdf525",
+          "file": "zh-04-partner.wav",
+          "clip_sha256": "ce29216aaecbedcfdaba01498e1e512c0fdd069cf66731b6ca4648a4efe37ebd"
+        }
+      ]
+    },
+    "tongue_motion": {
+      "weights": "assets/mandarin-tongue.npz",
+      "trainable_parameters": 63441,
+      "channels": [
+        "tongueTipUp",
+        "tongueBladeArch",
+        "tongueBackRetract",
+        "tongueDrop"
+      ],
+      "dataset": "SAIT-EMA",
+      "training_speakers": 6,
+      "training_takes": 1374,
+      "test_speakers": 4,
+      "test_takes": 254,
+      "version": 4,
+      "development_speakers": 2,
+      "development_takes": 126,
+      "additional_unseen_prompt_takes": 416,
+      "additional_unseen_prompt_frames": 8062,
+      "training": "training/fit_tongue_dynamics.py",
+      "portrait_calibration": "ue5/ActorStudioUE/Config/DefaultGame.ini",
+      "calibrated_measure": "Anterior dorsal tongue to upper dental arch on portrait LOD0 mesh with the active tongue thickness profile (mm)",
+      "validation": "优化过程记录.md#普通话舌侧缘与后接元音",
+      "timing_calibration_coefficients": 2,
+      "timing_acoustic_training_takes": 1392,
+      "timing_acoustic_training_frames": 158099,
+      "timing_stream_training_takes": 464,
+      "timing_dev_takes": 126,
+      "timing_test_takes": 256,
+      "timing_test_sentences": 19,
+      "timing_test_sentence_takes": 76,
+      "timing_reserved_continuous_takes": 8,
+      "timing_reserved_continuous_prompts": [
+        "0793",
+        "0794"
+      ],
+      "timing_acoustic_training": "training/train_lingual_onsets.py",
+      "timing_training": "training/fit_lingual_clock.py",
+      "side_signal": "l3_organs.tongue_lateral_aperture",
+      "side_training": "training/fit_lateral_aperture.py",
+      "side_reference": "10.1016/j.wocn.2026.101492, Figure 8",
+      "side_training_takes": 396,
+      "side_training_speakers": 6,
+      "side_training_contexts": 7098,
+      "side_test_takes_with_n_or_l": 65,
+      "side_novel_takes_with_n_or_l": 40,
+      "side_reserve_takes": 24,
+      "side_reserve_prompts": [
+        "0097",
+        "0168",
+        "0213",
+        "0222",
+        "0332",
+        "0363"
+      ],
+      "floor_attachment": {
+        "thickness_field": "ue5/ActorStudioUE/Staging/PortraitTongue/T_TongueThickness.png",
+        "native_texture": "ue5/ActorStudioUE/Content/BioHuman/Mouth/PortraitTongue/Profile/T_TongueThickness.uasset",
+        "builder": "tools/bake_tongue_thickness.py",
+        "active_lods": [
+          0,
+          1,
+          2
+        ],
+        "verification": "evidence/studio-tongue/verification.json",
+        "normal_and_semantic_views": "evidence/studio-tongue/floor-attachment.png",
+        "ventral_geometry_and_tip_elevation": "evidence/studio-tongue/floor-geometry.png"
+      },
+      "gesture_range": {
+        "reference": "https://doi.org/10.1111/joor.13144",
+        "verification": "evidence/studio-tongue/verification.json",
+        "motion_comparison": "evidence/studio-tongue/tip-elevation.mp4",
+        "measure": "tools/measure_apical_elevation.py",
+        "checked_poses": 124,
+        "distinct_recorded_speakers": 8,
+        "original_utterances": 16
+      },
+      "lower_incisor_support": {
+        "portrait_parameter": "LowerIncisorReserveMm",
+        "portrait_reserve_mm": 0.2,
+        "default_mm": 0.0,
+        "placement": "Final native tongue controls after signed tip height and lateral shaping; capped by hard-palate clearance.",
+        "verification": "evidence/studio-tongue/verification.json",
+        "report_section": "floor_attachment.lower_incisor_support",
+        "check": "tools/measure_dental_contact.py",
+        "source_audio_poses": 115,
+        "source_takes": 26,
+        "source_people": 10,
+        "held_speech_pose_crossing_pairs": [
+          2,
+          0
+        ],
+        "continuous_frames": 233,
+        "continuous_minimum_sampled_incisor_gap_mm": [
+          0.08731,
+          0.17228
+        ]
+      }
+    },
+    "mandible_motion": {
+      "inference": "assets/mandarin-lip-kinematics.npz",
+      "training": "training/fit_mandible_motion.py",
+      "training_speakers": 6,
+      "training_recordings": 1368,
+      "synchronized_frames": 66982,
+      "readout_parameters": 124,
+      "default_speaking": "V10-DualPath-60Hz",
+      "camera_validation": "优化过程记录.md#说话时的下颌与闭唇",
+      "independent_sait_speakers": 4,
+      "independent_sait_takes": 39,
+      "additional_sentences": 8,
+      "final_performance_sources": [
+        "038_30_F_KJ_006",
+        "044_23_M_YS_139",
+        "091_23_F_DZJJ_021",
+        "125_19_F_ZX_036",
+        "202_25_F_DZJJ_031",
+        "005_29_F_LY_021",
+        "015_51_F_JKYS_017",
+        "109_27_F_YS_020",
+        "198_27_M_KJ_041"
+      ],
+      "native_output_frames_per_version": 1544,
+      "preview_speech_source": "038_30_F_KJ_006",
+      "preview_sha256": "11190f83738ef1ec55b03efc4c0a5c0ea48b419de57c03212734dd6742cbcb76"
+    },
+    "bilabial_contact_height": {
+      "rig": "ue5/ActorStudioUE/Config/MetaHumanRigLogicMap.json",
+      "input": "l3_organs.bilabial_seal",
+      "native_curve": "CTRL_expressions_mouthDown",
+      "gain": 0.45,
+      "reproducible_native_check": "ue5/ActorStudioUE/scripts/verify_face_curve_release.py",
+      "evidence": "优化过程记录.md#双唇音的接触高度",
+      "sait_train_speakers": 6,
+      "sait_train_takes": 84,
+      "sait_train_sampling_seed": 6712,
+      "sait_review_sampling_seed": 602911,
+      "sait_development_takes": 28,
+      "sait_held_out_speakers": 4,
+      "sait_test_takes": 56,
+      "sait_additional_takes": 36,
+      "sait_test_labial_frames": 101,
+      "sait_test_labial_mae_mm": {
+        "upper": [
+          2.5676,
+          2.2361
+        ],
+        "lower": [
+          3.2592,
+          3.3056
+        ],
+        "center": [
+          1.198,
+          1.1236
+        ]
+      },
+      "video_development": [
+        "006_30_F_QC_079",
+        "034_22_F_RWLS_060",
+        "092_22_F_TY_010"
+      ],
+      "video_fixed": [
+        "038_30_F_KJ_006",
+        "044_23_M_YS_139",
+        "091_23_F_DZJJ_021",
+        "125_19_F_ZX_036",
+        "202_25_F_DZJJ_031",
+        "005_29_F_LY_021",
+        "015_51_F_JKYS_017",
+        "109_27_F_YS_020",
+        "198_27_M_KJ_041"
+      ],
+      "video_additional": [
+        "019_24_F_LY_017",
+        "027_19_M_JKYS_002"
+      ],
+      "video_frames_per_version": 2428,
+      "preview": {
+        "frames": 153,
+        "size": [
+          1280,
+          720
+        ],
+        "fps": 30.0,
+        "seconds": 5.1,
+        "audio_correlation": 0.9999938667399801,
+        "audio_lag_ms": 0.0,
+        "changed_mouth_frames": 152,
+        "bytes": 1250532,
+        "sha256": "11190f83738ef1ec55b03efc4c0a5c0ea48b419de57c03212734dd6742cbcb76"
+      },
+      "workbench_plays": [
+        {
+          "line": "把门慢慢推开，杯子放在旁边。",
+          "seconds": 6.24,
+          "firstAudioMs": 9333.300000011921,
+          "underruns": 0,
+          "size": [
+            1280,
+            720
+          ],
+          "frames": 470,
+          "errors": []
+        },
+        {
+          "line": "明天我们去湖边，看白鸟慢慢落下。",
+          "seconds": 4.56,
+          "firstAudioMs": 10601.900000035763,
+          "underruns": 0,
+          "size": [
+            1280,
+            720
+          ],
+          "frames": 456,
+          "errors": []
+        },
+        {
+          "line": "我把门推开了。",
+          "seconds": 1.44,
+          "firstAudioMs": 3861.5,
+          "underruns": 0,
+          "size": [
+            1280,
+            720
+          ],
+          "frames": 164,
+          "errors": []
+        }
+      ]
+    },
+    "speech_production": {
+      "record": "优化过程记录.md#实景工作台的开口等待",
+      "device": "RTX 4070 12 GB; UE 1280x720 at 30 fps",
+      "voice": "Qwen3-TTS-12Hz-1.7B-CustomVoice / Vivian / Chinese",
+      "seed": 23,
+      "max_lookahead_chunks": 1,
+      "timing": "Warm local service, actual UE workbench. First audio from click to first advancing browser audio clock. One matched serial and overlap run per line in the same process. Release run from the ordinary launcher after warm-up.",
+      "median_first_audio_s_serial_overlap_release": [
+        7.855,
+        6.485,
+        6.941
+      ],
+      "underruns_all_matched_and_release": 0,
+      "capture_bytes_equal": "PCM s16 at 24 kHz, float32 face60, tongue60, tongue and v9_muscles. Includes tail and original frame/sample offsets.",
+      "workbench": [
+        {
+          "text": "把门慢慢推开，杯子放在旁边。",
+          "history": "一直等着的人终于到家了。",
+          "style": "auto",
+          "audio_samples": 149760,
+          "frames_30hz": 187,
+          "audio_sha256": "bff74c9e10b106816d85fb95332056065d8eb2e242c09739aba1fc04817c7ae0",
+          "drive_sha256": {
+            "face60": "1f8da57ad8f2f6c6e31e34806ed89b35eee71335423cc32dbcb9617736481fc7",
+            "tongue60": "0292d95c752e471ff77c32591971b97606f4e7ed7dcdaa99f2157e328da03c8b",
+            "v9_muscles": "5bb566a9e2cbd703e11936fe0f6954e8ed05c0239fe90f41eab48a25e52e25db",
+            "tongue": "bdaa8936f38acea951fa9e32db66ac396f8b84a2caa2234bc9a5e02d2d905d1c"
+          },
+          "first_audio_s_serial_overlap_release": [
+            10.097,
+            6.215,
+            6.941
+          ],
+          "first_packet_and_end_s_serial": [
+            1.372,
+            14.644
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.852,
+            11.289
+          ]
+        },
+        {
+          "text": "明天我们去湖边，看白鸟慢慢落下。",
+          "history": "一直等着的人终于到家了。",
+          "style": "auto",
+          "audio_samples": 109440,
+          "frames_30hz": 136,
+          "audio_sha256": "18e57fb8ea0e645bd593d0367dc15ff10a2a790a792be0b0bbddcb29b7fde046",
+          "drive_sha256": {
+            "face60": "d3ee6c6f1cf0a1baa15913abd3ead0f0ad781cd408f04c3c1fc8d2a7dbc0c83a",
+            "tongue60": "e8ab144fda7097b79ad6315c764c971e70f3c3041c2c9c072de5a5ff959e5ee4",
+            "v9_muscles": "a42d807e5cb6accc81d99ef699d1c911b600dc9a47097e16ad48a110782d0cd5",
+            "tongue": "20291715ad1b810ebce2b7dfdf16cc159fe62dc4d11de7f228ce6d6cb09e887f"
+          },
+          "first_audio_s_serial_overlap_release": [
+            9.165,
+            7.192,
+            7.651
+          ],
+          "first_packet_and_end_s_serial": [
+            1.136,
+            10.499
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.859,
+            8.097
+          ]
+        },
+        {
+          "text": "我把门推开了。",
+          "history": "平常地说明刚做的事。",
+          "style": "auto",
+          "audio_samples": 34560,
+          "frames_30hz": 43,
+          "audio_sha256": "53f939f6653ef97d8c676548c32e62813e89124f9523aef96e81ca829395e989",
+          "drive_sha256": {
+            "face60": "b2b372f28e09725e3534b05ff21d740e3e2d28706d646bb666e53e24b7c14388",
+            "tongue60": "dbab0fa43f206152e30e2a22b4d95d8c4aafa607f3445e855a2e8e4acc6e3cfe",
+            "v9_muscles": "43654fa2ab6f664b82480715d3ac396394c6aa3b91c2dc6dc162a68d50484d49",
+            "tongue": "2f6ae5dcb2137fc318e81f8477fc630901bc69e4c14d139044998441ac51ddee"
+          },
+          "first_audio_s_serial_overlap_release": [
+            3.745,
+            3.563,
+            3.745
+          ],
+          "first_packet_and_end_s_serial": [
+            1.008,
+            3.348
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.926,
+            3.167
+          ]
+        },
+        {
+          "text": "你也听见了？我还以为屋里只有我。",
+          "history": "夜里忽然听到有人敲门。",
+          "style": "auto",
+          "audio_samples": 84480,
+          "frames_30hz": 105,
+          "audio_sha256": "d8f10a5908ca959614fcff77a45f93bd5cdc4a9fc563775aeda40ac2066801ee",
+          "drive_sha256": {
+            "face60": "020f572e321c9b764713b5545ddae8634dcfabde0da5d999b8480de9ebcfedc0",
+            "tongue60": "7081357963e32342ac6d34577baa2ccd9ea991303bc2e32d3ffaefd88e512c09",
+            "v9_muscles": "c3ca30dbbdd0f0c6830fb4c095b556a47b4ec48e499843537ea5c21c6b8a7166",
+            "tongue": "1e1af798851dbbbd02c0403dfb6f13e14321cf3cee372b37fe3f981884422250"
+          },
+          "first_audio_s_serial_overlap_release": [
+            7.855,
+            6.724,
+            7.264
+          ],
+          "first_packet_and_end_s_serial": [
+            1.063,
+            7.455
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.914,
+            6.334
+          ]
+        },
+        {
+          "text": "好呀，我们坐下来慢慢说。",
+          "history": "朋友带来了一个好消息。",
+          "style": "warm_smile",
+          "audio_samples": 96000,
+          "frames_30hz": 120,
+          "audio_sha256": "66272cda5523873cc1f3cb0f5a0da874c1b374f98321418c84ff52b5fd8c4bd4",
+          "drive_sha256": {
+            "face60": "b807d9b048e5ba408d71459a5a0b11437fa6fe3bbce8cfd36a3b005b50e153d8",
+            "tongue60": "561d8943c6b8cef08dfc445573ec8f1134553cfe6ffb9badaaf91f91ef474bc6",
+            "v9_muscles": "106abf81480d16f715e2a97ce05a6153f0776f53e7826fc011e77200f7c2fed9",
+            "tongue": "4a26d0f756de534af338be3263b912d14e66f304a315eb78a44f17bf5aedfc6a"
+          },
+          "first_audio_s_serial_overlap_release": [
+            7.535,
+            6.485,
+            6.334
+          ],
+          "first_packet_and_end_s_serial": [
+            0.971,
+            8.709
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.941,
+            7.409
+          ]
+        },
+        {
+          "text": "先把木门轻轻关上，我听见楼下有脚步声。等我数到三，我们一起走。",
+          "history": "楼梯口的灯刚刚熄灭。",
+          "style": "affect:fear",
+          "audio_samples": 184320,
+          "frames_30hz": 230,
+          "audio_sha256": "1dc74cdd70b6741e4f1852160c1168e1bdfb0b5f4643ee6c88871f70d6c688d1",
+          "drive_sha256": {
+            "face60": "e26479538b1c1aff472fbc32800d1d864c34d9ff5c5252d0eef4c949d364faf8",
+            "tongue60": "9ebf3e01c9c4341b8b74f9b4684284b69092f1a5ed57559cd9848e024589f707",
+            "v9_muscles": "3f18e9604c95265c6c22b0f49d2888689f15158c5141b3dfdf26aa89ed4fd548",
+            "tongue": "22a83d6b412c9910af5d6db7ecff3fc2744b1ac7ed48d649536f5688618515c5"
+          },
+          "first_audio_s_serial_overlap_release": [
+            11.65,
+            7.985,
+            10.326
+          ],
+          "first_packet_and_end_s_serial": [
+            0.812,
+            14.446
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.865,
+            11.358
+          ]
+        },
+        {
+          "text": "你刚才真的看到了吗？",
+          "history": "门外的人突然转过身来。",
+          "style": "affect:surprise",
+          "audio_samples": 36480,
+          "frames_30hz": 45,
+          "audio_sha256": "c5e3e36a459d6c35c6f352a24ae1bc3fd1e43c10d7d6097a4a875fba17aca940",
+          "drive_sha256": {
+            "face60": "342da118408a3abb98b15e82ed282d72b31f4e166ea96e71b926290ddc75fa0e",
+            "tongue60": "55f12fd6cd2776d87feb834c64edc4cb5ec765c8ce029347d3aff1764c5e1833",
+            "v9_muscles": "904490ab30cfe0e1db01c88a56fc16484ca7aa8caf42226ed23b176be7456646",
+            "tongue": "256627b0eba6f860e308850a827a1c2d62f8cc90bffe5428834217e3950f4c99"
+          },
+          "first_audio_s_serial_overlap_release": [
+            3.425,
+            3.353,
+            3.633
+          ],
+          "first_packet_and_end_s_serial": [
+            0.803,
+            3.04
+          ],
+          "first_packet_and_end_s_overlap": [
+            0.799,
+            2.918
+          ]
+        }
+      ],
+      "interrupted_handoff": {
+        "first_new_packet_s": 1.131,
+        "next_signed_samples": 34560,
+        "pose_frames_30": 43,
+        "digests_match_uninterrupted": true
+      },
+      "shared_gpu_stage": {
+        "date": "2026-11-30",
+        "gpu": "RTX 4070, 12 GiB",
+        "formal_stage": "Unreal 5.8, stock Media Capture, H.264, 1280x720, 30 fps cap; independent 800x560 UE camera batch active",
+        "warm_voice": "Qwen3-TTS CustomVoice 1.7B, Vivian, BF16; same inference thread for warmup, sequential lines and one-block lookahead",
+        "text_table": {
+          "rows": 151936,
+          "columns": 2048,
+          "dtype": "BF16",
+          "host_bytes": 622329856
+        },
+        "before_one_browser_playback": {
+          "text": "奶奶拿来了一篮蓝莓。",
+          "first_audio_s": 211.8404,
+          "first_to_second_pcm_arrival_s": 73.505,
+          "audio_samples": 46080,
+          "underruns": 0
+        },
+        "warm_release_browser_plays": [
+          {
+            "text": "奶奶拿来了一篮蓝莓。",
+            "history": "一直等着的人终于到家了。",
+            "seed": 23,
+            "model": "V10-DualPath-60Hz",
+            "style": "auto",
+            "first_audio_s": 16.2532,
+            "frames30": 57,
+            "audio_samples": 46080,
+            "underruns": 0,
+            "gaps": []
+          },
+          {
+            "text": "雨小了，我们慢慢走吧。",
+            "history": "她想让朋友安心。",
+            "seed": 23,
+            "model": "V10-DualPath-60Hz",
+            "style": "auto",
+            "first_audio_s": 9.7029,
+            "frames30": 84,
+            "audio_samples": 67200,
+            "underruns": 0,
+            "gaps": []
+          },
+          {
+            "text": "小林拿来了两本书。",
+            "history": "一直等着的人终于到家了。",
+            "seed": 23,
+            "model": "V10-DualPath-60Hz",
+            "style": "auto",
+            "first_audio_s": 8.6271,
+            "frames30": 64,
+            "audio_samples": 51840,
+            "underruns": 0,
+            "gaps": []
+          },
+          {
+            "text": "咦？蓝雨衣怎么跑到门外了？",
+            "history": "她刚收好衣服。",
+            "seed": 23,
+            "model": "H-dialogue-w128-s23",
+            "style": "surprise",
+            "first_audio_s": 76.9166,
+            "frames30": 93,
+            "audio_samples": 74880,
+            "underruns": 0,
+            "gaps": []
+          },
+          {
+            "text": "奶奶拿来了一篮蓝莓。",
+            "history": "一直等着的人终于到家了。",
+            "seed": 23,
+            "model": "V10-DualPath-60Hz",
+            "style": "auto",
+            "first_audio_s": 27.1363,
+            "frames30": 57,
+            "audio_samples": 46080,
+            "underruns": 0,
+            "gaps": []
+          }
+        ],
+        "direct_service_after": {
+          "condition": "warm model and independent camera running, formal UE temporarily closed during service handoff; WebSocket receive times, seconds",
+          "lines": {
+            "a": {
+              "text": "奶奶拿来了一篮蓝莓。",
+              "model": "V10-DualPath-60Hz",
+              "seed": 23,
+              "history": "一直等着的人终于到家了。",
+              "audio_samples": 46080,
+              "first_pcm_s": 0.8391,
+              "completed_s": 2.467,
+              "pcm_sha256": "6e7ea9cfc4af0f456be8b6e75e1acb1e539447cadc054bf6ba392403ea2edbab",
+              "track_sha256": {
+                "face60": "107ee86b3da753bb42b51777218dd35578905c2ce15f93305e78b903ac15b865",
+                "tongue": "a8f793142ff456c4d23623ef4fcc680c630a2f4f2e62cb308922cba16c1f2464",
+                "tongue60": "74c1f1edd51bfd74f4f5d453eab2ce6b94ce1d05c70efa68b4cb51994ca48779",
+                "v9_muscles": "b5326594a605818ea0f0f5c92179d01a6d5fc48004178cdd127fdf7f966eabb2"
+              }
+            },
+            "b": {
+              "text": "雨小了，我们慢慢走吧。",
+              "model": "V10-DualPath-60Hz",
+              "seed": 23,
+              "history": "她想让朋友安心。",
+              "audio_samples": 67200,
+              "first_pcm_s": 0.7112,
+              "completed_s": 3.5418,
+              "pcm_sha256": "c9528c88113eb9a80442d5436f25093091e6ef8f896a03b7bedbc387650e285e",
+              "track_sha256": {
+                "face60": "4e4843ebbc5d123afe9301b0be1926a114854908be5aaf365bed7926f387d14f",
+                "tongue": "ebdd85d1934698692f85955b5fb8e6a8767a5325f1ac1d9f90a0d6765f6750a5",
+                "tongue60": "e6198c2df95bef24aee3ab653a3a6db0673ad0bc3af96aab12447d5f5be0b023",
+                "v9_muscles": "68379da21d2784f280ef6270966712db9002725b218e0eb569c80fffe66e2954"
+              }
+            },
+            "g": {
+              "text": "小林拿来了两本书。",
+              "model": "V10-DualPath-60Hz",
+              "seed": 23,
+              "history": "一直等着的人终于到家了。",
+              "audio_samples": 51840,
+              "first_pcm_s": 0.8258,
+              "completed_s": 2.6661,
+              "pcm_sha256": "82573a106b6de5b009b5951fcf67df27414cc6a80f8bd0b96e2e1600c347391e",
+              "track_sha256": {
+                "face60": "e1669679d536d8b87bed1d1304e19d440cced9fff00099cdb2e8c481f89c1652",
+                "tongue": "cea6c2c9c446f72c68a59f5a27c3b80a16befa2122711737ba6bd5e90b1cc042",
+                "tongue60": "40703c92085eaf5eeb2a9c63932073c4070d5e6519ad486c26e389127f1bdb37",
+                "v9_muscles": "38b82694d4af7068858497c4dccf248715a450dbd0b621224d329960153b4be3"
+              }
+            },
+            "h": {
+              "text": "别着急，我马上就到。",
+              "model": "V10-DualPath-60Hz",
+              "seed": 36,
+              "history": "",
+              "audio_samples": 40320,
+              "first_pcm_s": 0.743,
+              "completed_s": 2.1645,
+              "pcm_sha256": "000b4dd028203c09a1f6f2bd30ad985d90879745556858febe797809ec771bb2",
+              "track_sha256": {
+                "face60": "823820882d89d060f48cd61db57d23bb458f75e6c90a987f290a248fe1d0b914",
+                "tongue": "c49b99f2f07ca910dbcf0ee081c9f3b19ac5cb5a1852e78033b0b39c0969ddc9",
+                "tongue60": "2efb84a6f7c63749994adefc380c61b6eb7e466741ccad18756df586d0d469a7",
+                "v9_muscles": "ee031de58fcb799ba4ca8966ebf29b7007d29285b6be6db41ea32f2c99583d82"
+              }
+            }
+          }
+        },
+        "websocket_json_bytes": {
+          "a": {
+            "before_json_bytes": 598293,
+            "after_json_bytes": 240661
+          },
+          "b": {
+            "before_json_bytes": 880511,
+            "after_json_bytes": 351985
+          }
+        },
+        "fixed_initial_respiration_pcm_replay": {
+          "a": {
+            "frames": 57,
+            "sha256": {
+              "motion": "5c21c794dc7cdf182c5c3f7368d15451d241febe5605b0d0adfad7b1c173cc03",
+              "face60": "354dde96fd48e4f75ba9bece42219237308291fe1a9e748ed69f8b976868e4f6",
+              "tongue": "b0b52c9916457d8adb579712d70e6edc61d96873ed2f6c4ef4c01cfc51e3acf2",
+              "tongue60": "35de2c751c88cb9059e517fe6dec03782e02ef29a34e19c9e4c680e99c893d04",
+              "v9_muscles": "891b75544fa68a5ced3e0a602b4b9190bf7dc6df0c3de7cc3bab228aedc67501"
+            }
+          },
+          "b": {
+            "frames": 84,
+            "sha256": {
+              "motion": "204d2af44420fd7227aa38a6543dc51b25a3cf5de105f7578f5495daa699822d",
+              "face60": "bab66b124c2de8a0450b087da58f96064e0680e68407f1c6cce649ce3f11dbd6",
+              "tongue": "c067b6fae4f29683e49566a705fe6241f5a4441f1e5fd196174a4de9442ea8f7",
+              "tongue60": "d4eff8f8641dbe9712b4e8764ee8d9ee01d91ac085b46589fef80dc1d09a1710",
+              "v9_muscles": "a65e553afdc5b5b8c81ac9fd622fcb9320dfa8b9d8cf79223f3b17cfb637ede9"
+            }
+          }
+        },
+        "live_tongue_bones": {
+          "text": "奶奶拿来了一篮蓝莓。",
+          "measurement": "repeat playback in the normal workbench; FACIAL_C_Tongue4 in FACIAL_C_Jaw coordinates; mm from initial median",
+          "mesh": "SkeletalMeshComponent0",
+          "anim": "BioFrameAnimInstance",
+          "frames": 2080,
+          "seconds": 107.03,
+          "dt_median_s": 0.0366,
+          "native_curves": {
+            "tongueTipUp": {
+              "min": 0.0,
+              "max": 0.17994
+            },
+            "tongueUp": {
+              "min": 0.0,
+              "max": 0.23127
+            },
+            "tongueIn": {
+              "min": 0.0,
+              "max": 0.20447
+            },
+            "jawOpen": {
+              "min": 0.0,
+              "max": 0.2768
+            }
+          },
+          "jaw_relative_tip_mm": {
+            "max_from_initial": 5.4294,
+            "median_last": 0.0
+          }
+        },
+        "local_view_cycle": {
+          "local_meshes": 52,
+          "triangles": 318421,
+          "checked": "local detailed view, release WebGL for Unreal, recreate local renderer and render the same meshes"
+        },
+        "qualification": "Performance samples span service restarts and a GPU driver reset. They are observations under concurrent rendering, not an isolated speedup for a single change. In live speech the 30 Hz body includes the current breath state.",
+        "restored_offline_batch": {
+          "native_frames": 742,
+          "movie_hashes_verified": 7,
+          "queue_continued": true
+        },
+        "verification": {
+          "cpu_unittest": 219,
+          "node_speech_playout": "passed",
+          "ue_project_check": "passed"
+        }
+      }
+    },
+    "speaking_smile": {
+      "record": "优化过程记录.md#说话时笑意的起伏",
+      "calibration": "assets/speaking-smile-prosody.json",
+      "verification": "evidence/emotional-speech-review/speaking-smile-verification.json",
+      "reference_image": "evidence/emotional-speech-review/speaking-smile-holdout.jpg",
+      "source_revision": "adbc17fc944e8cf2873643906160c6ca0259ab61",
+      "train_speakers": 13,
+      "train_recordings": 1800,
+      "heldout_speakers": 4,
+      "heldout_motion_recordings": 144,
+      "heldout_photographed_recordings": 8,
+      "paired_camera_samples": 72,
+      "primary_photographic_mae_before_after": {
+        "smile_score": [
+          0.2181,
+          0.1701
+        ],
+        "corner_height_over_eye_distance": [
+          0.0621,
+          0.0562
+        ]
+      },
+      "limitations": "Three of four held-out speakers improved on both primary measures. Lower-lid height MAE increased from 0.0094 to 0.0102 interocular units.",
+      "lid_gaze": {
+        "record": "优化过程记录.md#说话时眼睑怎样跟随视线",
+        "verification": "evidence/emotional-speech-review/speaking-smile-verification.json",
+        "verification_key": "lid_gaze",
+        "gaze_reference_speakers": 24,
+        "mandarin_clips": 54,
+        "heldout_matched_samples": 158,
+        "regional_lower_lid_mae_before_after": [
+          0.00889,
+          0.00851
+        ],
+        "periocular_score_mae_before_after": [
+          0.08382,
+          0.08498
+        ],
+        "limitations": "Two of four Mandarin held-out speakers and both development speakers had larger lower-lid position errors. Perceived naturalness has not been established."
+      },
+      "binocular_closure": {
+        "record": "优化过程记录.md#眨眼时左右眼的闭合幅度",
+        "verification": "evidence/emotional-speech-review/speaking-smile-verification.json",
+        "verification_key": "binocular_closure",
+        "image": "evidence/emotional-speech-review/speaking-blinks.jpg",
+        "paired_release_photographs": 126,
+        "supplementary_photographs": 78,
+        "source_scope": "Natural blink trajectories replayed on the formal character. Spontaneous blink onset prediction and perceptual human equivalence were not validated."
+      }
+    },
+    "speaking_blink_timing": {
+      "date": "2026-11-30",
+      "record": "优化过程记录.md#讲解和对话时的眨眼频率",
+      "runtime": "runtime/ocular_physiology.py",
+      "verification": "evidence/emotional-speech-review/speaking-blink-timing.json",
+      "camera_measurement": "tools/measure_speaking_blinks.py",
+      "native_playback": "evidence/emotional-speech-review/speaking-blink-timing.mp4",
+      "dialogue_heldout_recordings": [
+        539,
+        455
+      ],
+      "dialogue_heldout_speakers": 4,
+      "front_camera_recordings": [
+        144,
+        72
+      ],
+      "front_camera_speakers": [
+        38,
+        21
+      ],
+      "source_scope": "Speaking-task cadence calibrated and tested per participant. Frequency remains too high on new presentation speakers. A fixed short-take start-state stress test instead underestimates blinking. Personal event timing and perceptual human equivalence remain unresolved.",
+      "delivery_readout": "assets/speaking-blink-context.npz",
+      "fitter": "training/fit_speaking_blinks.py",
+      "new_presentation_clips": 144,
+      "new_presentation_speakers": 24,
+      "new_dialogue_clips": 228,
+      "paired_full_composition_clips": 48
+    },
+    "body_playback": {
+      "source_body_hz": 30,
+      "rendered_body_hz": 60,
+      "listener_body_target_hz": 15,
+      "speaking_model": "H-dialogue-w128-s23 + V10-DualPath-60Hz",
+      "speakers_checked": 6,
+      "moving_head_half_steps": 2096,
+      "held_head_half_steps_before_after": [
+        1048,
+        0
+      ],
+      "measurement": "evidence/emotional-speech-review/speaking-body-timing.json",
+      "offline_comparison": "evidence/emotional-speech-review/speaking-body-timing.mp4",
+      "renderer": "UE 5.8, L_BioFrameStudio, original production 85 mm camera",
+      "captured_native_frames": 872,
+      "renderer_comparison_still": "evidence/emotional-speech-review/speaking-body-renderers.jpg",
+      "ue_portrait": {
+        "comparison": "evidence/emotional-speech-review/speaking-head-shoulders-ab.mp4",
+        "held_out_example": "evidence/emotional-speech-review/speaking-head-shoulders.mp4",
+        "measurement": "evidence/emotional-speech-review/speaking-head-shoulders.json",
+        "plugin_sha256": "744a1c596363b26bb752e4f1116d60957262ae1afdd27c8a0846cea0479ca6df",
+        "development_speakers": 6,
+        "evaluation_speakers": 8,
+        "evaluation_speakers_with_visible_shoulders": 6,
+        "native_frames_per_version": 5885
+      }
+    }
+  }
+}

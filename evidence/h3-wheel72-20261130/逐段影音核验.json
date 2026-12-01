@@ -1,0 +1,1154 @@
+[
+  {
+    "pair": "人物1/1-纸放在柜子上。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "434b99d68d37706305d9b851906efdcf615d3147045f40eb7fb4ed37071efbed"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "37829447e0b451d21bacd49969a212cefe449b41e132ff40a1c3eead489879ef"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5dcd890399d218413c6294a7c4614bb24b5ac2f3a717ece53cfdb00f00f7f166"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "23397ae4413540abe21dd707fbf6d754152ee585767579202be9aea31baf453c"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "b8c5220c093ebed817de39314657128effafffe2157b032156e2b380a02684f6"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5e1971b4ccf69746ee8422a4b7ccce349c3682a9ca7cd9beebc30b9be7576261"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "6432c75a1070ba8b529ddf4639553c9fc36b9278a76f03ccee5fd3c5b9629448"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "736c0f28e56ef58830b9e25c6acfe571f635b177c3e59de94581d33de6a8189f"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "29ebe1700ff1418c760eda8a7aa1ed5f02c7691a24b6497c07be7b40e3ba4e7c"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "db2283117aa73241ab08eef9f4e4620bcda054d00edf0748a24ab3d96c0e90de"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "78b5f5fff2deebf5b0cba3a7d2088df8249372bbe22b366bfbda31d0a689728c"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "e8d5e6e7305c54f7563a5108543f84702d0d6db6c15265ca4960bdda7d60257f"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "8fb204f149aa9c4edc95ccde00b8cc8bdc6e2ad24113b26ef0fa737cc0cdb8f0"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "fbd5c4444e0eca1b4c8f051175d8d08cb2b811ed05106fdbfa2ea805d85c481e"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "ff8ebdfd5a91085febcc5a7ddab4ac9560e88057398550a2bc05eb4cbe027bf2"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "07af93610c5ab195a880b7f50cfe1809e582589cd256761ea2f35f9ca44e8f1c"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/1-纸放在柜子上。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "74fa5c21990d49c3c3901b6a46a77c3730adfb3d4eb83ec8f98924bffc9d1558"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0222cab234d37859ea3fd5ce3bebdc2ac062998a0afd5d63ebd7da3f9323c519"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "f1dc22814f60e1f9cf17c9a5f0341a66fd4715bfa2425f343f5c467646a5237d"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "be59ff2209f2d6f3393494ec7e8761f8f554c7677580661119f1e1e868b0ace4"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "be2181eadee0bd6fff8a1638e3a6d54d4f1d6e3193c5e5755fa5dad84faa16a2"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0960da2969c2ca44a9cbdca94c19b1bd1148b5d271cc5658b48c4f0f3ef2b3c6"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "bd19337de024be0368df46ebe8e883bc9ad650a29e2800bbd816a961e7b68c0d"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4475ea5e5147f2d443bdfe535a28bb9b3e77b2ef237eb39ee04841701e4dd58f"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "b82244ec84b6aa564acf1b243d43444d34ee84c5da46c6c0a559462d9adbec78"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "159eda1b0afd5c9ebc6bda95cd3db4ba34e44a467afdd35f053e7c0f778a628f"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "deb9563f4e245f1e40c4b534905837ec1c166fc6257c15810837546b6588cfcd"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "d56383e34db03471f497e5b6bc2812b4f38745f58ec6d91a8f5db4d116b0d446"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "7e81f2cf2e06d315c1935388c30cb22bae5cab90ba3eb6680a44c1ecf2ad7e9d"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "df5c31e52a706b492cf1df1455a1184649a218302964a233fd1be3a54ee53a93"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0c55df2b597fa182799afd183726538eaa5e4ee8ceeb69a5af049ca36d6632d7"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4091a09bc7345862fd4d0469f28f2ff7615c1c6ddf54bfdb765fe5e493ab04a2"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "447c2a7225d7261d6602b46a500b49f3653db7e9b52ef30dfd160d27e29a8a33"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0dce2273dcd2648eaa914f5f0077d9b248b10ca4d56fb01f96d83c97a7638fe2"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/2-这扇门朝里开。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4375570325f76c9be4404b0f3c296cf06f35aa54cfae15c7e6b0cab4f37f61e9"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "c08693f876ff04a07983b648e6bee13a2222f794ea920a8128c415a486b891ab"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "04b13b026ee84a20c47c735d504c60b21bcc0e9277400064156770024853499a"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "726810664ba619897aef71cf11088a157b58318f754b5df79dae0b898bb6745b"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "dfca218c2e5bb8c2683d1e540825dd2c9e35bea35ed8bc6cd7c1e504175f66b8"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "44d1a0003fe8a58b3b23a32a617d452489a8cb8f7bef9f5355264a5e214f6b5a"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "e5629cae9bc6a5030a621fbc4e118d6c609f802da2df305fbcd796bb59f36488"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "acb8c9513a2b2d3f55b55ac7fba24b19d690c4380c5d77ecf668f41aca4e8144"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0646575bb9bf1d5a2cdd4e8abfba049d5b6923c756246e89dab5d9360e2f2cf5"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5bde91dbbe5adcc7f22b1a5f6d534948576099a6641722441d21f1213158a6af"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "db77729301cb7cdd494acb4c14df79a4494f012ecc8c9f372c6c19618c4efe7c"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "890c6eba7c7e3e8b31614cfb52e17abffe3a5330435bdfee06d05bab454d032e"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "eaa950c4b29a7ae5ee29032bc1dccf7bf7bf187c3ea048636cd27aa21f6ff854"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "741923dfc8e7374a232fd1d5c9db240ec73c273b95e13051e58b7e4c72213be7"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "c05ab6fde9697c875fb37893fd2c0480b9b22d635313c45c2e99fe0635469b46"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "1c206a5c76ec110d57c017dcd2817ee301de4b25efe631775c0a4d4ea2e846f0"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "1011c3ba5ea5bb1c2e78b7858808c678382ea64ed3fe578e0ce902cdc42cdcb8"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "9b7999dbbfcff7460dd01d1c96eb5ac48729781700dc1c767b64c5b77eb165f5"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/3-这边还有一张桌子。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "6ba4e2d4335de5f0593dce19f5b8e9318c4a49d9832038f4319bb4682ead4506"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "c91ca57bb4236807661275a4e97506761eef6cfec6a2dc75f02de949cba2b0e3"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "1026347369f6030470fa340ed7ba1176dbd093caad051eeb482e406281a01bea"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "e2219945a7a3079541b146a95e6d9e22e8c67627130ef914bbf938591f8c6991"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "17ce17e543ba978ef88fe7dddeee23d831f72b21aef0151c645ac87544fdf8d5"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "26fb29d4dcf95a5944ed7917c0bb948e9a7768a899b736f0346be5ed55129a0a"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "27c95476f5b43873e21deab057ce44f10f4bae5f4b66b648dab6962d11192858"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "2543f3c45aead5410aac82bbca802adb6749d4133daad27cfc891e691aa69a43"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "374b52e9e1964de94fa46053563973e1ce108c262ea6142c33cc8888e1d1deb5"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "44dd6a09991223a39779a2c9b7635fb75f48fb3c80cf6304395e63125fa737d7"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "377b3a0b0e74be70df84ccd75377b50775979f01ce3ede20bbd99d2d0ed9a700"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "33fd666d51643da87c4e058b3295f4c5ef44239b65ea6b1078c79afe6eeeab48"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "d0cc325f7a23a4056db1191215867ec20a9859fa591d03de8c12be8681e4236e"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "17fc6f4b415003cbc61706e31b0162d6e87c7479e0752855781d88dbf6f36460"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0f2364e439fab9dbddf449325dc74562da15df6c1b450015741b5837bb17bf0f"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "6f7ca5776ee41601a10de20a64ec867a2ae41f9c762e1615a85d319b664f52e7"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "90e8806cd55ba77426f3826ed7905c08b43c51257e201417789f9e08a0847e42"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "448f3323f8064ca580629d48154b209bf2487adc87ac735e569ec199ec957983"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物1/4-我把本子放回去了。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "b3dbaab8efa2679ad64fb218214aa162ef22ed83f9287b890f9219db6a9fb651"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "2b831cc934ad2c685e8634602971bf79d0d75f9264d4e4b55177fed0772e7712"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "743f1ee77f87bf8ada2ce538325deb5df1220207494936e04738a1d4967201a1"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "7da34bc229e5d819a386440cd98934f2ccd992bd9a41c92d76f5bd44a08d6a89"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5e65385cd415e764af3d0acdb122aa381d74a81dab31fd065448dc1db0fe0aa0"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "9dcc0d636446726d7aa11953eac33bc4a0098a1b2dcf41b5db73c6eef050c3e1"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "1fb02354e40b43262bea8a0a84418e19432cb922577452ebb4f29d7b602e904c"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "61393c60b5d2630b51bda1cca66e780caade13bdb0d5e2095aa35def9d18a67a"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4183435ebc9357cfd045388e4131ff8bf6e499ba93e649633a1ba20b6e37deec"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "f74bc3cb0c2f06111f7e8ef5e9174337ce9b09dff73ff608e0a579fad6a54fdc"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "e85091a2fd88d774685c317dcd22d645b70b65ce19caeda690d4a50b0b69bb37"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4b560e19f38b620c7a6120f994145c7477274eaa1b26c331ce036f124fd402b9"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "dad92477b3a3219a36a6f2ad4b0150427ad5cf1ed3a00ec05456130203387a7a"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "e5bc2bdd83e98504628d6fc45188b51eeb69de9305a3b695f8f7f35ac602c765"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5732a11baf92a4a2f2ad25e6483a41155ef19677abbe8add8a81148bdd3b390c"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "7d3843e8fb97d53b8c9cd5989734da46523ac971b12cdb722ea15ff9e76bb6a3"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "8725691f0593acac87669d3c7e67e0334513ce35b174fd1eec4ca7c514077347"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4795047f742f203990de3597934cd0e56200625600eadd6d64d9b77ad1729715"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/1-纸放在柜子上。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "6bdd8f66e4bf9d608a0ee11c37ea1bbe704d5c597593ba0317cb539785ead163"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "f86694ebc089d015b63ec16316b321b7393cdea32c8be029caa1a2dddbe7aa1e"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "270e1f3040629a72754da8bdf51a3419adbab3cb1c86a9b0886a514a6b2d0b35"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "70c42193132e6397c13cc431821869730a460ff700905fad16f426270954287a"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "a4efac82a45bb8901c6e6736c6010d0cbef8ae5d14282c5fae8f00108fc3ac27"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4cf0f3d26e738d228bc39ad952307dae8266f6ef3c3ce46573f02a9a09c230bf"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "fab1db314455490de901aadbfac168dfb13ec142adbb05d910814cd44eb0d553"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "b6e563fd351ef8cbb4825cbbfb5287b3ab53e2a27802a91973a7a43b143e8454"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "57a77611aea45ecc954877af5928f1a77ec92d75f3c7c250d53f2ccb411f32e1"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "aaa273035510fc0f781a950ce07a0763e5227618d97494a6905c84b20fae15ed"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "e2ba2d81880de5e8ebca0aedef7696819a80e74ef81d379689ad7ca82a267495"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "7b6ec62c209b7bf742d99a8a1a58ec91ebaa596eeec596c8b8bc96f2cd2cff38"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4d4579895ea29b0abd565122f747b368532e449a9d77e19fd230ee0ca3bdad64"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "ac6e02d6b9e9d2e2aba38d7befa6b00a1bd5ff6ed25906c8cca28aef5085e17f"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "70a7d30eddf0404714e0065020fe3ef21943d1eb1ad96b1163f55ed6854fa765"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "6a2b18a28403c1c5e34803d418f11713f71ecd6b0b3c55f160082e55a2baaaa6"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "3216607cec8ba93bb30f672393d1551488c461f3024d1f89d0c2ec6f8d9c7b0a"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "a32e433393a6ea68aef4a5aee45176187f29286de602513863d5897e442c0544"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/2-这扇门朝里开。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "c8b155c85e685974c15f7b4dd20538fdc3525e514b248981f8c45beff26f668e"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5138b1c69c12a15a8a7cc2ce1a69fb1e13d0deb7a50ce233d4d63b5acf73de22"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "c2d22bd1743090194ab972d36c6f92eb0ff0a503a280970c9c01bd83d5c459b5"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "8248bb2e43528c93e459e26c53b884b9913797144ed19691e45e8d4390e29ec5"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "2efd907701a8ed4fc23ccb71af95e1fffd28475bfeb226702d0f6b58a9c20f77"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "64180e2ddbda50198986601c4cf7bc12beeff810ecaa61b1c3e095ea456315be"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "855230a840d11071b157db1b1ed8785c9b183f3bc7699d6c78a100c5640968fe"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "be1b9cfc4c7044920a9bbce7d44673ec88c7bb4a577908370f20148daa8058d3"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "fa2afc0878eab63c48445ffa69f146546db207598670e2bd5249af0695108be9"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5d21775cb4e240ddfa6fbd8ff8bc9d1d8c474723b7afcf7214f975fe1c38d362"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "7c14501dde1e156651dfeb88d0f672b196d89a2ab5752be98f1a1c708afe9fb4"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "0830d2a035ca5bf55a91f65dcaf564e111558d6f9d3f3459157510fbecc7ea9d"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "d7d972b6169cae0f7ed28bce7d65e2d7dc336673022eaaf74e2f821e52945de8"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5183f4244c033681b9bc220503821db8e8cd9215571fb6e48227af59d6a05e25"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5dba62af8d24834c19a8309d1e6b1d6f1a2e96753d317cf865d5e25c505a50d8"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "2503b0c9813af1a8b4edab7ba23c2af0292bce1957a8dc87094441a4939ea90d"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "212c1e05da851b969f5d2b148e8af126c962c18d7812d856e73f42fb4e6981fd"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "fa358c1bc67db12183cedf8f78187f10d213388cb61d2e7b8bd4c9e91c8f979e"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/3-这边还有一张桌子。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "d30d6873f3adfcc68056dbd04f751c795f2ef30154d20da35228a27a3b1e28db"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "40f77b145e7099e406a005621e626c11c7579559ae0fd37c18b6fb8c2004c07e"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/中性",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "d1544d51462d6feb73089468bd48b7602a448aa5d0b7dade66860e4291e240dc"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "f6cde12a80fcf972fa80f4568e659d0df4c196c74e38c9ee99cd7112a2274707"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/喜悦",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5767004c9a6442649bd147813a967228fcaa1cff2657f6a2e20f158c81fe20dd"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "bf7d45c5f3f8fc9b4a573e49c86f982a58df9c29d5032960d5fe858f42563865"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/信任",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "2fc9c02e31ae0c173ee382d35069b04b21f5aa4c2247956548fcf00c3a935bf8"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "2178e98c1c75c2650aeec20e362e671c4da10fe55afe19dca809ab7c7f97e946"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/恐惧",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5584b65a1de367f53b63704ad56c93f199fc514fc3ad7fbe7906d677786be092"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "6a3d07d7208e57e8eecb30cf5f691292d68d0838cb219a4d5680d0c149d40a3f"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/惊讶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "5e399cf38e9dd2a798f8666f26efbd9fc419c31a330c78fa34af4b45919df4e3"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "27236d7d8dcb8b9e0ed7d52e1cc19e0375e0521b54b5a6d8519dc4327f405c06"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/悲伤",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "132e308e4edfd2c0a075b5d5f805c62cb8901a18b7d0b2f56ebaefcaf316459e"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "9017f1ceb50df2e897e6960de4537bac11824065fd0daf6be481c80dcfc07b40"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/厌恶",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "b553b6a784d8fbb3e2c8066ffdb93d7ac20e40ef9945782bb0ef47c157503f53"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "f008abe4436ab61512ca344e04534aead32d689b6f31788277fe666ec38f0c36"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/愤怒",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "62df6a3c8964345f344ced9fadcb25c4fb4d03775dbc1b994a04ebb2917e63ba"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "4ffe169ba5b7df321f8cd2947497f4d345cc672329d3e83f774d343841f8ba49"
+    },
+    "decoded_audio_identical": true
+  },
+  {
+    "pair": "人物2/4-我把本子放回去了。/期待",
+    "original": {
+      "frames": 107,
+      "fps": 24.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "ceeaca945029746e9489c9349a02b59a181e5b8b9f6d1e46810208c3d9d67078"
+    },
+    "replay": {
+      "frames": 133,
+      "fps": 30.0,
+      "audio_samples_24khz": 106800,
+      "sha256": "9a1f48d6b230171991f1fbad487353df110c32c6c94c716f8152505a4a04c9c0"
+    },
+    "decoded_audio_identical": true
+  }
+]

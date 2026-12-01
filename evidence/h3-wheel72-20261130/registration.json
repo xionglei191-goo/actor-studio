@@ -1,0 +1,52 @@
+{
+  "actors": 2,
+  "lines": [
+    "纸放在柜子上。",
+    "这扇门朝里开。",
+    "这边还有一张桌子。",
+    "我把本子放回去了。"
+  ],
+  "labels": {
+    "neutral": "中性",
+    "joy": "喜悦",
+    "trust": "信任",
+    "fear": "恐惧",
+    "surprise": "惊讶",
+    "sadness": "悲伤",
+    "disgust": "厌恶",
+    "anger": "愤怒",
+    "anticipation": "期待"
+  },
+  "takes": 72,
+  "frames_requested": 100,
+  "width": 512,
+  "height": 384,
+  "fps": 24,
+  "steps": 6,
+  "strength": "moderate",
+  "seeds": "matched within actor and line",
+  "references": [
+    {
+      "file": "actor-0.png",
+      "sha256": "9687169b297c4b49f85acc36ec64269f33ae34a8b0447b12a1311852639c199a",
+      "previous_h3_take": "r8_f3f0f8ea97e487f98a544f39",
+      "frame": 0
+    },
+    {
+      "file": "actor-1.png",
+      "sha256": "1c16f8eca1e7d9fa47a51f327a92f68a5e47c602fac59a255cbe24be82f8952f",
+      "previous_h3_take": "r8_2b237046e8c6d883bc1cf484",
+      "frame": 0
+    }
+  ],
+  "panel_sha256": "7d51cad2e11f1b6554139f2e9b4be1f63ffca039068808bfff1298bce28e620a",
+  "workflow_sha256": "48e4a73f7012977819f854c19c9438ceb145619a6a9b40a44eb28cc2f3b8ecf4",
+  "gate": {
+    "planned_each": 8,
+    "qualified_hits_min": 6,
+    "qualified_hits_min_each_portrait": 2,
+    "mandarin_cer_max": 0.25,
+    "single_face_min": 0.9
+  },
+  "ratings": "Independent randomized IDs per phase. A single Codex observer rates silent, unlabeled visual sequences and may abstain. Seal both ballots before unblinding. Count all eight planned takes per label."
+}

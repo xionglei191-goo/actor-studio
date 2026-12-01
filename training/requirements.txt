@@ -1,0 +1,13 @@
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+transformers==5.15.1
+tokenizers==0.22.2
+onnx==1.23.2
+onnxruntime==1.32.0
+ml_dtypes==0.7.0
+safetensors==0.8.0
+huggingface_hub==1.33.0
+requests==2.34.2
+webrtcvad-wheels==2.0.14.post1
+xlrd==2.0.2

@@ -1,0 +1,377 @@
+{
+  "date": "2026-11-29",
+  "character_source": "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host",
+  "assembled_character": "/Game/Characters/StudioHost/L_StudioHost_FullBody",
+  "studio": "/Game/Maps/L_BioFrameStudio",
+  "body_mesh": "/Game/Characters/StudioHost/SKM_StudioHost_BodyMesh.SKM_StudioHost_BodyMesh",
+  "lods": [
+    {
+      "lod": 0,
+      "triangles_before": 47392,
+      "triangles": 60816,
+      "vertices": 30455,
+      "max_position_diff_cm": 0.0,
+      "bones": 342,
+      "sole_min_z_local_cm": -0.05661515146493912
+    },
+    {
+      "lod": 1,
+      "triangles_before": 11843,
+      "triangles": 15196,
+      "vertices": 7622,
+      "max_position_diff_cm": 0.0,
+      "bones": 342,
+      "sole_min_z_local_cm": -0.04622418433427811
+    },
+    {
+      "lod": 2,
+      "triangles_before": 5468,
+      "triangles": 6632,
+      "vertices": 3328,
+      "max_position_diff_cm": 0.0,
+      "bones": 342,
+      "sole_min_z_local_cm": -0.017650045454502106
+    },
+    {
+      "lod": 3,
+      "triangles_before": 1478,
+      "triangles": 1952,
+      "vertices": 985,
+      "max_position_diff_cm": 0.0,
+      "bones": 342,
+      "sole_min_z_local_cm": -0.007268310058861971
+    }
+  ],
+  "weights_match_authoring_source_all_vertices": [
+    {
+      "lod": 0,
+      "vertex_count": 30455,
+      "min_influences": 2,
+      "max_influences": 16,
+      "positions_and_weights_sha256": "f687424bfe6bad970eeb8d34a3534710bbb75d4b5ccf85b307efa6a675b8ccb2"
+    },
+    {
+      "lod": 1,
+      "vertex_count": 7622,
+      "min_influences": 2,
+      "max_influences": 16,
+      "positions_and_weights_sha256": "3d03a631afc80ead26c1275b48ad3f66501c7ef822130958e942ab3aad23a564"
+    },
+    {
+      "lod": 2,
+      "vertex_count": 3328,
+      "min_influences": 2,
+      "max_influences": 16,
+      "positions_and_weights_sha256": "239d23f0c30ce0aab4c9a6e236eadaabc247b280fb902b60c90067256237e87d"
+    },
+    {
+      "lod": 3,
+      "vertex_count": 985,
+      "min_influences": 2,
+      "max_influences": 8,
+      "positions_and_weights_sha256": "1c13d3517a9b0a0cec75e9fb94a4af0bd6ee896a8821e5f3c5af3b866407413d"
+    }
+  ],
+  "body_bindings": {
+    "skeleton": "/Game/BioHuman/MetaHumans/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "physics_asset": "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Body/PHYS_MHC_EastAsian_Host.PHYS_MHC_EastAsian_Host",
+    "post_process_anim_blueprint": "/Game/BioHuman/MetaHumans/Common/Body/ABP_Body_PostProcess.ABP_Body_PostProcess_C",
+    "lod_settings": "/Game/BioHuman/MetaHumans/Common/Body/IdentityTemplate/Body_LODSettings_High.Body_LODSettings_High",
+    "dna": [
+      "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Body/SKM_MHC_EastAsian_Host_BodyMesh_DNA.SKM_MHC_EastAsian_Host_BodyMesh_DNA"
+    ],
+    "skin": "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Body/Materials/MI_Body_Baked.MI_Body_Baked"
+  },
+  "bone_hierarchy_comparison": {
+    "old": 342,
+    "new": 342,
+    "shared": 342,
+    "max_local_translation_diff_cm": 3.015885647235032e-14,
+    "in_old_only": [],
+    "in_new_only": []
+  },
+  "neck_join": {
+    "body_boundary_vertices": 92,
+    "face_boundary_vertices": 92,
+    "max_bidirectional_gap_mm": 0.0011,
+    "method": "Nearest matching points on the welded LOD0 open borders of the full body and the retained studio face, neutral pose."
+  },
+  "midline_sections": {
+    "local_z_cm": {
+      "74": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -1.65,
+          8.09
+        ]
+      },
+      "84": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -9.02,
+          8.25
+        ]
+      },
+      "94": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -7.97,
+          12.88
+        ]
+      },
+      "104": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -5.16,
+          12.34
+        ]
+      },
+      "114": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -6.75,
+          11.76
+        ]
+      },
+      "124": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -8.36,
+          11.57
+        ]
+      },
+      "130": {
+        "dressed_body_y_limits_cm": null,
+        "full_body_y_limits_cm": [
+          -10.11,
+          9.82
+        ]
+      }
+    },
+    "method": "Intersect the undressed body triangles with a horizontal plane and retain intersections within 3 cm of the sagittal midline."
+  },
+  "model_parts": {
+    "BioActor_MHC_Body": {
+      "asset": "/Game/Characters/StudioHost/SKM_StudioHost_BodyMesh.SKM_StudioHost_BodyMesh",
+      "materials": [
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Body/Materials/MI_Body_Baked.MI_Body_Baked"
+      ],
+      "parent": null
+    },
+    "BioActor_MHC_Outfit": {
+      "asset": "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MHC_EastAsian_Host_Outfits.MHC_EastAsian_Host_Outfits",
+      "materials": [
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt.MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt",
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Short.MI_WI_DefaultGarment_M_DG_bodyShapeB_Short",
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Short.MI_WI_DefaultGarment_M_DG_bodyShapeB_Short",
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt.MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt",
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt.MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt",
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Short.MI_WI_DefaultGarment_M_DG_bodyShapeB_Short",
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Clothing/MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt.MI_WI_DefaultGarment_M_DG_bodyShapeB_Shirt",
+        "/Game/BioHuman/MetaHumans/Common/Optional/Clothing/DefaultGarment/ClothAssets/bodyShapeB/Meshes/bodytype2_short.bodytype2_short"
+      ],
+      "parent": "BioActor_MHC_Body"
+    },
+    "BioActor_MHC_Face": {
+      "asset": "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Face/SKM_MHC_EastAsian_Host_FaceMesh.SKM_MHC_EastAsian_Host_FaceMesh",
+      "materials": [
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Teeth_Baked_4",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_M_Hide_11",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_BioOcular_MH_Left_3",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_BioOcular_MH_Right_3",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_M_Hide_12",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Face_Eyelashes_4",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Face_LacrimalFluid_4",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_M_Hide_13",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Face_Skin_Baked_LOD1_4",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Face_EyelashesHiLODs_4",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Face_Skin_Baked_LOD3_4",
+        "/Game/Characters/StudioHost/L_StudioHost_FullBody.L_StudioHost_FullBody:PersistentLevel.SkeletalMeshActor_1.SkeletalMeshComponent0.MID_MI_Face_Skin_Baked_LOD5to7_4"
+      ],
+      "parent": "BioActor_MHC_Body"
+    },
+    "BioActor_MHC_Hair": {
+      "asset": "/Game/BioHuman/Grooms/GA_StudioFineHair75.GA_StudioFineHair75",
+      "materials": [
+        "/Game/BioHuman/Grooms/MI_StudioFineHair75.MI_StudioFineHair75"
+      ],
+      "parent": "BioActor_MHC_Face"
+    },
+    "BioActor_MHC_Eyebrows": {
+      "asset": "/Game/BioHuman/Grooms/GA_StudioPortraitEyebrows.GA_StudioPortraitEyebrows",
+      "materials": [
+        "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Grooms/MI_WI_Eyebrows_M_SlightArch_Hair.MI_WI_Eyebrows_M_SlightArch_Hair",
+        "/Game/BioHuman/Grooms/M_EastAsian_BrowLashStrand.M_EastAsian_BrowLashStrand"
+      ],
+      "parent": "BioActor_MHC_Face"
+    },
+    "BioActor_MHC_Eyelashes": {
+      "asset": "/Game/BioHuman/Grooms/GA_StudioPortraitEyelashes.GA_StudioPortraitEyelashes",
+      "materials": [
+        "/Game/BioHuman/Grooms/M_EastAsian_BrowLashStrand.M_EastAsian_BrowLashStrand"
+      ],
+      "parent": "BioActor_MHC_Face"
+    }
+  },
+  "standalone_character_extra_actors": [],
+  "standalone_sole_height_cm": 5.620504062164855e-16,
+  "live": {
+    "pid": 35100,
+    "bridge_ticks": true,
+    "driver": "BioFrameAnimInstance",
+    "display_lod": 0,
+    "raycasts": {
+      "l": {
+        "actor": "Room_Floor",
+        "floor_z_cm": -15.306620000000002,
+        "sole_minus_floor_mm": 5.000000001587068e-05
+      },
+      "r": {
+        "actor": "Room_Floor",
+        "floor_z_cm": -15.306620000000002,
+        "sole_minus_floor_mm": 4.000000002335469e-05
+      }
+    },
+    "camera": {
+      "name": "CineCamera_BioFrame85mm",
+      "loc": [
+        236.0,
+        0.0,
+        140.5
+      ],
+      "rot": [
+        -0.831,
+        180.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lens": 85.0,
+      "aperture": 4.0,
+      "focus": 222.50009155273438,
+      "filmback": [
+        23.760000228881836,
+        13.364999771118164
+      ],
+      "fov": 15.912775993347168
+    },
+    "mouth_parent": "/Game/BioHuman/Mouth/PortraitTongue/Profile/MI_Teeth_Baked.MI_Teeth_Baked",
+    "eyes": [
+      "/Game/BioHuman/Ocular/Materials/MI_BioOcular_MH_Left.MI_BioOcular_MH_Left",
+      "/Game/BioHuman/Ocular/Materials/MI_BioOcular_MH_Right.MI_BioOcular_MH_Right"
+    ]
+  },
+  "camera_before": {
+    "name": "CineCamera_BioFrame85mm",
+    "loc": [
+      236.0,
+      0.0,
+      140.5
+    ],
+    "rot": [
+      -0.831,
+      180.0,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "lens": 85.0,
+    "aperture": 4.0,
+    "focus": 222.50009155273438,
+    "filmback": [
+      23.760000228881836,
+      13.364999771118164
+    ],
+    "fov": 15.912775993347168
+  },
+  "unchanged_camera_parameters": true,
+  "stream_before": {
+    "w": 1280,
+    "h": 720,
+    "frames": 33,
+    "track": "live"
+  },
+  "stream_after": {
+    "w": 1280,
+    "h": 720,
+    "frames": 32,
+    "track": "live"
+  },
+  "foot_contact_samples": {
+    "l": {
+      "sole_z_cm": -15.306615,
+      "lowest_5th_point": -15.29779,
+      "points_within_2_5mm": 418,
+      "foot_range_cm": [
+        [
+          -0.8908,
+          23.5472
+        ],
+        [
+          -19.8358,
+          -9.1937
+        ]
+      ]
+    },
+    "r": {
+      "sole_z_cm": -15.306616,
+      "lowest_5th_point": -15.2978,
+      "points_within_2_5mm": 418,
+      "foot_range_cm": [
+        [
+          -0.8908,
+          23.5472
+        ],
+        [
+          9.1937,
+          19.8358
+        ]
+      ]
+    }
+  },
+  "stage_floor_top_cm": -15.306620000000002,
+  "rear_platform_top_cm": 0.0,
+  "photos": {
+    "actual_stream": "portrait.jpg",
+    "independent_engine_views": "full-body.jpg",
+    "front_camera_world_cm": [
+      291,
+      0,
+      104
+    ],
+    "quarter_camera_world_cm": [
+      253,
+      146,
+      105
+    ],
+    "target_world_cm": [
+      6,
+      0,
+      69
+    ],
+    "capture_fov_degrees": 38,
+    "source_resolution": [
+      1200,
+      1200
+    ]
+  },
+  "sha256": {
+    "ue5/ActorStudioUE/Content/Characters/StudioHost/SKM_StudioHost_BodyMesh.uasset": "09fd6cc3f4c6fd4626907ecd47be8ac7fe0fec873fe825291a35f9adeae73255",
+    "ue5/ActorStudioUE/Content/Characters/StudioHost/L_StudioHost_FullBody.umap": "86060e4415550cf12b8a0d7fe0ab87ff12329c1816fa1952c5ce4ce36896e068",
+    "ue5/ActorStudioUE/Content/Maps/L_BioFrameStudio.umap": "0e1ba2f2dcd3db5bf692df44182785a7a1b254de32672b115d8d906661ed3e87"
+  },
+  "fresh_authoring_export": {
+    "fresh_untrimmed_triangles": [
+      60816,
+      15196,
+      6632,
+      1952
+    ]
+  }
+}

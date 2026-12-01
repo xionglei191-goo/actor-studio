@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声形 · 眼部实验室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/web/eye-lab.css"></head>
+<body><main>
+<header><a href="/?view=detail">声形 <span>／ 眼部实验室</span></a><span id="status" role="status">正在构建眼部</span></header>
+<div class="layout"><section class="viewport" id="stage" aria-label="三维眼部"><canvas id="canvas" aria-label="可旋转的三维眼部"></canvas>
+<div class="viewbar"><button data-view="front" aria-pressed="true">正面</button><button data-view="side">侧面</button><button data-view="macro">虹膜近景</button><button data-view="pair">双眼协调</button></div>
+<div class="caption"><span id="view-label">单眼 · 实时</span><span>拖动旋转 · 滚轮缩放</span></div></section>
+<aside><div class="intro"><p class="eyebrow">OCULAR STUDY / 01</p><h1>光落进眼睛</h1><p>观察角膜折射、虹膜层次，以及注视和眨眼之间的配合。</p></div>
+<label for="gaze">注视目标</label><select id="gaze"><option value="camera">看向镜头</option><option value="fixed">保持前方</option><option value="pointer">跟随指针</option></select>
+<label for="luminance">环境亮度 <output id="luminance-value"></output></label><input id="luminance" type="range" min="-1" max="3" step="0.05" value="1.8">
+<label for="light-angle">光源方位</label><input id="light-angle" type="range" min="-75" max="75" step="1" value="-35">
+<div class="readouts"><div><span>瞳孔孔径</span><strong id="pupil-value">—</strong></div><div><span>眼动状态</span><strong id="motion-value">—</strong></div></div>
+<div class="buttons"><button id="freeze">暂停运动</button><button id="photo">微距摄影</button></div><p id="photo-info" class="hint">微距摄影会冻结姿态，逐帧积累景深与细节。</p>
+<details><summary>结构检查</summary><label class="check"><input id="manual" type="checkbox">手动控制眼睑和瞳孔</label>
+<label for="blink">闭眼程度 <output id="blink-value">0%</output></label><input id="blink" type="range" min="0" max="1" step="0.01" value="0">
+<label for="pupil">瞳孔直径（毫米）</label><input id="pupil" type="range" min="1.8" max="6.5" step="0.05" value="3.4">
+<label for="aperture">摄影光圈直径（毫米）</label><input id="aperture" type="range" min="0" max="1.4" step="0.05" value="0.6">
+<button id="reset">恢复初始状态</button><p id="diagnostics" class="hint"></p></details>
+<p class="scope">当前为眼部光学与生理运动模块。情绪、对话意图及人物身份仍由后续系统接入。</p>
+<a class="reference" href="https://random-eyes.vercel.app/" target="_blank" rel="noopener">查看原作者参考演示 ↗</a>
+<p class="hint">眼周皮肤细部：Lee Perry-Smith / Infinite-Realities，<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>。排除人工眼裂后重新映射；<a href="/assets/detail/ocular/v4/lps-periocular/source.json" target="_blank">扫描来源</a>。局部肤色和细纹另含<a href="/assets/detail/ocular/v4/identity-closed-source.json" target="_blank">合成素材</a>，并非模特实测。</p>
+</aside></div></main><script type="module" src="/web/eye-lab.bundle.js"></script></body></html>

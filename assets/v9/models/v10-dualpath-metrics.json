@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "version": "V10-DualPath-60Hz",
+  "device": "cuda",
+  "n_params_m": 17.07,
+  "steps": 8500,
+  "mined_real_micro_waveforms": 3072,
+  "val_3d_rms_mm": 0.7267,
+  "val_micro_burst_mae": 0.0084,
+  "val_autonomic_mae": 0.0452,
+  "neutral_false_leak_mae": 0.0,
+  "micro_gate_duty_cycle": 0.0945,
+  "pathway_separation_audit": {
+    "posed_joy_voluntary_au6": 0.6394,
+    "concealed_hurt_voluntary_au6": 0.2471,
+    "concealed_hurt_limbic_peak_au4": 0.6974,
+    "concealed_hurt_limbic_peak_au17": 0.5972,
+    "concealed_pupil_peak_mm": 0.85,
+    "concealed_blink_rebound_peak": 0.9796
+  },
+  "onnx_cpu_ms_per_16frames_60hz": 5.09,
+  "onnx_cpu_ms_per_60hz_frame": 0.318,
+  "training_wall_s": 517.43,
+  "artifacts": {
+    "pt": "/content/out_v10/v10-dualpath-60hz.pt",
+    "onnx": "/content/out_v10/v10-dualpath-60hz.onnx"
+  }
+}

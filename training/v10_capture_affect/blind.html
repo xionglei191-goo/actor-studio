@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>普通话表情盲评</title>
+<style>
+:root{font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;color:#20252a;background:#f5f4ef}
+*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:32px auto;padding:0 20px 40px}header,nav,.progress{display:flex;align-items:center;justify-content:space-between;gap:14px}h1{font-size:clamp(24px,4vw,34px);margin:0;font-weight:650}p{margin:8px 0 16px}.muted,output{color:#4d565b;font-size:15px}video{background:#171b20;width:100%;max-height:51vh;border-radius:6px;display:block}fieldset{padding:0;border:0;margin:15px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}legend{margin-bottom:7px;font-weight:600}label{cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:41px;border-radius:4px;border:1px solid #c3c5bf;background:white}label:has(input:checked){background:#134e55;color:white;border-color:#134e55}label:focus-within{outline:2px solid #2a7777;outline-offset:2px}label input{position:absolute;opacity:0}button{background:white;color:inherit;border:1px solid #b7bcb8;border-radius:4px;padding:8px 14px;font:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:default}#next{background:#154e54;color:white;border-color:#154e54}progress{width:100%;height:7px;accent-color:#154e54}.progress{margin:13px 0 9px}.progress span{flex-shrink:0}.status{min-height:1.5em;margin-top:8px}button:hover, label:hover{border-color:#154e54}@media(max-width:560px){main{margin:16px auto}fieldset{grid-template-columns:repeat(3,1fr)}.export{padding:6px 8px;font-size:.85rem}}
+</style>
+<main>
+<header><h1>普通话表情盲评</h1><button id="download" class="export">导出评分</button></header>
+<p class="muted">看一遍无声片段，选择角色最明显的表情。可以重播，也可以选「看不出来」。</p>
+<div class="progress"><span id="counter"></span><progress id="bar"></progress><span id="done"></span></div>
+<video controls playsinline muted preload="metadata" aria-label="表情片段"></video>
+<fieldset><legend>你看到哪种表情？</legend></fieldset>
+<nav><button id="prev">上一段</button><output id="status" aria-live="polite"></output><button id="next">下一段</button></nav>
+<section id="scoring" hidden><p><button id="reveal">查看本次辨认结果</button></p><div id="scores" aria-live="polite"></div></section>
+</main>
+<script>
+const ids=__CLIPS__, options=['中性','惊讶','悲伤','喜悦','恐惧','愤怒','厌恶','看不出来'];
+const key='actor-studio-blind-'+ids[0], find=id=>document.getElementById(id);
+let answers={}, index=0;
+try{answers=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const field=document.querySelector('fieldset'), video=document.querySelector('video');
+for(const value of options){
+  const label=document.createElement('label'), input=document.createElement('input');
+  input.type='radio';input.name='emotion';input.value=value;
+  input.addEventListener('change',()=>{
+    answers[ids[index]]=value;
+    try{localStorage.setItem(key,JSON.stringify(answers));find('status').textContent='已在本机记录'}catch(e){find('status').textContent='请导出保存本次评分'}
+    update();
+  });
+  label.append(input,document.createTextNode(value));field.append(label);
+}
+function update(){
+  const count=ids.filter(id=>answers[id]).length;
+  find('bar').max=ids.length;find('bar').value=count;
+  find('counter').textContent='片段 '+(index+1)+' / '+ids.length;
+  find('done').textContent='已评 '+count;
+  find('scoring').hidden=count!==ids.length;
+  find('prev').disabled=index===0;find('next').disabled=index===ids.length-1;
+  for(const input of field.querySelectorAll('input'))input.checked=answers[ids[index]]===input.value;
+}
+function show(){video.src='盲评片段/'+ids[index]+'.mp4';video.load();find('status').textContent='';update()}
+find('prev').onclick=()=>{if(index>0){index--;show()}};
+find('next').onclick=()=>{if(index<ids.length-1){index++;show()}};
+find('download').onclick=()=>{
+  const rows=ids.map(id=>({clip:id,answer:answers[id]??null}));
+  const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob), link=document.createElement('a');link.href=url;link.download='表情盲评-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+find('reveal').onclick=()=>{
+  const script=document.createElement('script');
+  script.src='盲评片段/评分索引.js';
+  script.onload=()=>{
+    const box=find('scores');box.replaceChildren();
+    for(const edition of ['原版','候选']){
+      const rows=ids.filter(id=>window.reviewKey[id][0]===edition);
+      const score=rows.filter(id=>answers[id]===window.reviewKey[id][1]).length;
+      const fear=rows.filter(id=>window.reviewKey[id][1]==='恐惧');
+      const hit=fear.filter(id=>answers[id]==='恐惧').length;
+      const swap=fear.filter(id=>answers[id]==='惊讶').length;
+      const line=document.createElement('p');
+      line.textContent=edition+'共辨认正确 '+score+' / '+rows.length+' 段。'+fear.length+' 段恐惧中，认对 '+hit+' 段，看成惊讶 '+swap+' 段。';
+      box.append(line);
+    }
+    find('reveal').disabled=true;
+    for(const input of field.querySelectorAll('input'))input.disabled=true;
+  };
+  script.onerror=()=>{find('status').textContent='请将盲评片段目录保存在网页旁边，再试一次。'};
+  document.head.append(script);
+};
+show();
+</script>
+</html>

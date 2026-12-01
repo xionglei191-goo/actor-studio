@@ -1,0 +1,24 @@
+{
+  "retrievedUtc": "2026-11-25T12:43:30.851160+00:00",
+  "note": "Complete original HTTP bodies stored as inert .html.txt for private offline reference. Plain text preserves all visible source text including navigation. The source pages, not the summary, govern the product.",
+  "sources": {
+    "official-license": {
+      "url": "https://www.3dscanstore.com/terms-and-conditions-licensing",
+      "httpStatus": 200,
+      "originalHTTPBody": "official-license.html.txt",
+      "sourceBytes": 351934,
+      "sha256": "d05f06e27b948ccfccd617c89bb5630aee678f9d38b8d17df8290f2904fe6d09",
+      "humanReadable": "official-license.txt",
+      "plainTextSHA256": "590c29be8ed06149a8b2c367700ce52cea7c8ba195e1a701c668575d629afe9e"
+    },
+    "official-product": {
+      "url": "https://www.3dscanstore.com/blog/Free-3D-Head-Model",
+      "httpStatus": 200,
+      "originalHTTPBody": "official-product.html.txt",
+      "sourceBytes": 378726,
+      "sha256": "dab5c16cdf67ead443a6d6db95d171de4770fad2e1b6aeadf13f2222e90d8d47",
+      "humanReadable": "official-product.txt",
+      "plainTextSHA256": "d77b0400b8891907504b8d92c6538cdea4fd856113e37634b73a91d8bc833b83"
+    }
+  }
+}

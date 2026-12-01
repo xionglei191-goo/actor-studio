@@ -1,0 +1,153 @@
+{
+  "version": "1.2",
+  "camera_mm": 85,
+  "character": "MHC_EastAsian_Host",
+  "soft_ceiling": 0.96,
+  "forward_knots_x": [
+    0.0,
+    0.3,
+    0.6,
+    0.9
+  ],
+  "forward_tracker_y": {
+    "browInnerUp": [
+      0.0,
+      0.1744,
+      0.3218,
+      0.4167
+    ],
+    "browOuterUpLeft": [
+      0.0,
+      0.116,
+      0.2989,
+      0.4269
+    ],
+    "browOuterUpRight": [
+      0.0,
+      0.0989,
+      0.224,
+      0.3369
+    ],
+    "browDownLeft": [
+      0.0,
+      0.0041,
+      0.0126,
+      0.0286
+    ],
+    "browDownRight": [
+      0.0,
+      0.0035,
+      0.0154,
+      0.0314
+    ],
+    "eyeSquintLeft": [
+      0.0,
+      0.024,
+      0.0331,
+      0.0495
+    ],
+    "eyeSquintRight": [
+      0.0,
+      0.0265,
+      0.052,
+      0.0504
+    ],
+    "eyeWideLeft": [
+      0.0,
+      0.0005,
+      0.003,
+      0.0049
+    ],
+    "eyeWideRight": [
+      0.0,
+      0.0009,
+      0.0024,
+      0.0038
+    ],
+    "mouthFrownLeft": [
+      0.0,
+      0.0004,
+      0.0013,
+      0.0029
+    ],
+    "mouthFrownRight": [
+      0.0,
+      0.0004,
+      0.0016,
+      0.0027
+    ],
+    "mouthSmileLeft": [
+      0.0,
+      0.0032,
+      0.0784,
+      0.4428
+    ],
+    "mouthSmileRight": [
+      0.0,
+      0.0046,
+      0.079,
+      0.3361
+    ]
+  },
+  "forward_iod_pct_per_unit": {
+    "browInnerUp_to_inner_brow_height": 7.15,
+    "browOuterUp_to_inner_brow_height": 4.32,
+    "browDown_to_inner_brow_height": -6.63,
+    "browOuterUp_to_outer_brow_height": 7.89,
+    "browInnerUp_to_outer_brow_height": 0.48,
+    "browDown_to_outer_brow_height": -5.2,
+    "eyeWide_to_eye_aperture": 4.25,
+    "eyeSquint_to_eye_aperture": -0.95,
+    "tonicLid_to_eye_aperture": -16.5,
+    "noseSneer_to_nose_sneer_lift": 2.15,
+    "mouthSmile_to_nose_sneer_lift": 2.65,
+    "cheekSquint_to_nose_sneer_lift": 0.75,
+    "mouthFrown_to_mouth_corner_drop": 3.65,
+    "mouthShrugLower_to_mouth_corner_drop": 2.85,
+    "mouthSmile_to_mouth_corner_drop": -12.3,
+    "jawOpen_to_mouth_corner_drop": 18.5,
+    "jawOpen_to_lip_aperture": 44.0,
+    "lipRetract_to_lip_aperture": 11.5
+  },
+  "gains": {
+    "brow_inner_up": 1.85,
+    "brow_outer_up": 1.35,
+    "brow_down_direct": 2.65,
+    "brow_down_from_neg_inner": 1.35,
+    "brow_down_inhibits_inner": 0.85,
+    "eye_wide_direct": 4.4,
+    "eye_wide_from_neg_squint": 2.75,
+    "eye_wide_from_neg_blink": 2.25,
+    "eye_squint_direct": 2.2,
+    "eye_squint_from_tonic_lid": 1.25,
+    "smile_linear": 1.78,
+    "smile_gamma": 0.74,
+    "frown_direct": 4.8,
+    "frown_from_neg_smile": 3.1,
+    "shrug_lower_direct": 2.75,
+    "shrug_lower_from_frown": 0.62,
+    "cheek_squint_direct": 1.65,
+    "cheek_squint_from_smile": 0.65,
+    "nose_sneer_direct": 3.4,
+    "nose_sneer_from_landmark_iod": 38.0,
+    "nose_sneer_from_au4_au7_au17": 1.85,
+    "mouth_stretch_direct": 2.75,
+    "mouth_press_direct": 2.4,
+    "mouth_upper_up_direct": 1.4,
+    "mouth_lower_down_direct": 1.4,
+    "mouth_dimple_direct": 1.5,
+    "jaw_open_affect_gain": 1.2,
+    "tonic_upper_lid_gain": 1.35,
+    "tonic_lower_lid_gain": 1.4,
+    "head_pitch_gain": 0.9,
+    "head_yaw_gain": 0.72,
+    "head_roll_gain": 0.72,
+    "head_max_deg": [
+      8.5,
+      9.0,
+      5.5
+    ],
+    "gaze_yaw_deg": 24.0,
+    "gaze_pitch_deg": 20.0
+  }
+}

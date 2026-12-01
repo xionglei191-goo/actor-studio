@@ -1,0 +1,271 @@
+{
+  "verifiedUtc": "2026-11-25T12:46:32.689017+00:00",
+  "selectedOriginalCount": 26,
+  "zipCount": 90,
+  "allCRC32AndSHA256VerifiedAgainstLocalBytes": true,
+  "textureHeaders": {
+    "Textures/JPG/Face/Face_Albedo.jpg": {
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Face/Face_Normal.jpg": {
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Face/Face_Roughness.jpg": {
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Face/Face_Specular.jpg": {
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/Displacement/Face_Displacement.tif": {
+      "width": 8192,
+      "height": 8192,
+      "mode": "I;16",
+      "format": "TIFF",
+      "bitsPerSample": [
+        16
+      ],
+      "compression": 1,
+      "photometricInterpretation": 1,
+      "samplesPerPixel": 1
+    },
+    "Textures/JPG/Eyes/Eyes_Balls_Diffuse.jpg": {
+      "width": 4096,
+      "height": 4096,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Eyes/Eyes_Balls_Normals.jpg": {
+      "width": 4096,
+      "height": 4096,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Eyes/Eyes_Balls_Roughness.jpg": {
+      "width": 4096,
+      "height": 4096,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Eyes/Eyes_Balls_Spec.jpg": {
+      "width": 4096,
+      "height": 4096,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Eyes/Eyes_Balls_Height.jpg": {
+      "width": 4096,
+      "height": 4096,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Eyes/Lens_Normal.jpg": {
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Masks/Eye_Wet.jpg": {
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Masks/Eyes_Balls_SSS_Mask.jpg": {
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Masks/Face_Details_Mask.jpg": {
+      "width": 4096,
+      "height": 4096,
+      "mode": "L",
+      "format": "JPEG",
+      "subsampling": -1,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Masks/Face_Micro Normal.jpg": {
+      "width": 3965,
+      "height": 3965,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    "Textures/JPG/Masks/Face_Scatter map.jpg": {
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "JPEG",
+      "subsampling": 0,
+      "quantizationMinMax": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    }
+  }
+}

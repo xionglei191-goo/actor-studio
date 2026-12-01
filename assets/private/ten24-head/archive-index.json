@@ -1,0 +1,730 @@
+{
+  "source": "https://samplescan.s3.us-west-2.amazonaws.com/3D_ScanStore_Free+Head.zip",
+  "sourceBytes": 2019571774,
+  "sourceETag": "\"a04a23a5c6d5a80748a8eff351be5d40-118\"",
+  "entries": [
+    {
+      "member": "ZTL/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 0
+    },
+    {
+      "member": "ZTL/Head.ztl",
+      "zipCRC32": "cd569696",
+      "compressedBytes": 904351506,
+      "bytes": 1263964583,
+      "compressionMethod": 8,
+      "localHeaderOffset": 34
+    },
+    {
+      "member": "Blender/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 904351582
+    },
+    {
+      "member": "Blender/Blender Scene.blend",
+      "zipCRC32": "7f0c74d6",
+      "compressedBytes": 6947465,
+      "bytes": 21842524,
+      "compressionMethod": 8,
+      "localHeaderOffset": 904351620
+    },
+    {
+      "member": "Blender/HDRI.exr",
+      "zipCRC32": "91c73882",
+      "compressedBytes": 203511,
+      "bytes": 3154233,
+      "compressionMethod": 8,
+      "localHeaderOffset": 911299142
+    },
+    {
+      "member": "FBX/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 911502699
+    },
+    {
+      "member": "FBX/Brows.fbx",
+      "zipCRC32": "067c7709",
+      "compressedBytes": 4363098,
+      "bytes": 4950320,
+      "compressionMethod": 8,
+      "localHeaderOffset": 911502733
+    },
+    {
+      "member": "FBX/Eye Wet.fbx",
+      "zipCRC32": "b1d99f6e",
+      "compressedBytes": 30079,
+      "bytes": 47040,
+      "compressionMethod": 8,
+      "localHeaderOffset": 915865874
+    },
+    {
+      "member": "FBX/Head.fbx",
+      "zipCRC32": "1e1611c9",
+      "compressedBytes": 823875,
+      "bytes": 866464,
+      "compressionMethod": 8,
+      "localHeaderOffset": 915895998
+    },
+    {
+      "member": "FBX/Lashes.fbx",
+      "zipCRC32": "f9b73e8e",
+      "compressedBytes": 1803574,
+      "bytes": 2052816,
+      "compressionMethod": 8,
+      "localHeaderOffset": 916719915
+    },
+    {
+      "member": "FBX/Lens Left.fbx",
+      "zipCRC32": "f7522beb",
+      "compressedBytes": 102529,
+      "bytes": 120880,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918523533
+    },
+    {
+      "member": "FBX/Lens Right.fbx",
+      "zipCRC32": "e479f8ae",
+      "compressedBytes": 102571,
+      "bytes": 120944,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918626109
+    },
+    {
+      "member": "FBX/Realtime Eyeball Left.fbx",
+      "zipCRC32": "28329bc1",
+      "compressedBytes": 102524,
+      "bytes": 120944,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918728728
+    },
+    {
+      "member": "FBX/Realtime Eyeball Right.fbx",
+      "zipCRC32": "d38199fe",
+      "compressedBytes": 102560,
+      "bytes": 120960,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918831311
+    },
+    {
+      "member": "FBX/Teeth.fbx",
+      "zipCRC32": "e137f12e",
+      "compressedBytes": 575195,
+      "bytes": 606608,
+      "compressionMethod": 8,
+      "localHeaderOffset": 918933931
+    },
+    {
+      "member": "FBX/Tongue.fbx",
+      "zipCRC32": "06031867",
+      "compressedBytes": 60171,
+      "bytes": 77712,
+      "compressionMethod": 8,
+      "localHeaderOffset": 919509169
+    },
+    {
+      "member": "Marmoset/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 919569384
+    },
+    {
+      "member": "Marmoset/HDRI.exr",
+      "zipCRC32": "91c73882",
+      "compressedBytes": 203511,
+      "bytes": 3154233,
+      "compressionMethod": 8,
+      "localHeaderOffset": 919569423
+    },
+    {
+      "member": "Marmoset/Marmoset4_Scene.tbscene",
+      "zipCRC32": "2a917f08",
+      "compressedBytes": 11891420,
+      "bytes": 33780643,
+      "compressionMethod": 8,
+      "localHeaderOffset": 919772981
+    },
+    {
+      "member": "OBJ/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 931664463
+    },
+    {
+      "member": "OBJ/Brows.obj",
+      "zipCRC32": "2abf3227",
+      "compressedBytes": 1935984,
+      "bytes": 7579775,
+      "compressionMethod": 8,
+      "localHeaderOffset": 931664497
+    },
+    {
+      "member": "OBJ/Eye Wet.obj",
+      "zipCRC32": "7e0997b3",
+      "compressedBytes": 12242,
+      "bytes": 33805,
+      "compressionMethod": 8,
+      "localHeaderOffset": 933600524
+    },
+    {
+      "member": "OBJ/Head.obj",
+      "zipCRC32": "6ff58b9d",
+      "compressedBytes": 399689,
+      "bytes": 1209632,
+      "compressionMethod": 8,
+      "localHeaderOffset": 933612811
+    },
+    {
+      "member": "OBJ/Lashes.obj",
+      "zipCRC32": "773533f6",
+      "compressedBytes": 790956,
+      "bytes": 3079134,
+      "compressionMethod": 8,
+      "localHeaderOffset": 934012542
+    },
+    {
+      "member": "OBJ/Lens Left.obj",
+      "zipCRC32": "836a5c1a",
+      "compressedBytes": 51646,
+      "bytes": 165514,
+      "compressionMethod": 8,
+      "localHeaderOffset": 934803542
+    },
+    {
+      "member": "OBJ/Lens Right.obj",
+      "zipCRC32": "a03f542e",
+      "compressedBytes": 51664,
+      "bytes": 167124,
+      "compressionMethod": 8,
+      "localHeaderOffset": 934855235
+    },
+    {
+      "member": "OBJ/Realtime Eyeball Left.obj",
+      "zipCRC32": "91abed0a",
+      "compressedBytes": 51679,
+      "bytes": 165472,
+      "compressionMethod": 8,
+      "localHeaderOffset": 934906947
+    },
+    {
+      "member": "OBJ/Realtime Eyeball Right.obj",
+      "zipCRC32": "e2309be0",
+      "compressedBytes": 51652,
+      "bytes": 167118,
+      "compressionMethod": 8,
+      "localHeaderOffset": 934958685
+    },
+    {
+      "member": "Textures/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 935010397
+    },
+    {
+      "member": "Textures/Displacement/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 935010436
+    },
+    {
+      "member": "Textures/Displacement/Face_Displacement.tif",
+      "zipCRC32": "fee71a7a",
+      "compressedBytes": 108617414,
+      "bytes": 134242472,
+      "compressionMethod": 8,
+      "localHeaderOffset": 935010488
+    },
+    {
+      "member": "Textures/JPG/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1043627975
+    },
+    {
+      "member": "Textures/JPG/Eyes/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1043628018
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Diffuse.jpg",
+      "zipCRC32": "dbc9b26c",
+      "compressedBytes": 2898924,
+      "bytes": 3521417,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1043628066
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Height.jpg",
+      "zipCRC32": "74a4212d",
+      "compressedBytes": 164797,
+      "bytes": 1273248,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1046527060
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Normals.jpg",
+      "zipCRC32": "2872df63",
+      "compressedBytes": 4504383,
+      "bytes": 4955754,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1046691926
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Roughness.jpg",
+      "zipCRC32": "c2179ce1",
+      "compressedBytes": 1212247,
+      "bytes": 2174005,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1051196379
+    },
+    {
+      "member": "Textures/JPG/Eyes/Eyes_Balls_Spec.jpg",
+      "zipCRC32": "3044aa58",
+      "compressedBytes": 199880,
+      "bytes": 1289930,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1052408698
+    },
+    {
+      "member": "Textures/JPG/Eyes/Lens_Normal.jpg",
+      "zipCRC32": "75f1a1d3",
+      "compressedBytes": 7093703,
+      "bytes": 9143386,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1052608645
+    },
+    {
+      "member": "Textures/JPG/Face/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1059702411
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Albedo.jpg",
+      "zipCRC32": "4efdac6e",
+      "compressedBytes": 21017034,
+      "bytes": 21880389,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1059702459
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Normal.jpg",
+      "zipCRC32": "feb8741d",
+      "compressedBytes": 79218000,
+      "bytes": 79900607,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1080719556
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Roughness.jpg",
+      "zipCRC32": "d5046f14",
+      "compressedBytes": 26123382,
+      "bytes": 28709114,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1159937619
+    },
+    {
+      "member": "Textures/JPG/Face/Face_Specular.jpg",
+      "zipCRC32": "05f30a15",
+      "compressedBytes": 37366891,
+      "bytes": 38996623,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1186061067
+    },
+    {
+      "member": "Textures/JPG/Masks/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1223428023
+    },
+    {
+      "member": "Textures/JPG/Masks/Eyes_Balls_SSS_Mask.jpg",
+      "zipCRC32": "2c3e9c8e",
+      "compressedBytes": 48150,
+      "bytes": 341774,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223428072
+    },
+    {
+      "member": "Textures/JPG/Masks/Eye_Wet.jpg",
+      "zipCRC32": "c9c098f7",
+      "compressedBytes": 245593,
+      "bytes": 504091,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223476294
+    },
+    {
+      "member": "Textures/JPG/Masks/Face_Details_Mask.jpg",
+      "zipCRC32": "c8259c32",
+      "compressedBytes": 227857,
+      "bytes": 631746,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223721947
+    },
+    {
+      "member": "Textures/JPG/Masks/Face_Micro Normal.jpg",
+      "zipCRC32": "56a33e43",
+      "compressedBytes": 7281825,
+      "bytes": 7685921,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1223949874
+    },
+    {
+      "member": "Textures/JPG/Masks/Face_Scatter map.jpg",
+      "zipCRC32": "2a31f442",
+      "compressedBytes": 20014,
+      "bytes": 302391,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1231231769
+    },
+    {
+      "member": "Textures/JPG/Masks/White_Marmoset_BG.jpg",
+      "zipCRC32": "648c71e3",
+      "compressedBytes": 613,
+      "bytes": 4199,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1231251852
+    },
+    {
+      "member": "Textures/JPG/Mouth/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1231252535
+    },
+    {
+      "member": "Textures/JPG/Mouth/Teeth_diffuse.jpg",
+      "zipCRC32": "8de6a4fc",
+      "compressedBytes": 13567154,
+      "bytes": 15375403,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1231252584
+    },
+    {
+      "member": "Textures/JPG/Mouth/Teeth_Normal.jpg",
+      "zipCRC32": "18932418",
+      "compressedBytes": 13207548,
+      "bytes": 13282234,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1244819804
+    },
+    {
+      "member": "Textures/JPG/Mouth/Teeth_occlusion.jpg",
+      "zipCRC32": "2ff918dc",
+      "compressedBytes": 2549710,
+      "bytes": 2791146,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1258027417
+    },
+    {
+      "member": "Textures/JPG/Mouth/Teeth_Roughness.jpg",
+      "zipCRC32": "8efc620a",
+      "compressedBytes": 4335,
+      "bytes": 108978,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1260577195
+    },
+    {
+      "member": "Textures/JPG/Mouth/Teeth_Trans.jpg",
+      "zipCRC32": "f138a14a",
+      "compressedBytes": 1450254,
+      "bytes": 2367971,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1260581598
+    },
+    {
+      "member": "Textures/JPG/Mouth/Tongue_Diffuse.jpg",
+      "zipCRC32": "84f3d2c0",
+      "compressedBytes": 10771626,
+      "bytes": 12948790,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1262031916
+    },
+    {
+      "member": "Textures/JPG/Mouth/Tongue_Normal.jpg",
+      "zipCRC32": "a5027b7c",
+      "compressedBytes": 21526188,
+      "bytes": 24341402,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1272803609
+    },
+    {
+      "member": "Textures/JPG/Mouth/Tongue_Roughness.jpg",
+      "zipCRC32": "f494e6b9",
+      "compressedBytes": 1085584,
+      "bytes": 2586218,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1294329863
+    },
+    {
+      "member": "Textures/PSD/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1295415516
+    },
+    {
+      "member": "Textures/PSD/Face_Albedo_Makeup_Layer.psd",
+      "zipCRC32": "1cae32fa",
+      "compressedBytes": 183611731,
+      "bytes": 335057813,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1295415559
+    },
+    {
+      "member": "Textures/TGA/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1479027361
+    },
+    {
+      "member": "Textures/TGA/Eyes/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1479027404
+    },
+    {
+      "member": "Textures/TGA/Eyes/Eyes_Balls_Diffuse.tga",
+      "zipCRC32": "8e6760eb",
+      "compressedBytes": 10246585,
+      "bytes": 50331692,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1479027452
+    },
+    {
+      "member": "Textures/TGA/Eyes/Eyes_Balls_Height.tga",
+      "zipCRC32": "2a73f560",
+      "compressedBytes": 483023,
+      "bytes": 50331692,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1489274107
+    },
+    {
+      "member": "Textures/TGA/Eyes/Eyes_Balls_Normals.tga",
+      "zipCRC32": "3e39d8cb",
+      "compressedBytes": 12488978,
+      "bytes": 50331692,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1489757199
+    },
+    {
+      "member": "Textures/TGA/Eyes/Eyes_Balls_Roughness.tga",
+      "zipCRC32": "0b26655c",
+      "compressedBytes": 2424645,
+      "bytes": 50331692,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1502246247
+    },
+    {
+      "member": "Textures/TGA/Eyes/Eyes_Balls_Spec.tga",
+      "zipCRC32": "841de794",
+      "compressedBytes": 517263,
+      "bytes": 50331666,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1504670964
+    },
+    {
+      "member": "Textures/TGA/Eyes/Lens_Normal.tga",
+      "zipCRC32": "a07dd160",
+      "compressedBytes": 11288455,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1505188294
+    },
+    {
+      "member": "Textures/TGA/Face/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1516476812
+    },
+    {
+      "member": "Textures/TGA/Face/Face_Albedo.tga",
+      "zipCRC32": "dc88c46a",
+      "compressedBytes": 89952913,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1516476860
+    },
+    {
+      "member": "Textures/TGA/Face/Face_Normal.tga",
+      "zipCRC32": "c5ba8e0c",
+      "compressedBytes": 131140714,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1606429836
+    },
+    {
+      "member": "Textures/TGA/Face/Face_Roughness.tga",
+      "zipCRC32": "1ef58cf8",
+      "compressedBytes": 42552290,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1737570613
+    },
+    {
+      "member": "Textures/TGA/Face/Face_Specular.tga",
+      "zipCRC32": "ef00be6b",
+      "compressedBytes": 47190245,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1780122969
+    },
+    {
+      "member": "Textures/TGA/Masks/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1827313279
+    },
+    {
+      "member": "Textures/TGA/Masks/Eyes_Balls_SSS_Mask.tga",
+      "zipCRC32": "61452acd",
+      "compressedBytes": 177407,
+      "bytes": 12582956,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1827313328
+    },
+    {
+      "member": "Textures/TGA/Masks/Eye_Wet.tga",
+      "zipCRC32": "eb21fd97",
+      "compressedBytes": 889160,
+      "bytes": 12582956,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1827490807
+    },
+    {
+      "member": "Textures/TGA/Masks/Face_Details.tga",
+      "zipCRC32": "502877e1",
+      "compressedBytes": 361707,
+      "bytes": 16777260,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1828380027
+    },
+    {
+      "member": "Textures/TGA/Masks/Face_Micro Normal.tga",
+      "zipCRC32": "79f112d9",
+      "compressedBytes": 31691588,
+      "bytes": 47163719,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1828741799
+    },
+    {
+      "member": "Textures/TGA/Masks/Face_Scatter map.tga",
+      "zipCRC32": "50dd6bf0",
+      "compressedBytes": 54755,
+      "bytes": 12582956,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1860433457
+    },
+    {
+      "member": "Textures/TGA/Mouth/",
+      "zipCRC32": "00000000",
+      "compressedBytes": 0,
+      "bytes": 0,
+      "compressionMethod": 0,
+      "localHeaderOffset": 1860488281
+    },
+    {
+      "member": "Textures/TGA/Mouth/Teeth_diffuse.tga",
+      "zipCRC32": "ee4d68dc",
+      "compressedBytes": 34241196,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1860488330
+    },
+    {
+      "member": "Textures/TGA/Mouth/Teeth_Normal.tga",
+      "zipCRC32": "445bc076",
+      "compressedBytes": 26411338,
+      "bytes": 50331692,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1894729592
+    },
+    {
+      "member": "Textures/TGA/Mouth/Teeth_occlusion.tga",
+      "zipCRC32": "62784e0b",
+      "compressedBytes": 4388921,
+      "bytes": 16777260,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1921140995
+    },
+    {
+      "member": "Textures/TGA/Mouth/Teeth_Roughness.tga",
+      "zipCRC32": "510be62c",
+      "compressedBytes": 17549,
+      "bytes": 16777260,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1925529984
+    },
+    {
+      "member": "Textures/TGA/Mouth/Teeth_Trans.tga",
+      "zipCRC32": "62cc829d",
+      "compressedBytes": 2884755,
+      "bytes": 50331692,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1925547601
+    },
+    {
+      "member": "Textures/TGA/Mouth/Tongue_Diffuse.tga",
+      "zipCRC32": "1be9c194",
+      "compressedBytes": 40894451,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1928432420
+    },
+    {
+      "member": "Textures/TGA/Mouth/Tongue_Normal.tga",
+      "zipCRC32": "f7349370",
+      "compressedBytes": 47681663,
+      "bytes": 201326636,
+      "compressionMethod": 8,
+      "localHeaderOffset": 1969326938
+    },
+    {
+      "member": "Textures/TGA/Mouth/Tongue_Roughness.tga",
+      "zipCRC32": "1efa371b",
+      "compressedBytes": 2553139,
+      "bytes": 67108908,
+      "compressionMethod": 8,
+      "localHeaderOffset": 2017008667
+    }
+  ],
+  "centralDirectoryOffset": 2019561875,
+  "centralDirectoryBytes": 9877,
+  "centralDirectorySHA256": "025bc9ac4f8406eeb716c2e7ca55d8082433c209e95ed9f0e5379684100bab23"
+}

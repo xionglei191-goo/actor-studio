@@ -1,0 +1,44 @@
+{
+  "version": "V10-DualPath-60Hz",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "timestamp": "2026-11-27T03:24:15Z",
+  "total_wall_s": 643.61,
+  "ccu_balance_start": 2464.4197,
+  "ccu_balance_end": 2463.0666,
+  "ccu_spent_session": 1.3531,
+  "ccu_meter_upper_bound": 29.0121,
+  "hourly_rate_ccu": 8.16,
+  "files_sha256": {
+    "v10-dualpath-60hz.onnx": "b0f26bd16e462aaf1e18fe8cb3d4656bc67aaafef138152aac50cca184112a4c",
+    "v10-dualpath-60hz.pt": "29e789e007f3db097ddfb35830b1066e62f71a3848e9d988ad55d9f95b5ecbc6",
+    "v10-dualpath-metrics.json": "83fcea8af0b4bceaa9cac910b57d005c1ab1cf862e642e0814686e97f3381cfd"
+  },
+  "metrics": {
+    "status": "PASS",
+    "version": "V10-DualPath-60Hz",
+    "device": "cuda",
+    "n_params_m": 17.07,
+    "steps": 8500,
+    "mined_real_micro_waveforms": 3072,
+    "val_3d_rms_mm": 0.7267,
+    "val_micro_burst_mae": 0.0084,
+    "val_autonomic_mae": 0.0452,
+    "neutral_false_leak_mae": 0.0,
+    "micro_gate_duty_cycle": 0.0945,
+    "pathway_separation_audit": {
+      "posed_joy_voluntary_au6": 0.6394,
+      "concealed_hurt_voluntary_au6": 0.2471,
+      "concealed_hurt_limbic_peak_au4": 0.6974,
+      "concealed_hurt_limbic_peak_au17": 0.5972,
+      "concealed_pupil_peak_mm": 0.85,
+      "concealed_blink_rebound_peak": 0.9796
+    },
+    "onnx_cpu_ms_per_16frames_60hz": 5.09,
+    "onnx_cpu_ms_per_60hz_frame": 0.318,
+    "training_wall_s": 517.43,
+    "artifacts": {
+      "pt": "/content/out_v10/v10-dualpath-60hz.pt",
+      "onnx": "/content/out_v10/v10-dualpath-60hz.onnx"
+    }
+  }
+}

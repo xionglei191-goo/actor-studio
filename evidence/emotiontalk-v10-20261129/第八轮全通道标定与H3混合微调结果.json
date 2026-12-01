@@ -1,0 +1,562 @@
+{
+  "verified_at": "2026-12-01T16:29:47+08:00",
+  "all_gates_passed": true,
+  "promoted_to_production": true,
+  "gates": {
+    "onnx_parity_lt_1e4": true,
+    "neutral_face_zero_drift": true,
+    "articulatory_null_space_preserved": true,
+    "emotiontalk_test_contrast_improved": true,
+    "h3_8primary_test_contrast_improved": true
+  },
+  "metrics": {
+    "neutral_pt_max_drift": 0.0,
+    "neutral_onnx_max_drift": 0.0,
+    "neutral_face51_max_drift": 0.0,
+    "articulatory_max_drift": 0.0,
+    "onnx_max_parity_delta": 5.27501106262207e-06,
+    "emotiontalk_test_1471_clips": {
+      "candidate": {
+        "contrast_skill": 0.29305,
+        "mean_direction_cosine": 0.76348,
+        "selection_score": 0.48392,
+        "contrast_mae": 0.07781,
+        "macro_mae": 0.09868,
+        "confusable_pair_cosines": {
+          "fear_vs_surprise": 0.7436,
+          "sadness_vs_anger": 0.726,
+          "disgust_vs_anger": 0.794
+        },
+        "labels": {
+          "neutral": {
+            "actors": 4,
+            "clips": 604,
+            "mae": 0.0,
+            "contrast_mae": 0.0,
+            "target_amp": 0.07874,
+            "pred_amp": 0.07874,
+            "direction_cosine": 1.0
+          },
+          "joy": {
+            "actors": 4,
+            "clips": 262,
+            "mae": 0.13116,
+            "contrast_mae": 0.06868,
+            "target_amp": 0.11773,
+            "pred_amp": 0.08469,
+            "direction_cosine": 0.8636
+          },
+          "fear": {
+            "actors": 3,
+            "clips": 62,
+            "mae": 0.12229,
+            "contrast_mae": 0.08692,
+            "target_amp": 0.12525,
+            "pred_amp": 0.04543,
+            "direction_cosine": 0.7224
+          },
+          "surprise": {
+            "actors": 4,
+            "clips": 36,
+            "mae": 0.10586,
+            "contrast_mae": 0.07761,
+            "target_amp": 0.08939,
+            "pred_amp": 0.04698,
+            "direction_cosine": 0.5858
+          },
+          "sadness": {
+            "actors": 4,
+            "clips": 80,
+            "mae": 0.12141,
+            "contrast_mae": 0.09803,
+            "target_amp": 0.1303,
+            "pred_amp": 0.05397,
+            "direction_cosine": 0.8346
+          },
+          "disgust": {
+            "actors": 4,
+            "clips": 82,
+            "mae": 0.10438,
+            "contrast_mae": 0.05857,
+            "target_amp": 0.09968,
+            "pred_amp": 0.05503,
+            "direction_cosine": 0.9075
+          },
+          "anger": {
+            "actors": 4,
+            "clips": 345,
+            "mae": 0.10563,
+            "contrast_mae": 0.07706,
+            "target_amp": 0.09805,
+            "pred_amp": 0.02377,
+            "direction_cosine": 0.667
+          }
+        }
+      },
+      "baseline": {
+        "contrast_skill": 0.08967,
+        "mean_direction_cosine": 0.5598,
+        "selection_score": 0.22962,
+        "contrast_mae": 0.1002,
+        "macro_mae": 0.11424,
+        "confusable_pair_cosines": {
+          "fear_vs_surprise": 0.6541,
+          "sadness_vs_anger": -0.528,
+          "disgust_vs_anger": -0.1291
+        },
+        "labels": {
+          "neutral": {
+            "actors": 4,
+            "clips": 604,
+            "mae": 0.0,
+            "contrast_mae": 0.0,
+            "target_amp": 0.07874,
+            "pred_amp": 0.07874,
+            "direction_cosine": 1.0
+          },
+          "joy": {
+            "actors": 4,
+            "clips": 262,
+            "mae": 0.14023,
+            "contrast_mae": 0.09343,
+            "target_amp": 0.11773,
+            "pred_amp": 0.07687,
+            "direction_cosine": 0.6711
+          },
+          "fear": {
+            "actors": 3,
+            "clips": 62,
+            "mae": 0.12888,
+            "contrast_mae": 0.09286,
+            "target_amp": 0.12525,
+            "pred_amp": 0.06035,
+            "direction_cosine": 0.6787
+          },
+          "surprise": {
+            "actors": 4,
+            "clips": 36,
+            "mae": 0.11199,
+            "contrast_mae": 0.08803,
+            "target_amp": 0.08939,
+            "pred_amp": 0.06073,
+            "direction_cosine": 0.5736
+          },
+          "sadness": {
+            "actors": 4,
+            "clips": 80,
+            "mae": 0.14942,
+            "contrast_mae": 0.13233,
+            "target_amp": 0.1303,
+            "pred_amp": 0.06227,
+            "direction_cosine": 0.4282
+          },
+          "disgust": {
+            "actors": 4,
+            "clips": 82,
+            "mae": 0.14503,
+            "contrast_mae": 0.1098,
+            "target_amp": 0.09968,
+            "pred_amp": 0.08064,
+            "direction_cosine": 0.4489
+          },
+          "anger": {
+            "actors": 4,
+            "clips": 345,
+            "mae": 0.12413,
+            "contrast_mae": 0.08473,
+            "target_amp": 0.09805,
+            "pred_amp": 0.06145,
+            "direction_cosine": 0.5583
+          }
+        }
+      }
+    },
+    "h3_heldout_line3_8primary": {
+      "candidate": {
+        "contrast_skill": 0.41889,
+        "mean_direction_cosine": 0.8301,
+        "selection_score": 0.62641,
+        "contrast_mae": 0.12034,
+        "macro_mae": 0.15374,
+        "confusable_pair_cosines": {
+          "fear_vs_surprise": -0.4123,
+          "sadness_vs_anger": -0.8131,
+          "disgust_vs_anger": 0.7895
+        },
+        "labels": {
+          "joy": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.15379,
+            "contrast_mae": 0.1184,
+            "target_amp": 0.24291,
+            "pred_amp": 0.17349,
+            "direction_cosine": 0.8984
+          },
+          "trust": {
+            "actors": 1,
+            "clips": 1,
+            "mae": 0.11339,
+            "contrast_mae": 0.09082,
+            "target_amp": 0.13256,
+            "pred_amp": 0.0886,
+            "direction_cosine": 0.63
+          },
+          "fear": {
+            "actors": 1,
+            "clips": 1,
+            "mae": 0.1797,
+            "contrast_mae": 0.13016,
+            "target_amp": 0.22931,
+            "pred_amp": 0.13124,
+            "direction_cosine": 0.7693
+          },
+          "surprise": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.15117,
+            "contrast_mae": 0.10038,
+            "target_amp": 0.19563,
+            "pred_amp": 0.13009,
+            "direction_cosine": 0.889
+          },
+          "sadness": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.14325,
+            "contrast_mae": 0.11332,
+            "target_amp": 0.18596,
+            "pred_amp": 0.10397,
+            "direction_cosine": 0.7496
+          },
+          "disgust": {
+            "actors": 1,
+            "clips": 1,
+            "mae": 0.20137,
+            "contrast_mae": 0.17465,
+            "target_amp": 0.30686,
+            "pred_amp": 0.13916,
+            "direction_cosine": 0.9609
+          },
+          "anger": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.16091,
+            "contrast_mae": 0.13716,
+            "target_amp": 0.1949,
+            "pred_amp": 0.08881,
+            "direction_cosine": 0.8402
+          },
+          "anticipation": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.12633,
+            "contrast_mae": 0.09779,
+            "target_amp": 0.16848,
+            "pred_amp": 0.08926,
+            "direction_cosine": 0.9034
+          }
+        }
+      },
+      "baseline": {
+        "contrast_skill": 0.38894,
+        "mean_direction_cosine": 0.75923,
+        "selection_score": 0.57875,
+        "contrast_mae": 0.12654,
+        "macro_mae": 0.16565,
+        "confusable_pair_cosines": {
+          "fear_vs_surprise": -0.0104,
+          "sadness_vs_anger": 0.8029,
+          "disgust_vs_anger": 0.407
+        },
+        "labels": {
+          "joy": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.1663,
+            "contrast_mae": 0.14211,
+            "target_amp": 0.24291,
+            "pred_amp": 0.15243,
+            "direction_cosine": 0.8443
+          },
+          "trust": {
+            "actors": 1,
+            "clips": 1,
+            "mae": 0.12073,
+            "contrast_mae": 0.10128,
+            "target_amp": 0.13256,
+            "pred_amp": 0.09659,
+            "direction_cosine": 0.5688
+          },
+          "fear": {
+            "actors": 1,
+            "clips": 1,
+            "mae": 0.1816,
+            "contrast_mae": 0.13288,
+            "target_amp": 0.22931,
+            "pred_amp": 0.14524,
+            "direction_cosine": 0.8095
+          },
+          "surprise": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.16628,
+            "contrast_mae": 0.11232,
+            "target_amp": 0.19563,
+            "pred_amp": 0.14056,
+            "direction_cosine": 0.8485
+          },
+          "sadness": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.15058,
+            "contrast_mae": 0.1164,
+            "target_amp": 0.18596,
+            "pred_amp": 0.12027,
+            "direction_cosine": 0.782
+          },
+          "disgust": {
+            "actors": 1,
+            "clips": 1,
+            "mae": 0.22383,
+            "contrast_mae": 0.15099,
+            "target_amp": 0.30686,
+            "pred_amp": 0.17578,
+            "direction_cosine": 0.81
+          },
+          "anger": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.14245,
+            "contrast_mae": 0.10741,
+            "target_amp": 0.1949,
+            "pred_amp": 0.13248,
+            "direction_cosine": 0.8821
+          },
+          "anticipation": {
+            "actors": 2,
+            "clips": 2,
+            "mae": 0.17347,
+            "contrast_mae": 0.1489,
+            "target_amp": 0.16848,
+            "pred_amp": 0.10885,
+            "direction_cosine": 0.5286
+          }
+        }
+      }
+    }
+  },
+  "same_speech_8emotion_channel_deltas": {
+    "joy": {
+      "before": {
+        "browInnerUp": -0.025,
+        "browOuterUpLeft": -0.0041,
+        "browDownLeft": -0.0258,
+        "cheekSquintLeft": 0.206,
+        "eyeSquintLeft": 0.0928,
+        "noseSneerLeft": 0.0182,
+        "mouthSmileLeft": 0.243,
+        "mouthFrownLeft": -0.0185,
+        "mouthStretchLeft": -0.009
+      },
+      "after": {
+        "browInnerUp": -0.0298,
+        "browOuterUpLeft": 0.0104,
+        "browDownLeft": 0.0913,
+        "cheekSquintLeft": 0.2006,
+        "eyeSquintLeft": 0.1721,
+        "noseSneerLeft": 0.0042,
+        "mouthSmileLeft": 0.2658,
+        "mouthFrownLeft": -0.0047,
+        "mouthStretchLeft": 0.0292
+      }
+    },
+    "trust": {
+      "before": {
+        "browInnerUp": -0.0219,
+        "browOuterUpLeft": -0.0033,
+        "browDownLeft": -0.0188,
+        "cheekSquintLeft": 0.1047,
+        "eyeSquintLeft": 0.0258,
+        "noseSneerLeft": -0.0002,
+        "mouthSmileLeft": 0.123,
+        "mouthFrownLeft": -0.0111,
+        "mouthStretchLeft": -0.0064
+      },
+      "after": {
+        "browInnerUp": 0.0428,
+        "browOuterUpLeft": 0.0094,
+        "browDownLeft": -0.0218,
+        "cheekSquintLeft": 0.0302,
+        "eyeSquintLeft": -0.0094,
+        "noseSneerLeft": 0.003,
+        "mouthSmileLeft": 0.1926,
+        "mouthFrownLeft": -0.034,
+        "mouthStretchLeft": -0.0207
+      }
+    },
+    "fear": {
+      "before": {
+        "browInnerUp": 0.2889,
+        "browOuterUpLeft": 0.0256,
+        "browDownLeft": 0.197,
+        "cheekSquintLeft": -0.0065,
+        "eyeSquintLeft": -0.0077,
+        "noseSneerLeft": 0.0023,
+        "mouthSmileLeft": -0.0008,
+        "mouthFrownLeft": 0.0301,
+        "mouthStretchLeft": 0.0546
+      },
+      "after": {
+        "browInnerUp": 0.0052,
+        "browOuterUpLeft": 0.0051,
+        "browDownLeft": 0.1056,
+        "cheekSquintLeft": 0.0002,
+        "eyeSquintLeft": -0.0185,
+        "noseSneerLeft": 0.0108,
+        "mouthSmileLeft": 0.0655,
+        "mouthFrownLeft": -0.0085,
+        "mouthStretchLeft": 0.0146
+      }
+    },
+    "surprise": {
+      "before": {
+        "browInnerUp": 0.3352,
+        "browOuterUpLeft": 0.2858,
+        "browDownLeft": -0.012,
+        "cheekSquintLeft": -0.0155,
+        "eyeSquintLeft": -0.0016,
+        "noseSneerLeft": 0.0111,
+        "mouthSmileLeft": -0.0283,
+        "mouthFrownLeft": -0.0061,
+        "mouthStretchLeft": 0.0051
+      },
+      "after": {
+        "browInnerUp": 0.2659,
+        "browOuterUpLeft": 0.1268,
+        "browDownLeft": -0.0111,
+        "cheekSquintLeft": 0.0314,
+        "eyeSquintLeft": -0.0251,
+        "noseSneerLeft": 0.0059,
+        "mouthSmileLeft": 0.0796,
+        "mouthFrownLeft": -0.0172,
+        "mouthStretchLeft": 0.0252
+      }
+    },
+    "sadness": {
+      "before": {
+        "browInnerUp": 0.2396,
+        "browOuterUpLeft": 0.0053,
+        "browDownLeft": 0.2333,
+        "cheekSquintLeft": 0.004,
+        "eyeSquintLeft": -0.0061,
+        "noseSneerLeft": -0.0162,
+        "mouthSmileLeft": -0.0316,
+        "mouthFrownLeft": 0.1725,
+        "mouthStretchLeft": 0.0437
+      },
+      "after": {
+        "browInnerUp": -0.0428,
+        "browOuterUpLeft": 0.008,
+        "browDownLeft": 0.1929,
+        "cheekSquintLeft": -0.0328,
+        "eyeSquintLeft": 0.0632,
+        "noseSneerLeft": -0.0017,
+        "mouthSmileLeft": 0.0195,
+        "mouthFrownLeft": 0.0188,
+        "mouthStretchLeft": 0.0102
+      }
+    },
+    "disgust": {
+      "before": {
+        "browInnerUp": 0.0276,
+        "browOuterUpLeft": -0.0015,
+        "browDownLeft": 0.0155,
+        "cheekSquintLeft": 0.1592,
+        "eyeSquintLeft": 0.0692,
+        "noseSneerLeft": 0.3642,
+        "mouthSmileLeft": 0.1499,
+        "mouthFrownLeft": 0.0166,
+        "mouthStretchLeft": 0.0155
+      },
+      "after": {
+        "browInnerUp": -0.0366,
+        "browOuterUpLeft": 0.0112,
+        "browDownLeft": 0.2293,
+        "cheekSquintLeft": 0.0816,
+        "eyeSquintLeft": 0.1489,
+        "noseSneerLeft": 0.309,
+        "mouthSmileLeft": 0.0252,
+        "mouthFrownLeft": -0.0031,
+        "mouthStretchLeft": 0.0137
+      }
+    },
+    "anger": {
+      "before": {
+        "browInnerUp": 0.058,
+        "browOuterUpLeft": 0.0036,
+        "browDownLeft": 0.405,
+        "cheekSquintLeft": 0.0137,
+        "eyeSquintLeft": -0.0044,
+        "noseSneerLeft": 0.051,
+        "mouthSmileLeft": 0.0458,
+        "mouthFrownLeft": 0.0184,
+        "mouthStretchLeft": 0.0202
+      },
+      "after": {
+        "browInnerUp": -0.0067,
+        "browOuterUpLeft": 0.008,
+        "browDownLeft": 0.0634,
+        "cheekSquintLeft": 0.0143,
+        "eyeSquintLeft": 0.0113,
+        "noseSneerLeft": 0.0664,
+        "mouthSmileLeft": -0.0,
+        "mouthFrownLeft": -0.0006,
+        "mouthStretchLeft": 0.0155
+      }
+    },
+    "anticipation": {
+      "before": {
+        "browInnerUp": 0.007,
+        "browOuterUpLeft": -0.0023,
+        "browDownLeft": -0.0006,
+        "cheekSquintLeft": 0.0932,
+        "eyeSquintLeft": 0.1185,
+        "noseSneerLeft": 0.0009,
+        "mouthSmileLeft": 0.1235,
+        "mouthFrownLeft": 0.0093,
+        "mouthStretchLeft": 0.0276
+      },
+      "after": {
+        "browInnerUp": 0.2918,
+        "browOuterUpLeft": 0.0471,
+        "browDownLeft": -0.057,
+        "cheekSquintLeft": -0.0176,
+        "eyeSquintLeft": -0.0393,
+        "noseSneerLeft": 0.0189,
+        "mouthSmileLeft": 0.0502,
+        "mouthFrownLeft": -0.0277,
+        "mouthStretchLeft": 0.0337
+      }
+    }
+  },
+  "colab_summary": {
+    "gpu": "Tesla T4",
+    "counts": {
+      "train_emotiontalk": 11640,
+      "dev_emotiontalk": 598,
+      "test_emotiontalk": 1471,
+      "train_h3_verified": 46,
+      "test_h3_verified": 13
+    },
+    "best_epoch": {
+      "epoch": 4,
+      "score": 0.48309,
+      "path": "/content/drive/MyDrive/ActorStudio-EmotionTalk/full-20261129/round8-calibrated-hybrid/checkpoints/best-epoch-04.pt",
+      "sha256": "1cb2126660ccc633f5bea1f32708dbdb4b8ab341dbe7fe44a9b5f7ae09df56e1"
+    },
+    "total_seconds": 604.08,
+    "pt_sha256": "40efe505b9c5a30be0e8c7649216aba4a8288a4551116bcc67129c299a08fc2a",
+    "onnx_sha256": "4c9cf8598b2cc71240d654978ffda329e8c5dff517c0b04dedb5d44cd4f67e08"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "verifiedUTC": "2026-11-25T12:25:01.571970+00:00",
+  "candidate1": {
+    "title": "LPS Head / Infinite, 3D Head Scan",
+    "scanCreator": "Lee Perry-Smith / Infinite-Realities",
+    "archiveConversion": [
+      "Morgan McGuire",
+      "Guedis Cardenas"
+    ],
+    "alternateDistribution": "Keijiro Takahashi",
+    "archive": "https://casual-effects.com/g3d/data10/research/model/lpshead/lpshead.zip",
+    "archiveMetadata": "https://casual-effects.com/g3d/data10/research/model/lpshead/info.js",
+    "archiveBytes": 43603192,
+    "archiveSHA256": "cc683bb006de4c1770ffbf0ec6da64c02df0173398001013b3782814b6d619ca",
+    "alternateCommit": "150b6c46ebb6a011b93ed2e0fee9b612df78281b",
+    "alternateColor": "https://raw.githubusercontent.com/keijiro/InfiniteScan/150b6c46ebb6a011b93ed2e0fee9b612df78281b/Assets/InfiniteScan/Textures/lambertian.jpg",
+    "alternateColorByteIdenticalToArchive": true,
+    "license": "CC-BY-3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "files": {
+      "lambertian.jpg": {
+        "bytes": 8975275,
+        "sha256": "4fc7297835e2081cb914d1a8507fc837687102eed7bd3c6bed25b72960a09e08",
+        "size": [
+          4096,
+          4096
+        ],
+        "mode": "RGB"
+      },
+      "bump.png": {
+        "bytes": 33859474,
+        "sha256": "18a3eeff4c3c704e3134282ac3c868ce50cadb6c8f3e27af0e05314b752e2e4b",
+        "size": [
+          6000,
+          6000
+        ],
+        "mode": "I;16"
+      },
+      "Infinite-Scan_License.txt": {
+        "bytes": 1206,
+        "sha256": "1b59bb1510129b9048e9c69a8edb4526ad7dbef33a54010df16a6b194deacfe7"
+      },
+      "License.txt": {
+        "bytes": 1747,
+        "sha256": "19640b8bbcc488694b24798a8fb7de9e111007bcaef8512ff830a4270c9bc927"
+      },
+      "regions.json": {
+        "bytes": 43660,
+        "sha256": "2946859465a989064edf4b43b898513a72ba74cff2c014dcd8cba315fd5234b1"
+      }
+    },
+    "colorAgainstR180": {
+      "method": "4096 source downsampled with PIL Lanczos to 1024. Compare r180 Map-COL.jpg on color pixels selected on the r180 source with RGB range >22 /255.",
+      "pearsonRGBPooled": 0.9969890338473677,
+      "meanAbsoluteRGBErrorU8": [
+        1.46357,
+        1.31324,
+        1.53878
+      ]
+    },
+    "heightAgainstR180": {
+      "method": "Raw 6000x6000 U16 and r180 4096 JPEG converted to F and downsampled with PIL Lanczos to 1024; Pearson over crop [359,250,659,380] on both.",
+      "pearson": 0.9996277118531655
+    },
+    "binaryRoundTrip": {
+      "texels": 1416888,
+      "mismatchesAfterFloat32Times65535Rounded": 0,
+      "maskCorrespondsToLabels": true,
+      "rawU16UnitsHaveNoPublishedMillimeterCalibration": true
+    }
+  },
+  "candidate2": {
+    "title": "Ten24 / 3D Scan Store Free HD Female Head",
+    "officialProduct": "https://www.3dscanstore.com/blog/Free-3D-Head-Model",
+    "licenseTerms": "https://www.3dscanstore.com/terms-and-conditions-licensing",
+    "download": "https://samplescan.s3.us-west-2.amazonaws.com/3D_ScanStore_Free+Head.zip",
+    "archiveSizeBytesVerifiedFromHTTPContentRange": 2019571774,
+    "zipEntries": 90,
+    "verifiedInMemoryOnly": [
+      "Textures/JPG/Face/Face_Albedo.jpg",
+      "Textures/JPG/Face/Face_Normal.jpg"
+    ],
+    "verifiedResolution": [
+      8192,
+      8192
+    ],
+    "verifiedFromZipDirectoryOnly": {
+      "Textures/Displacement/Face_Displacement.tif": 134242472,
+      "Textures/JPG/Face/Face_Roughness.jpg": 28709114,
+      "Textures/JPG/Face/Face_Specular.jpg": 38996623
+    },
+    "eligibility": "The product grants personal use; Personal Single User expressly permits any noncommercial personal project and anatomical study. Private noncommercial localhost digital-character rendering fits that grant. Company commercial R&D, commercial use, asset redistribution, exportable character makers, and anatomy/photography viewers have separate restrictions. This iteration chose internal visual comparison only; no Ten24 image, model or derivative is stored or shipped here.",
+    "hasPeriocularSkin": true,
+    "releasedAtlasContainsOpenEyeAperture": true,
+    "closedLidSurfaceVerified": false
+  },
+  "identityReference": {
+    "file": "reference/model.png",
+    "pixels": [
+      1536,
+      1024
+    ],
+    "eyeFissureApproxSourcePixels": [
+      75,
+      82
+    ],
+    "method": "Visual endpoint estimate on the original portrait, not camera-calibrated."
+  }
+}

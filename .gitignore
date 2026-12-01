@@ -1,0 +1,34 @@
+.cache/
+.deps/
+.env/
+.ruff_cache/
+node_modules/
+__pycache__/
+*.pyc
+reference/model.png
+training/runs/
+*.log
+
+# UE5 build artifacts & heavy binary Content/Staging (managed in dedicated modeling session)
+ue5/ActorStudioUE/.vs/
+ue5/ActorStudioUE/Binaries/
+ue5/ActorStudioUE/DerivedDataCache/
+ue5/ActorStudioUE/Intermediate/
+ue5/ActorStudioUE/Saved/
+ue5/ActorStudioUE/Content/
+ue5/ActorStudioUE/Staging/
+ue5/ActorStudioUE/Plugins/**/Binaries/
+ue5/ActorStudioUE/Plugins/**/Intermediate/
+
+# Ten24 personal-license raw scan binaries & Blender working files (keep README & legal manifests)
+assets/private/ten24-head/Blender/
+assets/private/ten24-head/FBX/
+assets/private/ten24-head/OBJ/
+assets/private/ten24-head/Textures/
+assets/private/ten24-head/runtime/
+assets/*.blend
+assets/detailed-actor.glb
+
+# Pre-upgrade local backup weights (already archived in snapshots/) & raw multi-clip zip archives
+assets/v9/models/*.baseline-*
+evidence/**/*.zip

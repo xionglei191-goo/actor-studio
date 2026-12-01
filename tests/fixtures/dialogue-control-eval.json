@@ -1,0 +1,198 @@
+{
+  "feature": "F11",
+  "baseline_model": "H-w128-s23.pt",
+  "trained_model": "H-dialogue-w128-s23.pt",
+  "stages": [
+    "listening",
+    "pre_speech",
+    "speaking",
+    "post_speech"
+  ],
+  "real_heldout": {
+    "listening_jaw_open": 0.001371,
+    "listening_jaw_open_causal_audio_only": 0.002194,
+    "listening_head_jerk": 0.001435,
+    "listening_upper_vel": 0.001735,
+    "listening_backchannel_smoothness": 0.874546,
+    "turn_transition_jerk": 0.001115,
+    "post_speech_jerk": 0.001051,
+    "pre_speech_lead_err_ms": 36.5385,
+    "counts": {
+      "listening_windows": 38,
+      "pre_speech_windows": 52,
+      "post_speech_windows": 25
+    },
+    "jaw_lag_ms": 33.33,
+    "bilabial_hit": 0.929563,
+    "bilabial_frames": 2016,
+    "oral_29ch_mae": 0.054723,
+    "raw_neural_oral_29ch_mae": 0.053254,
+    "clips_evaluated": 134,
+    "tongue_volume_drift": 0.009223,
+    "tongue_volume_drift_p95": 0.019415,
+    "tongue_volume_drift_max": 0.024068,
+    "method": "v8_enclosed_mesh_volume",
+    "samples": 1376
+  },
+  "synthetic_h3": {
+    "nonlip_mae": 0.090499,
+    "lips_mae": 0.019823,
+    "head6d_mae": 0.140062,
+    "matched_pairs": 2,
+    "mean_nonlip_change": 0.044212,
+    "context_pair_nonlip_change": 0.025678,
+    "visible_only_distillation": true,
+    "clips_evaluated": 8
+  },
+  "baseline_real_heldout": {
+    "listening_jaw_open": 0.145579,
+    "listening_jaw_open_causal_audio_only": 0.145579,
+    "listening_head_jerk": 0.001097,
+    "listening_upper_vel": 0.001107,
+    "listening_backchannel_smoothness": 0.901109,
+    "turn_transition_jerk": 0.001451,
+    "post_speech_jerk": 0.001085,
+    "pre_speech_lead_err_ms": 169.8718,
+    "counts": {
+      "listening_windows": 38,
+      "pre_speech_windows": 52,
+      "post_speech_windows": 25
+    },
+    "jaw_lag_ms": 33.33,
+    "bilabial_hit": 0.905258,
+    "bilabial_frames": 2016,
+    "oral_29ch_mae": 0.055072,
+    "raw_neural_oral_29ch_mae": 0.050908,
+    "clips_evaluated": 134,
+    "tongue_volume_drift": 0.009223,
+    "tongue_volume_drift_p95": 0.019415,
+    "tongue_volume_drift_max": 0.024068,
+    "method": "v8_enclosed_mesh_volume",
+    "samples": 1376
+  },
+  "baseline_synthetic_h3": {
+    "nonlip_mae": 0.089467,
+    "lips_mae": 0.022832,
+    "head6d_mae": 0.135265,
+    "matched_pairs": 2,
+    "mean_nonlip_change": 0.035669,
+    "context_pair_nonlip_change": 0.02832,
+    "visible_only_distillation": true,
+    "clips_evaluated": 8
+  },
+  "baseline_vs_trained": {
+    "listening_jaw_open": {
+      "baseline": 0.145579,
+      "trained": 0.001371,
+      "delta": -0.144208
+    },
+    "listening_jaw_open_causal_audio_only": {
+      "baseline": 0.145579,
+      "trained": 0.002194,
+      "delta": -0.143385
+    },
+    "listening_head_jerk": {
+      "baseline": 0.001097,
+      "trained": 0.001435,
+      "delta": 0.000338
+    },
+    "listening_backchannel_smoothness": {
+      "baseline": 0.901109,
+      "trained": 0.874546,
+      "delta": -0.026563
+    },
+    "turn_transition_jerk": {
+      "baseline": 0.001451,
+      "trained": 0.001115,
+      "delta": -0.000336
+    },
+    "post_speech_jerk": {
+      "baseline": 0.001085,
+      "trained": 0.001051,
+      "delta": -3.4e-05
+    },
+    "pre_speech_lead_err_ms": {
+      "baseline": 169.8718,
+      "trained": 36.5385,
+      "delta": -133.3333
+    },
+    "jaw_lag_ms": {
+      "baseline": 33.33,
+      "trained": 33.33,
+      "delta": 0.0
+    },
+    "bilabial_hit": {
+      "baseline": 0.905258,
+      "trained": 0.929563,
+      "delta": 0.024305
+    },
+    "oral_29ch_mae": {
+      "baseline": 0.055072,
+      "trained": 0.054723,
+      "delta": -0.000349
+    },
+    "raw_neural_oral_29ch_mae": {
+      "baseline": 0.050908,
+      "trained": 0.053254,
+      "delta": 0.002346
+    },
+    "tongue_volume_drift": {
+      "baseline": 0.009223,
+      "trained": 0.009223,
+      "delta": 0.0
+    },
+    "h3_nonlip_mae": {
+      "baseline": 0.089467,
+      "trained": 0.090499,
+      "delta": 0.001032
+    },
+    "h3_lips_mae": {
+      "baseline": 0.022832,
+      "trained": 0.019823,
+      "delta": -0.003009
+    },
+    "h3_mean_nonlip_change": {
+      "baseline": 0.035669,
+      "trained": 0.044212,
+      "delta": 0.008543
+    },
+    "h3_context_pair_nonlip_change": {
+      "baseline": 0.02832,
+      "trained": 0.025678,
+      "delta": -0.002642
+    }
+  },
+  "dataset_sources": {
+    "beat2_zh_heldout_windows": 214,
+    "cavfa_heldout_clips": 134,
+    "susu_interacts": {
+      "available": false,
+      "license": "CC BY-NC 4.0"
+    },
+    "cavfa": {
+      "train": 3286,
+      "val": 69,
+      "test": 65
+    },
+    "h3_visible": {
+      "train": 8,
+      "val": 4,
+      "test": 4
+    },
+    "h3_matched_pairs": {
+      "train": 4,
+      "val": 0,
+      "test": 2
+    },
+    "context_pair_cached": true,
+    "output_dim": 303,
+    "audio_dim": 67
+  },
+  "thresholds": {
+    "listening_jaw_open_lt_0_03": true,
+    "pre_speech_lead_err_ms_lt_50": true,
+    "jaw_lag_ms_le_33_33": true,
+    "bilabial_hit_ge_0_90": true,
+    "tongue_volume_drift_le_0_021": true
+  }
+}

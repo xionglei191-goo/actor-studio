@@ -1,0 +1,14 @@
+{
+  "takes": 24,
+  "blocks": 8,
+  "takes_per_instruction": 8,
+  "width": 512,
+  "height": 384,
+  "frames_requested": 100,
+  "fps": 24,
+  "steps": 6,
+  "protocol_sha256": "3423bcddd1c676f7ad6c34370a02bb2ac1438d9a075f55cedb8f4a0c3d985095",
+  "workflow_sha256": "48e4a73f7012977819f854c19c9438ceb145619a6a9b40a44eb28cc2f3b8ecf4",
+  "panel_sha256": "2d94879750191eb1307488a3564ed30182ebd5ed02f909602093bb45326c9c95",
+  "sources_sha256": "5e598e48339e173149c30f4325da2e654cbaba983a851548213d19e9046e61f9"
+}

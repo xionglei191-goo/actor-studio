@@ -1,0 +1,440 @@
+{
+  "generated_at": "2026-12-01T12:14:25+08:00",
+  "calibration_asset": "assets\\ue-rig-response-calibration.json",
+  "upgraded_jobs_dir": ".cache\\h3-wheel72\\jobs-calibrated-full29",
+  "expressive_face_channels": 30,
+  "transfers_head_pose": true,
+  "transfers_binocular_gaze": true,
+  "bilabial_seal_violations": 0,
+  "median_clamp_fraction": {
+    "legacy_13ch": 0.22036,
+    "calibrated_29ch": 0.02632
+  },
+  "visual_separability_72_clips": {
+    "h3_source_9class": {
+      "hits_total": 58,
+      "clips_total": 72,
+      "accuracy": 0.8056,
+      "by_emotion_hits_of_8": {
+        "中性": 8,
+        "喜悦": 8,
+        "信任": 8,
+        "恐惧": 4,
+        "惊讶": 6,
+        "悲伤": 5,
+        "厌恶": 5,
+        "愤怒": 6,
+        "期待": 8
+      },
+      "collapsed_to_neutral_of_8": {
+        "喜悦": 0,
+        "信任": 0,
+        "恐惧": 0,
+        "惊讶": 0,
+        "悲伤": 0,
+        "厌恶": 0,
+        "愤怒": 0,
+        "期待": 0
+      }
+    },
+    "legacy_13ch_ue_9class": {
+      "hits_total": 16,
+      "clips_total": 72,
+      "accuracy": 0.2222,
+      "by_emotion_hits_of_8": {
+        "中性": 8,
+        "喜悦": 2,
+        "信任": 3,
+        "恐惧": 0,
+        "惊讶": 0,
+        "悲伤": 0,
+        "厌恶": 0,
+        "愤怒": 0,
+        "期待": 3
+      },
+      "collapsed_to_neutral_of_8": {
+        "喜悦": 0,
+        "信任": 5,
+        "恐惧": 1,
+        "惊讶": 0,
+        "悲伤": 8,
+        "厌恶": 3,
+        "愤怒": 8,
+        "期待": 5
+      }
+    },
+    "calibrated_29ch_head_gaze_9class": {
+      "hits_total": 46,
+      "clips_total": 72,
+      "accuracy": 0.6389,
+      "by_emotion_hits_of_8": {
+        "中性": 8,
+        "喜悦": 4,
+        "信任": 5,
+        "恐惧": 1,
+        "惊讶": 4,
+        "悲伤": 4,
+        "厌恶": 7,
+        "愤怒": 6,
+        "期待": 7
+      },
+      "collapsed_to_neutral_of_8": {
+        "喜悦": 0,
+        "信任": 3,
+        "恐惧": 0,
+        "惊讶": 0,
+        "悲伤": 1,
+        "厌恶": 0,
+        "愤怒": 0,
+        "期待": 1
+      }
+    }
+  },
+  "by_emotion": {
+    "joy": {
+      "label_zh": "喜悦",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 2.836,
+        "calibrated_29ch": 1.448
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.7482,
+        "calibrated_29ch": 0.9593
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": -2.35,
+          "legacy_ue": -1.81,
+          "calibrated_ue": -2.58
+        },
+        "outer_brow_height": {
+          "source": -1.39,
+          "legacy_ue": -0.56,
+          "calibrated_ue": -1.4
+        },
+        "eye_aperture": {
+          "source": -2.63,
+          "legacy_ue": -0.15,
+          "calibrated_ue": -3.13
+        },
+        "nose_sneer_lift": {
+          "source": 2.48,
+          "legacy_ue": 1.37,
+          "calibrated_ue": 1.12
+        },
+        "mouth_corner_drop": {
+          "source": -9.45,
+          "legacy_ue": -6.59,
+          "calibrated_ue": -4.65
+        },
+        "lip_aperture": {
+          "source": 9.51,
+          "legacy_ue": 0.32,
+          "calibrated_ue": 7.72
+        }
+      }
+    },
+    "trust": {
+      "label_zh": "信任",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 0.337,
+        "calibrated_29ch": 0.445
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.925,
+        "calibrated_29ch": 0.6895
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": -0.08,
+          "legacy_ue": 0.41,
+          "calibrated_ue": 0.03
+        },
+        "outer_brow_height": {
+          "source": 0.12,
+          "legacy_ue": 0.27,
+          "calibrated_ue": 0.02
+        },
+        "eye_aperture": {
+          "source": -0.38,
+          "legacy_ue": -0.01,
+          "calibrated_ue": -0.23
+        },
+        "nose_sneer_lift": {
+          "source": 0.36,
+          "legacy_ue": 0.23,
+          "calibrated_ue": 0.29
+        },
+        "mouth_corner_drop": {
+          "source": -2.16,
+          "legacy_ue": -1.37,
+          "calibrated_ue": -1.11
+        },
+        "lip_aperture": {
+          "source": -0.16,
+          "legacy_ue": -0.26,
+          "calibrated_ue": 1.06
+        }
+      }
+    },
+    "fear": {
+      "label_zh": "恐惧",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 3.642,
+        "calibrated_29ch": 1.532
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.5381,
+        "calibrated_29ch": 0.9879
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": 7.38,
+          "legacy_ue": 4.26,
+          "calibrated_ue": 4.77
+        },
+        "outer_brow_height": {
+          "source": 3.04,
+          "legacy_ue": 3.02,
+          "calibrated_ue": 3.23
+        },
+        "eye_aperture": {
+          "source": 5.4,
+          "legacy_ue": 0.93,
+          "calibrated_ue": 3.97
+        },
+        "nose_sneer_lift": {
+          "source": 0.64,
+          "legacy_ue": 0.57,
+          "calibrated_ue": 0.22
+        },
+        "mouth_corner_drop": {
+          "source": 2.62,
+          "legacy_ue": -2.37,
+          "calibrated_ue": 0.92
+        },
+        "lip_aperture": {
+          "source": 9.58,
+          "legacy_ue": 0.4,
+          "calibrated_ue": 6.73
+        }
+      }
+    },
+    "surprise": {
+      "label_zh": "惊讶",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 4.24,
+        "calibrated_29ch": 1.501
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.3023,
+        "calibrated_29ch": 0.9899
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": 5.99,
+          "legacy_ue": 3.08,
+          "calibrated_ue": 3.53
+        },
+        "outer_brow_height": {
+          "source": 2.22,
+          "legacy_ue": 2.26,
+          "calibrated_ue": 2.59
+        },
+        "eye_aperture": {
+          "source": 2.78,
+          "legacy_ue": 0.62,
+          "calibrated_ue": 2.13
+        },
+        "nose_sneer_lift": {
+          "source": 0.17,
+          "legacy_ue": 0.66,
+          "calibrated_ue": 0.19
+        },
+        "mouth_corner_drop": {
+          "source": 4.48,
+          "legacy_ue": -2.62,
+          "calibrated_ue": 2.32
+        },
+        "lip_aperture": {
+          "source": 13.42,
+          "legacy_ue": 0.69,
+          "calibrated_ue": 10.07
+        }
+      }
+    },
+    "sadness": {
+      "label_zh": "悲伤",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 1.164,
+        "calibrated_29ch": 0.628
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.9193,
+        "calibrated_29ch": 0.9483
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": -2.14,
+          "legacy_ue": -1.39,
+          "calibrated_ue": -2.51
+        },
+        "outer_brow_height": {
+          "source": -3.05,
+          "legacy_ue": -0.91,
+          "calibrated_ue": -1.76
+        },
+        "eye_aperture": {
+          "source": -1.28,
+          "legacy_ue": 0.07,
+          "calibrated_ue": -1.75
+        },
+        "nose_sneer_lift": {
+          "source": 0.01,
+          "legacy_ue": -0.37,
+          "calibrated_ue": -0.12
+        },
+        "mouth_corner_drop": {
+          "source": 4.36,
+          "legacy_ue": 2.69,
+          "calibrated_ue": 4.0
+        },
+        "lip_aperture": {
+          "source": 0.52,
+          "legacy_ue": -0.18,
+          "calibrated_ue": 1.68
+        }
+      }
+    },
+    "disgust": {
+      "label_zh": "厌恶",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 2.285,
+        "calibrated_29ch": 0.82
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.8565,
+        "calibrated_29ch": 0.9679
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": -6.19,
+          "legacy_ue": -2.95,
+          "calibrated_ue": -4.92
+        },
+        "outer_brow_height": {
+          "source": -3.72,
+          "legacy_ue": -1.72,
+          "calibrated_ue": -3.14
+        },
+        "eye_aperture": {
+          "source": -4.26,
+          "legacy_ue": -0.26,
+          "calibrated_ue": -3.08
+        },
+        "nose_sneer_lift": {
+          "source": 0.98,
+          "legacy_ue": 0.39,
+          "calibrated_ue": 0.77
+        },
+        "mouth_corner_drop": {
+          "source": 1.0,
+          "legacy_ue": -0.8,
+          "calibrated_ue": 1.22
+        },
+        "lip_aperture": {
+          "source": 3.1,
+          "legacy_ue": 1.03,
+          "calibrated_ue": 4.55
+        }
+      }
+    },
+    "anger": {
+      "label_zh": "愤怒",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 1.066,
+        "calibrated_29ch": 0.624
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.9535,
+        "calibrated_29ch": 0.9592
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": -5.22,
+          "legacy_ue": -2.29,
+          "calibrated_ue": -4.56
+        },
+        "outer_brow_height": {
+          "source": -2.8,
+          "legacy_ue": -1.16,
+          "calibrated_ue": -2.94
+        },
+        "eye_aperture": {
+          "source": -0.71,
+          "legacy_ue": -0.18,
+          "calibrated_ue": -1.48
+        },
+        "nose_sneer_lift": {
+          "source": 0.22,
+          "legacy_ue": -0.33,
+          "calibrated_ue": -0.0
+        },
+        "mouth_corner_drop": {
+          "source": 2.87,
+          "legacy_ue": 2.27,
+          "calibrated_ue": 2.4
+        },
+        "lip_aperture": {
+          "source": 0.34,
+          "legacy_ue": 0.21,
+          "calibrated_ue": 1.82
+        }
+      }
+    },
+    "anticipation": {
+      "label_zh": "期待",
+      "visible_geometry_mae_pct_iod": {
+        "legacy_13ch": 0.756,
+        "calibrated_29ch": 0.562
+      },
+      "visible_geometry_direction_cosine": {
+        "legacy_13ch": 0.9103,
+        "calibrated_29ch": 0.9543
+      },
+      "cues_pct_iod": {
+        "inner_brow_height": {
+          "source": 4.24,
+          "legacy_ue": 3.18,
+          "calibrated_ue": 3.24
+        },
+        "outer_brow_height": {
+          "source": 2.07,
+          "legacy_ue": 1.56,
+          "calibrated_ue": 1.37
+        },
+        "eye_aperture": {
+          "source": 2.6,
+          "legacy_ue": 0.27,
+          "calibrated_ue": 2.39
+        },
+        "nose_sneer_lift": {
+          "source": -0.04,
+          "legacy_ue": -0.2,
+          "calibrated_ue": -0.17
+        },
+        "mouth_corner_drop": {
+          "source": 1.17,
+          "legacy_ue": 1.02,
+          "calibrated_ue": 1.22
+        },
+        "lip_aperture": {
+          "source": -0.27,
+          "legacy_ue": 0.07,
+          "calibrated_ue": 1.03
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 4.84
+}

@@ -1,0 +1,23 @@
+{
+  "name": "speech-actor-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild web/studio.js --bundle --format=esm --outfile=web/studio.bundle.js && npm run build:eye && npm run build:head-stage && npm run build:head-study",
+    "build:eye": "esbuild web/eye-lab.js --bundle --format=esm --outfile=web/eye-lab.bundle.js",
+    "build:head-stage": "esbuild web/head-stage-v6.js --bundle --format=esm --outfile=web/head-stage-v6.bundle.js",
+    "build:head-study": "esbuild web/head-study.js --bundle --format=esm --outfile=web/head-study.bundle.js",
+    "build:actor": "node tools/build-actor.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.3.0",
+    "@gltf-transform/extensions": "^4.3.0",
+    "@gltf-transform/functions": "^4.3.0",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.56.1"
+  }
+}

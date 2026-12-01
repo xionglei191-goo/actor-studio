@@ -1,0 +1,10 @@
+{
+  "source": "round7 historical audio; functional test only",
+  "speakers": 8,
+  "recordings": 16,
+  "windows": 128,
+  "single_window_cpu_median_ms": 0.14230003580451012,
+  "neutral_max_abs": 0.0,
+  "fear_sadness_mean_abs_difference": 0.02567626604286488,
+  "sha256": "bfb7fe7e31cec2b92f58fcccbdf5a169fec067477957e2c47a4650057eb7a650"
+}

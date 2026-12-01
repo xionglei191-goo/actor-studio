@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单人独白盲评</title>
+<style>
+:root{color-scheme:light;font:16px/1.55 "Source Sans 3","Microsoft YaHei",sans-serif;background:#f7f6f2;color:#252622}
+*{box-sizing:border-box}body{max-width:990px;margin:32px auto;padding:0 20px}h1,h2,p{margin:.45em 0}
+h1{font-size:1.75rem}h2{font-size:1.2rem}small{color:#52534c}section{border-top:1px solid #cfcec3;padding:16px 0}
+.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}figure{margin:0}figcaption{font-weight:650}
+video{width:100%;aspect-ratio:16/9;background:#222;display:block;border-radius:5px}fieldset{border:0;padding:0;margin:12px 0}
+label{margin-right:12px;display:inline-block}input,button{font:inherit}input[type=text]{width:min(100%,36em);padding:6px;border:1px solid #aaa99e;border-radius:4px}
+button{margin:6px 8px 4px 0;padding:7px 15px;border:1px solid #73756b;border-radius:5px;background:white;color:#20382e;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #5083c1}button.primary{background:#254c3b;color:#fff}.feedback{font-size:.92rem;color:#315742}details{margin:14px 0}
+@media(max-width:620px){body{margin:16px auto}.players{grid-template-columns:1fr;gap:8px}}
+</style>
+<main><h1>单人独白盲评</h1>
+<p>请开声音，按正常速度各看一遍。先看 A、B 两段，每段约 8 秒，全程使用同一条普通话原声。</p>
+<section aria-labelledby="main-question"><h2 id="main-question">哪一版更像这个人在自然地说这句话？</h2>
+<div class="players" id="first"></div>
+<fieldset><legend>第一遍观感</legend>
+<label><input type="radio" name="firstVote" value="A">片 A 更自然</label><label><input type="radio" name="firstVote" value="B">片 B 更自然</label><label><input type="radio" name="firstVote" value="tie">接近</label><label><input type="radio" name="firstVote" value="unsure">判断不出</label></fieldset>
+<p><label for="moment">哪个词或哪一秒最显僵，可选</label></p><input id="moment" type="text" placeholder="片号、时间或词语，以及你看到的动作">
+<div><button class="primary" id="saveFirst">保存第一遍判断</button><span id="msg" role="status" class="feedback"></span></div>
+</section>
+<section id="second" hidden><h2>哪段更容易让你感觉到僵硬？</h2><div class="players" id="next"></div>
+<fieldset><legend>对照观感</legend><label><input type="radio" name="secondVote" value="C">片 C 更僵</label><label><input type="radio" name="secondVote" value="D">片 D 更僵</label><label><input type="radio" name="secondVote" value="tie">接近</label><label><input type="radio" name="secondVote" value="unsure">判断不出</label></fieldset>
+<details><summary>查看同一时段的真人原声</summary><video playsinline controls preload="none" src="真人原声.mp4"></video></details>
+<details id="mouth"><summary>选看嘴角动作的复验</summary><div class="players" id="last"></div><fieldset><legend>哪一版嘴角的起落更合这句话？</legend><label><input type="radio" name="mouthVote" value="E">片 E</label><label><input type="radio" name="mouthVote" value="F">片 F</label><label><input type="radio" name="mouthVote" value="tie">接近</label><label><input type="radio" name="mouthVote" value="unsure">判断不出</label></fieldset></details>
+<button class="primary" id="download">导出我的判断</button><span role="status" id="saved" class="feedback"></span></section></main>
+<script>
+const byId=id=>document.getElementById(id), storeKey='solo-147-163-review-v1';
+let vote={};try{vote=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch{}
+const draw=(container,letters)=>{for(const letter of letters){const figure=document.createElement('figure'),cap=document.createElement('figcaption'),movie=document.createElement('video');cap.textContent='片 '+letter;movie.controls=true;movie.playsInline=true;movie.preload='metadata';movie.src=letter+'.mp4';movie.setAttribute('aria-label','片 '+letter);figure.append(cap,movie);container.append(figure)}};
+const shuffled=(a,b)=>Math.random()<.5?[a,b]:[b,a];
+vote.firstOrder??=shuffled('A','B');vote.secondOrder??=shuffled('C','D');vote.mouthOrder??=shuffled('E','F');
+draw(byId('first'),vote.firstOrder);draw(byId('next'),vote.secondOrder);draw(byId('last'),vote.mouthOrder);
+document.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement)document.querySelectorAll('video').forEach(v=>{if(v!==e.target)v.pause()})},true);
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(vote));return true}catch{return false}}
+const value=name=>document.querySelector('input[name="'+name+'"]:checked')?.value;
+for(const key of ['firstVote','secondVote','mouthVote']){const input=[...document.querySelectorAll('input[name="'+key+'"]')].find(x=>x.value===vote[key]);if(input)input.checked=true}
+byId('moment').value=vote.moment||'';if(vote.firstVote)byId('second').hidden=false;
+byId('saveFirst').onclick=()=>{if(!value('firstVote')){byId('msg').textContent='先选择一个判断。';return}vote.firstVote=value('firstVote');vote.moment=byId('moment').value;vote.sample='147_19_F_TY_163';vote.savedAt=new Date().toISOString();byId('msg').textContent=persist()?'已保存在此浏览器。':'已记在本页，可导出保存。';byId('second').hidden=false};
+document.querySelectorAll('input[name="secondVote"]').forEach(x=>x.onchange=()=>{vote.secondVote=value('secondVote');persist()});
+document.querySelectorAll('input[name="mouthVote"]').forEach(x=>x.onchange=()=>{vote.mouthVote=value('mouthVote');persist()});
+byId('download').onclick=()=>{vote.moment=byId('moment').value;vote.secondVote=value('secondVote')||null;persist();const url=URL.createObjectURL(new Blob([JSON.stringify(vote,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='单人独白盲评.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);byId('saved').textContent='已导出。'};
+</script></html>

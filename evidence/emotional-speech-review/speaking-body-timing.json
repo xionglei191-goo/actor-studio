@@ -1,0 +1,586 @@
+{
+  "model": {
+    "body": "H-dialogue-w128-s23",
+    "face": "V10-DualPath-60Hz",
+    "seed": 23
+  },
+  "source": {
+    "dataset": "BAAI/Chinese-LiPS",
+    "revision": "db96948538811029011eee44602438a26710ecd9",
+    "license": "CC BY-NC-SA 4.0",
+    "input": "Original Mandarin WAV files and their transcripts. Real-time inference and audio clock replayed without a UE streamer."
+  },
+  "measure": {
+    "body": "42 local joint quaternions; head, spine and shoulders measured at 60 Hz after publishing on the browser playout timeline.",
+    "held": "Within speech, trim 0.30 s at each end. For 30 Hz intervals turning more than 0.01 degrees, count 60 Hz half-steps moving under 0.0001 degrees.",
+    "angular_acceleration": "90th percentile of the norm of consecutive world-space angular velocity changes, degrees/s squared.",
+    "onset": "Rotation between the last frame before PCM zero and the frame at PCM zero.",
+    "input_identity": "Bitwise equality on the 30 Hz motion, 60 Hz face, tongue, seal, lip depth, original PCM and timing."
+  },
+  "speaking": [
+    {
+      "recording": "005_29_F_LY_021",
+      "audio_s": 3.363,
+      "native_frames": 200,
+      "joints": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder"
+      ],
+      "moving_half_steps": [
+        158,
+        148,
+        140,
+        116,
+        160,
+        158
+      ],
+      "held_half_steps": {
+        "before": [
+          79,
+          74,
+          70,
+          58,
+          80,
+          79
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "head_onset_step_deg": [
+        1.2698,
+        0.0662
+      ],
+      "head_angular_acceleration_p90_deg_s2": [
+        3053.3,
+        344.1
+      ],
+      "unchanged": {
+        "keys30": true,
+        "oral": true,
+        "pcm": true,
+        "samples": true,
+        "clock": true,
+        "times": true,
+        "face60": true,
+        "body30_at_native_timestamps": true
+      }
+    },
+    {
+      "recording": "006_30_F_QC_094",
+      "audio_s": 8.44,
+      "native_frames": 506,
+      "joints": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder"
+      ],
+      "moving_half_steps": [
+        452,
+        412,
+        434,
+        406,
+        372,
+        398
+      ],
+      "held_half_steps": {
+        "before": [
+          226,
+          206,
+          217,
+          203,
+          186,
+          199
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "head_onset_step_deg": [
+        4.7499,
+        0.2476
+      ],
+      "head_angular_acceleration_p90_deg_s2": [
+        1126.5,
+        258.1
+      ],
+      "unchanged": {
+        "keys30": true,
+        "oral": true,
+        "pcm": true,
+        "samples": true,
+        "clock": true,
+        "times": true,
+        "face60": true,
+        "body30_at_native_timestamps": true
+      }
+    },
+    {
+      "recording": "010_26_M_ZX_055",
+      "audio_s": 7.989,
+      "native_frames": 478,
+      "joints": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder"
+      ],
+      "moving_half_steps": [
+        440,
+        424,
+        432,
+        436,
+        422,
+        434
+      ],
+      "held_half_steps": {
+        "before": [
+          220,
+          212,
+          216,
+          218,
+          211,
+          217
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "head_onset_step_deg": [
+        2.6383,
+        0.1375
+      ],
+      "head_angular_acceleration_p90_deg_s2": [
+        1913.1,
+        392.3
+      ],
+      "unchanged": {
+        "keys30": true,
+        "oral": true,
+        "pcm": true,
+        "samples": true,
+        "clock": true,
+        "times": true,
+        "face60": true,
+        "body30_at_native_timestamps": true
+      }
+    },
+    {
+      "recording": "015_51_F_JKYS_017",
+      "audio_s": 3.031,
+      "native_frames": 180,
+      "joints": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder"
+      ],
+      "moving_half_steps": [
+        142,
+        142,
+        142,
+        142,
+        142,
+        142
+      ],
+      "held_half_steps": {
+        "before": [
+          71,
+          71,
+          71,
+          71,
+          71,
+          71
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "head_onset_step_deg": [
+        0.9545,
+        0.0498
+      ],
+      "head_angular_acceleration_p90_deg_s2": [
+        2444.1,
+        471.0
+      ],
+      "unchanged": {
+        "keys30": true,
+        "oral": true,
+        "pcm": true,
+        "samples": true,
+        "clock": true,
+        "times": true,
+        "face60": true,
+        "body30_at_native_timestamps": true
+      }
+    },
+    {
+      "recording": "147_19_F_TY_163",
+      "audio_s": 8.707,
+      "native_frames": 522,
+      "joints": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder"
+      ],
+      "moving_half_steps": [
+        476,
+        324,
+        376,
+        308,
+        298,
+        306
+      ],
+      "held_half_steps": {
+        "before": [
+          238,
+          162,
+          188,
+          154,
+          149,
+          153
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "head_onset_step_deg": [
+        3.1552,
+        0.1645
+      ],
+      "head_angular_acceleration_p90_deg_s2": [
+        597.2,
+        166.4
+      ],
+      "unchanged": {
+        "keys30": true,
+        "oral": true,
+        "pcm": true,
+        "samples": true,
+        "clock": true,
+        "times": true,
+        "face60": true,
+        "body30_at_native_timestamps": true
+      }
+    },
+    {
+      "recording": "153_22_M_LY_058",
+      "audio_s": 7.795,
+      "native_frames": 466,
+      "joints": [
+        "Head",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "LeftShoulder",
+        "RightShoulder"
+      ],
+      "moving_half_steps": [
+        428,
+        418,
+        424,
+        416,
+        422,
+        428
+      ],
+      "held_half_steps": {
+        "before": [
+          214,
+          209,
+          212,
+          208,
+          211,
+          214
+        ],
+        "after": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "head_onset_step_deg": [
+        1.0659,
+        0.0556
+      ],
+      "head_angular_acceleration_p90_deg_s2": [
+        2385.1,
+        514.9
+      ],
+      "unchanged": {
+        "keys30": true,
+        "oral": true,
+        "pcm": true,
+        "samples": true,
+        "clock": true,
+        "times": true,
+        "face60": true,
+        "body30_at_native_timestamps": true
+      }
+    }
+  ],
+  "listening": [
+    {
+      "clip": "015_51_F_JKYS_017",
+      "recognized_segments": 2,
+      "frames_with_tail": 230,
+      "moving_intervals": 0,
+      "held_steps": [
+        0,
+        0
+      ],
+      "steps": 0,
+      "max_head_step_deg": [
+        0.0,
+        0.0
+      ],
+      "coarse_endpoint_max_error_deg": 0.0,
+      "model_calls": 24,
+      "layer_ticks": [
+        58,
+        115,
+        230
+      ]
+    },
+    {
+      "clip": "005_29_F_LY_021",
+      "recognized_segments": 2,
+      "frames_with_tail": 250,
+      "moving_intervals": 0,
+      "held_steps": [
+        0,
+        0
+      ],
+      "steps": 0,
+      "max_head_step_deg": [
+        0.0,
+        0.0
+      ],
+      "coarse_endpoint_max_error_deg": 0.0,
+      "model_calls": 26,
+      "layer_ticks": [
+        63,
+        125,
+        250
+      ]
+    },
+    {
+      "clip": "153_22_M_LY_058",
+      "recognized_segments": 4,
+      "frames_with_tail": 516,
+      "moving_intervals": 0,
+      "held_steps": [
+        0,
+        0
+      ],
+      "steps": 0,
+      "max_head_step_deg": [
+        0.0,
+        0.0
+      ],
+      "coarse_endpoint_max_error_deg": 0.0,
+      "model_calls": 58,
+      "layer_ticks": [
+        129,
+        258,
+        516
+      ]
+    }
+  ],
+  "film": {
+    "file": "speaking-body-timing.mp4",
+    "sha256": "e8209d71c876387bae49e4f266161c901c040df5bacfb198dc679191b7ac5ec1",
+    "size": [
+      1920,
+      624
+    ],
+    "individual_native_render": [
+      960,
+      540
+    ],
+    "frames": 436,
+    "fps": 60,
+    "native_frame_count": 872,
+    "source_fps": 60,
+    "channels": "Original mono 24 kHz AAC from the first cut, stream copied; decoded PCM matched exactly.",
+    "decoded_pcm_sha256": "ca929b482364e62ee634194595de64585eb1adb098fe3c8005f1b8daa96b3069",
+    "chapters": [
+      {
+        "clip": "015_51_F_JKYS_017",
+        "text": "第三部分是四季药膳。",
+        "frames": 208,
+        "start_frame": 0
+      },
+      {
+        "clip": "005_29_F_LY_021",
+        "text": "我们来看一下路线规，路线规划。",
+        "frames": 228,
+        "start_frame": 208
+      }
+    ],
+    "renderer": "Unreal Engine 5.8 game, offscreen, production skeletal meshes and scene shared with the official project.",
+    "level": "/Game/Maps/L_BioFrameStudio.L_BioFrameStudio",
+    "camera": "CineCamera_BioFrame85mm",
+    "lens_mm": 85.0,
+    "skeletal_meshes": [
+      "/Game/Characters/StudioHost/SKM_StudioHost_BodyMesh.SKM_StudioHost_BodyMesh",
+      "/Game/BioHuman/MetaHumans/MHC_EastAsian_Host/Face/SKM_MHC_EastAsian_Host_FaceMesh.SKM_MHC_EastAsian_Host_FaceMesh"
+    ],
+    "motion_difference": "Only head, three spine segments and the two shoulders were switched between measured before and after tracks.",
+    "frame_capture": "One world tick at 1/60 s per input frame. No extra ticks while waiting for screenshots.",
+    "result_by_clip": [
+      {
+        "clip": "015_51_F_JKYS_017",
+        "frames": 208,
+        "jaw_peak_to_peak": 0.377265322371386,
+        "max_paired_jaw_curve_delta": 2.3283064365386963e-10,
+        "max_paired_lip_socket_distance_delta_cm": 9.70325375604375e-10,
+        "lip_socket_distance_range_cm": [
+          1.381563843709513,
+          2.3507150519022324
+        ],
+        "median_abs_consecutive_change_in_head_step_deg": [
+          0.00689983297852053,
+          0.008115185073316891
+        ]
+      },
+      {
+        "clip": "005_29_F_LY_021",
+        "frames": 228,
+        "jaw_peak_to_peak": 0.456614697817713,
+        "max_paired_jaw_curve_delta": 0.0,
+        "max_paired_lip_socket_distance_delta_cm": 6.59472476627343e-14,
+        "lip_socket_distance_range_cm": [
+          1.278527317011212,
+          2.5597429279314197
+        ],
+        "median_abs_consecutive_change_in_head_step_deg": [
+          0.004415027760001203,
+          0.004213868201380873
+        ]
+      }
+    ],
+    "snapshots_streamed": false,
+    "decoded_native_frame_check": {
+      "frames_decoded": 436,
+      "sampled_panels": 16,
+      "max_mean_absolute_pixel_error_8bit": 1.8628
+    },
+    "renderer_comparison_still": {
+      "file": "speaking-body-renderers.jpg",
+      "frame": 78,
+      "time_s": 1.3,
+      "description": "Crops from the original photo preview and the corrected production UE capture at the same input and timestamp."
+    }
+  },
+  "limits": "The 1048 held steps refer to the 60 Hz input of the renderer. The production UE rig additionally smooths its head and spine. Three ordinary listening clips did not trigger a nod. The matched speech comparison has no perceptual blind ratings.",
+  "summary": {
+    "speakers": 6,
+    "speech_seconds": 39.325,
+    "joints": {
+      "Head": {
+        "moving_half_steps": 2096,
+        "held_before": 1048,
+        "held_after": 0
+      },
+      "Spine": {
+        "moving_half_steps": 1868,
+        "held_before": 934,
+        "held_after": 0
+      },
+      "Spine1": {
+        "moving_half_steps": 1948,
+        "held_before": 974,
+        "held_after": 0
+      },
+      "Spine2": {
+        "moving_half_steps": 1824,
+        "held_before": 912,
+        "held_after": 0
+      },
+      "LeftShoulder": {
+        "moving_half_steps": 1816,
+        "held_before": 908,
+        "held_after": 0
+      },
+      "RightShoulder": {
+        "moving_half_steps": 1866,
+        "held_before": 933,
+        "held_after": 0
+      }
+    },
+    "largest_head_onset_step_degrees": [
+      4.7499,
+      0.2476
+    ]
+  },
+  "verification": {
+    "python_tests_passed": 234,
+    "playout_js_passed": true,
+    "local_workbench": {
+      "mode": "threejs",
+      "model": "V10-DualPath-60Hz",
+      "samples": 15360,
+      "seconds": 0.64,
+      "underruns": 0,
+      "drawn": 39,
+      "firstAudioMs": 1820,
+      "errors": [],
+      "signallingConnections": 0
+    }
+  },
+  "superseded_preview": {
+    "renderer": "Three.js photo projected onto portrait-bust.glb",
+    "sha256": "2dcc4fef42c222af9b9f9a17ee5e0bb2317ddca485d3c00cb5888b17e2985c15",
+    "asset_meshes": [
+      "Face, hair and tailoring",
+      "Eye Right",
+      "Eye Left",
+      "Upper dental edge",
+      "Oral cavity"
+    ],
+    "use": "Used initially to inspect body cadence. Replaced the preview with the production UE portrait in the delivered film."
+  }
+}

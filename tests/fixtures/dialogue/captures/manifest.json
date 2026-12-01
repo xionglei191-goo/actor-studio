@@ -1,0 +1,18 @@
+{
+  "recordings": [
+    {
+      "id": "22_luqi_2_114_114",
+      "language": "zh",
+      "alignment": "zh/22_luqi_2_114_114/alignment.TextGrid"
+    },
+    {
+      "id": "13_lu_2_96_96",
+      "language": "zh"
+    },
+    {
+      "id": "12_zhao_2_70_70",
+      "language": "zh",
+      "alignment": "zh/12_zhao_2_70_70/alignment.TextGrid"
+    }
+  ]
+}

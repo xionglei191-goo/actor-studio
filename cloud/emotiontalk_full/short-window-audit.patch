@@ -1,0 +1,20 @@
+--- emotiontalk.py
++++ short_audit_extractor.py
+@@ -173,7 +173,7 @@
+             raise MissingAudio("No audio stream. Supply the matching Audio.tar.") from None
+         raise ValueError("Audio decode failed: " + message)
+     pcm = np.frombuffer(sound.stdout, "<f4")
+-    if len(pcm) < 16000:
++    if not len(pcm):
+         raise ValueError("Less than one second of audio")
+     audio = offline(pcm, 16000)
+     size = 384
+@@ -210,7 +210,7 @@
+         raise ValueError(f"Target face ambiguous or poorly visible ({ambiguous} multiple-face frames)")
+     rms = 10 ** (audio[:n, 64] - 2)
+     speech = (rms > max(0.001, float(np.quantile(rms, .9)) * .12)) & np.asarray(visible[:n])
+-    if np.count_nonzero(speech[32:]) < 12:
++    if np.count_nonzero(speech) < 12:
+         raise ValueError("Fewer than 12 usable speech frames after the V10 warm-up")
+     output.parent.mkdir(parents=True, exist_ok=True)
+     tmp = output.with_suffix(".part")
