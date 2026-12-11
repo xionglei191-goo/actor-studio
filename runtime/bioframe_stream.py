@@ -345,9 +345,9 @@ def build_bioframes_for_chunk(
         breath_phase = breath.phase if breath else (breath_phase + _TAU * breath_hz * dt) % _TAU
         sweat = float(np.clip(0.65 * max(0.0, ans.sympathetic - 0.35) + 0.25 * max(0.0, arousal - 0.55), 0.0, 1.0))
 
-        l2_face = [float(x) for x in np.clip(row[:_N_FACE], 0.0, 1.0)]
+        l2_face = np.clip(row[:_N_FACE], 0.0, 1.0).tolist()
         quats = row[_N_FACE:].reshape(_N_JOINTS, 4)
-        l1_body = {name: [float(v) for v in quats[j]] for j, name in enumerate(JOINT_NAMES)}
+        l1_body = dict(zip(JOINT_NAMES, quats.tolist()))
         head_q = quats[0]
 
         gate, pupil, inhibit, rebound = autonomic_4[i] if autonomic_4 is not None else (0., 0., 0., 0.)
@@ -1270,9 +1270,9 @@ class BioFrameBroadcaster:
                     qs[jidx] = _compose_joint_rotvec(qs[jidx], offset[0])
 
             self._current_motion = motion
-            l2_face = [float(x) for x in np.clip(motion[:_N_FACE], 0.0, 1.0)]
+            l2_face = np.clip(motion[:_N_FACE], 0.0, 1.0).tolist()
             quats = motion[_N_FACE:].reshape(_N_JOINTS, 4)
-            l1_body = {name: [float(v) for v in quats[j]] for j, name in enumerate(JOINT_NAMES)}
+            l1_body = dict(zip(JOINT_NAMES, quats.tolist()))
 
             # 3. Step 240 Hz binocular ocular physiology (coupled to V10 60Hz ANS co-leakage when active)
             self._frame_autonomic = tuple(map(float, active_ans4)) if active_ans4 is not None else (0., 0., 0., 0.)

@@ -69,6 +69,8 @@ class TestBioFrameStream(unittest.TestCase):
         samples = np.arange(15360, dtype=np.float32)
         pcm = (.18 * np.sin(samples * 2 * np.pi * 180 / 24000) * np.hanning(len(samples))).astype("f")
         request = {"text": "边。", "history": "", "model": serve._default_model_name(serve.models()), "seed": 23}
+        expected_features = serve.AudioFrames(24000).push(pcm)
+        apply_posture = serve.SpeakingPosture.apply_track
 
         def performance(packet_size):
             class Recorded:
@@ -76,10 +78,21 @@ class TestBioFrameStream(unittest.TestCase):
                     for start in range(0, len(pcm), packet_size):
                         yield pcm[start:start+packet_size], 24000
 
-            packets = []
-            with patch.object(serve, "voice", Recorded()), patch.object(serve, "encoder", _StubSemantics()):
+            packets, feature_blocks = [], []
+
+            def capture_features(posture, motion, audio, restraint, *, arousal):
+                self.assertEqual(len(audio), len(motion))
+                feature_blocks.append(audio.copy())
+                return apply_posture(posture, motion, audio, restraint, arousal=arousal)
+
+            with (
+                patch.object(serve, "voice", Recorded()),
+                patch.object(serve, "encoder", _StubSemantics()),
+                patch.object(serve.SpeakingPosture, "apply_track", capture_features),
+            ):
                 serve.perform(request, threading.Event(), packets.append, broadcaster=BioFrameBroadcaster(udp_enabled=False))
             self.assertEqual(packets[-1]["type"], "end")
+            np.testing.assert_array_equal(np.concatenate(feature_blocks), expected_features)
             return {key: b"".join(base64.b64decode(p[key]) for p in packets if p.get(key))
                     for key in ("pcm", "motion", "tongue", "face60", "tongue60")}
 
@@ -378,97 +391,98 @@ class TestBioFrameStream(unittest.TestCase):
 
     def test_launch_perform_and_interrupt_concurrency_race(self) -> None:
         bc = BioFrameBroadcaster(fps=60, udp_enabled=False)
+        model = serve.meta()["default"]
 
-        class _SlowInterruptibleVoice:
-            def stream(self, text: str, context: str = "", seed: int = 17, instruct_override=None):
-                rate = 24000
-                t_base = np.arange(4800, dtype=np.float32) / float(rate)
-                for idx in range(6):
-                    time.sleep(0.05)
-                    yield (0.18 * np.sin(2.0 * math.pi * (160.0 + 10.0 * idx) * t_base)).astype(np.float32), rate
+        def launch(text, utterance_id, seed, on_packet=None):
+            done = threading.Event()
+            request = {"text": text, "history": "", "model": model, "seed": seed, "utterance_id": utterance_id}
+            packet_types = []
 
-        class _SlowEncodeSemantics(_StubSemantics):
-            def __init__(self) -> None:
+            def worker(req, cancelled, publish):
+                def observe(packet):
+                    packet_types.append(packet["type"])
+                    if on_packet is not None:
+                        on_packet(packet)
+                    publish(packet)
+
+                try:
+                    serve.perform(req, cancelled, observe, broadcaster=bc)
+                finally:
+                    done.set()
+
+            bc.launch_perform(worker, request)
+            return done, packet_types
+
+        def check_replacement(worker, expected_id):
+            done, packets = worker
+            self.assertTrue(done.wait(5.0), f"{expected_id} worker did not finish after handoff")
+            self.assertEqual(packets[-1:], ["end"])
+            # The local broadcaster has no background clock. Advance five seconds of
+            # playback explicitly, independently of model loading or scheduler speed.
+            stages = []
+            for _ in range(5 * 60):
+                clock = bc.step_frame(1.0 / 60.0).clock
+                if not stages or clock.stage != stages[-1]:
+                    stages.append(clock.stage)
+                if clock.stage == "listening":
+                    self.assertIsNone(clock.utterance_id)
+                    break
+                self.assertEqual(clock.utterance_id, expected_id)
+            self.assertEqual(stages, ["pre_speech", "speaking", "post_speech", "listening"])
+
+        # Replace an utterance while its first playable packet is still being published.
+        first_chunk, release_first = threading.Event(), threading.Event()
+
+        def hold_first_chunk(packet):
+            if packet["type"] == "chunk" and packet["count"] and not first_chunk.is_set():
+                first_chunk.set()
+                release_first.wait()
+
+        with patch.object(serve, "Semantics", _StubSemantics), patch.object(serve, "Voice", _StubVoice):
+            old, first_packets = launch("第一句话正在说话。", "race_utt1", 11, hold_first_chunk)
+            try:
+                self.assertTrue(first_chunk.wait(15.0), "first utterance did not produce playable motion")
+                for _ in range(60):
+                    clock = bc.step_frame(1.0 / 60.0).clock
+                    if clock.stage == "speaking":
+                        break
+                self.assertEqual((clock.utterance_id, clock.stage), ("race_utt1", "speaking"))
+                new = launch("第二句话立刻接管。", "race_utt2", 12)
+            finally:
+                release_first.set()
+            check_replacement(new, "race_utt2")
+            self.assertTrue(old.wait(1.0), "superseded worker did not exit")
+            self.assertNotIn("end", first_packets)
+            self.assertNotIn("error", first_packets)
+
+        # Stop during encoding, before the cancelled utterance can claim the broadcaster.
+        class SlowSemantics(_StubSemantics):
+            def __init__(self):
                 self.entered = threading.Event()
                 self.release = threading.Event()
 
-            def encode(self, text: str, history: str = "") -> np.ndarray:
+            def encode(self, text, history=""):
                 if "slow_encode" in text:
                     self.entered.set()
-                    self.release.wait(timeout=2.0)
+                    self.release.wait()
                 return super().encode(text, history)
 
+        slow = SlowSemantics()
         with (
-            patch.object(serve, "warm", lambda: None),
-            patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _SlowInterruptibleVoice),
-            TestClient(serve.app) as client,
+            patch.object(serve, "encoder", slow),
+            patch.object(serve, "director", None),
+            patch.object(serve, "voice", _StubVoice()),
         ):
-            default_model = client.get("/api/meta").json()["default"]
-            req1 = {"text": "第一句话正在说话。", "history": "", "model": default_model, "seed": 11, "utterance_id": "race_utt1"}
-            req2 = {"text": "第二句话立刻接管。", "history": "", "model": default_model, "seed": 12, "utterance_id": "race_utt2"}
-
-            bc.launch_perform(lambda r, c, p: serve.perform(r, c, p, broadcaster=bc), req1)
-            deadline = time.monotonic() + 3.0
-            while time.monotonic() < deadline:
-                f = bc.step_frame(1.0 / 60.0)
-                if f.clock.utterance_id == "race_utt1" and f.clock.stage in ("pre_speech", "speaking"):
-                    break
-                time.sleep(0.01)
-
-            bc.launch_perform(lambda r, c, p: serve.perform(r, c, p, broadcaster=bc), req2)
-            seen_utt2_speaking = False
-            returned_idle = False
-            deadline = time.monotonic() + 5.0
-            while time.monotonic() < deadline:
-                f = bc.step_frame(1.0 / 60.0)
-                if f.clock.utterance_id == "race_utt2" and f.clock.stage == "speaking":
-                    seen_utt2_speaking = True
-                if seen_utt2_speaking and f.clock.stage == "listening" and f.clock.utterance_id is None:
-                    returned_idle = True
-                    break
-                time.sleep(0.01)
-            self.assertTrue(seen_utt2_speaking)
-            self.assertTrue(returned_idle)
-
-        # Scenario 2: perform1 (inside encoder.encode) -> stop -> perform2
-        slow_sem = _SlowEncodeSemantics()
-        serve.encoder = None
-        serve.director = None
-        serve.voice = None
-        with (
-            patch.object(serve, "warm", lambda: None),
-            patch.object(serve, "Semantics", lambda: slow_sem),
-            patch.object(serve, "Voice", _StubVoice),
-            TestClient(serve.app) as client,
-        ):
-            default_model = client.get("/api/meta").json()["default"]
-            req1 = {"text": "slow_encode 第一句", "history": "", "model": default_model, "seed": 13, "utterance_id": "enc_utt1"}
-            req2 = {"text": "第二句正常完成", "history": "", "model": default_model, "seed": 14, "utterance_id": "enc_utt2"}
-
-            bc.launch_perform(lambda r, c, p: serve.perform(r, c, p, broadcaster=bc), req1)
-            self.assertTrue(slow_sem.entered.wait(timeout=2.0))
-            bc.interrupt()
-            bc.launch_perform(lambda r, c, p: serve.perform(r, c, p, broadcaster=bc), req2)
-            slow_sem.release.set()
-
-            seen_utt1 = False
-            seen_utt2_speaking = False
-            returned_idle = False
-            deadline = time.monotonic() + 5.0
-            while time.monotonic() < deadline:
-                f = bc.step_frame(1.0 / 60.0)
-                if f.clock.utterance_id == "enc_utt1":
-                    seen_utt1 = True
-                if f.clock.utterance_id == "enc_utt2" and f.clock.stage == "speaking":
-                    seen_utt2_speaking = True
-                if seen_utt2_speaking and f.clock.stage == "listening" and f.clock.utterance_id is None:
-                    returned_idle = True
-                    break
-                time.sleep(0.01)
-            self.assertFalse(seen_utt1)
-            self.assertTrue(seen_utt2_speaking)
-            self.assertTrue(returned_idle)
+            old, cancelled_packets = launch("slow_encode 第一句", "enc_utt1", 13)
+            try:
+                self.assertTrue(slow.entered.wait(2.0), "first utterance did not reach the encoder")
+                bc.interrupt()
+                new = launch("第二句正常完成", "enc_utt2", 14)
+            finally:
+                slow.release.set()
+            check_replacement(new, "enc_utt2")
+            self.assertTrue(old.wait(1.0), "cancelled encoder did not exit")
+            self.assertEqual(cancelled_packets, [])
 
     def test_ws_bioframe_malformed_json_keeps_socket_alive(self) -> None:
         serve.bioframe_broadcaster.configure_udp(host="127.0.0.1", port=0, enabled=False)

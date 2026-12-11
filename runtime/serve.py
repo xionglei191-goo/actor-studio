@@ -24,7 +24,7 @@ from runtime.mandarin_tongue import approach_alveolar_ridge
 from runtime.speaking_intent import expression_plan as expression_plan
 from runtime.attention import attach_to_broadcaster, router as attention_router
 from runtime.bioframe_stream import AudioPlayoutClock, BioFrameBroadcaster, build_bioframes_for_chunk, native_speech_track
-from runtime.features import AudioFrames
+from runtime.features import AUDIO_DIM, AudioFrames
 from runtime.ocular_physiology import BinocularOcularSystem
 from runtime.reaction_api import router_for as reaction_router
 from runtime.rig import FACE, JOINTS, ROOT, quaternions
@@ -234,8 +234,8 @@ def perform(request, cancelled, publish, broadcaster=None, audio_playout=None):
             bc.interrupt(utt_id)
             return
         audio_start=0; frame_start=0; extractor=None; rate=24000
-        all_audio=np.empty((0,67),"f")
-        frames=np.empty((0,67),"f")
+        pending_features=np.empty((0,AUDIO_DIM),"f")
+        frames=pending_features
         track=np.empty((0,51+42*4),"f")
         v9_muscle_q=np.empty((0,46),"f")
         v10_face60_q=np.empty((0,51),"f")
@@ -254,7 +254,7 @@ def perform(request, cancelled, publish, broadcaster=None, audio_playout=None):
         refiner.coarticulator.timing = alignment
 
         def publish_chunk(pcm, motion, tongue, seal):
-            nonlocal audio_start, frame_start, bf_seq, v9_muscle_q, respiration
+            nonlocal audio_start, frame_start, bf_seq, v9_muscle_q, respiration, pending_features
             nonlocal v10_face60_q, v10_tongue60_q, v10_ans60_q
             n = len(motion)
             packet = {"type": "chunk", "rate": rate, "sample": audio_start, "frame": frame_start,
@@ -262,7 +262,9 @@ def perform(request, cancelled, publish, broadcaster=None, audio_playout=None):
             if n:
                 if respiration is None:
                     respiration = bc.respiratory_state() if isinstance(bc, BioFrameBroadcaster) else Respiration()
-                features = all_audio[frame_start:frame_start+n]
+                # The oral refiner can hold back motion until the next audio packet.
+                features = pending_features[:n]
+                pending_features = pending_features[n:]
                 motion = posture.apply_track(motion, features, plan.restraint, arousal=plan.arousal)
                 motion, breaths = respiration.apply(motion, features, plan)
                 if use_v9:
@@ -328,7 +330,7 @@ def perform(request, cancelled, publish, broadcaster=None, audio_playout=None):
                     alignment.push(pcm, rate, refiner.coarticulator.syl_idx, final=last_partial)
                 frames=extractor.push(pcm)
                 if len(frames):
-                    all_audio=np.concatenate([all_audio,frames],axis=0)
+                    pending_features=np.concatenate((pending_features,frames),axis=0)
                     out,state=runner.run(None,{"audio":frames[None],"embedding":embedding,"style_noise":noise,"state":state})
                     sample=out[0]
                     quat=quaternions(sample[:,51:].reshape(len(frames),-1,6)).reshape(len(frames),-1)
