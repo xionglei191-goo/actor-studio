@@ -1,0 +1,3 @@
+/web/vendor/** text eol=lf
+# Retain the upstream npm package's indentation.
+/web/vendor/three/** whitespace=-space-before-tab

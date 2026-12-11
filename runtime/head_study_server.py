@@ -3,6 +3,10 @@ from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
 import json
+if __package__:
+ from .web_assets import browser_filename, entry_info
+else:
+ from web_assets import browser_filename, entry_info
 ROOT=Path(__file__).resolve().parents[1]
 def variants(base):
  shared=base/'Textures/JPG'
@@ -36,7 +40,10 @@ class Handler(SimpleHTTPRequestHandler):
    base=ROOT/'assets/private/ten24-head';relative=url[len('/assets/'):]
   elif url.startswith('/web/'):
    base=ROOT/'web';relative=url[len('/web/'):]
-   if relative not in {'head-study.html','head-study.css','head-study.bundle.js'}:return str(ROOT/'__not_found__')
+   allowed={'head-study.html','head-study.css','head-study.bundle.js'}
+   if relative not in allowed and relative not in entry_info(base,'head-study').get('modules',()):
+    return str(ROOT/'__not_found__')
+   relative=browser_filename(base,relative)
   else:return str(ROOT/'__not_found__')
   target=(base/relative).resolve()
   if not target.is_relative_to(base.resolve()) or target.suffix.lower() not in {'.glb','.json','.bin','.jpg','.png','.html','.css','.js'}:return str(ROOT/'__not_found__')

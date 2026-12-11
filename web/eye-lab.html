@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>声形 · 眼部实验室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/web/eye-lab.css"></head>
+<title>声形 · 眼部实验室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/web/eye-lab.css">
+<script type="importmap">
+{"imports":{"three":"/web/vendor/three/build/three.module.min.js","three/addons/":"/web/vendor/three/examples/jsm/"}}
+</script>
+</head>
 <body><main>
 <header><a href="/?view=detail">声形 <span>／ 眼部实验室</span></a><span id="status" role="status">正在构建眼部</span></header>
 <div class="layout"><section class="viewport" id="stage" aria-label="三维眼部"><canvas id="canvas" aria-label="可旋转的三维眼部"></canvas>
@@ -20,4 +24,4 @@
 <p class="scope">当前为眼部光学与生理运动模块。情绪、对话意图及人物身份仍由后续系统接入。</p>
 <a class="reference" href="https://random-eyes.vercel.app/" target="_blank" rel="noopener">查看原作者参考演示 ↗</a>
 <p class="hint">眼周皮肤细部：Lee Perry-Smith / Infinite-Realities，<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>。排除人工眼裂后重新映射；<a href="/assets/detail/ocular/v4/lps-periocular/source.json" target="_blank">扫描来源</a>。局部肤色和细纹另含<a href="/assets/detail/ocular/v4/identity-closed-source.json" target="_blank">合成素材</a>，并非模特实测。</p>
-</aside></div></main><script type="module" src="/web/eye-lab.bundle.js"></script></body></html>
+</aside></div></main><script type="module" onerror="import('/web/eye-lab.js')" src="/web/eye-lab.bundle.js"></script></body></html>

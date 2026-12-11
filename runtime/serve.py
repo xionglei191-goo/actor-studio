@@ -3,6 +3,7 @@ import base64
 import json
 import threading
 from contextlib import asynccontextmanager
+from pathlib import Path
 from urllib.parse import urlparse
 
 import numpy as np
@@ -37,6 +38,7 @@ from runtime.v9_performance import (
     v10_model_report,
 )
 from runtime.voice import Voice, speech_stream
+from runtime.web_assets import browser_filename
 
 web=ROOT/"web"
 voice_lock=threading.Lock()
@@ -654,7 +656,12 @@ def asset(name:str):
     return FileResponse(ROOT/"assets"/name)
 
 
+class BrowserFiles(StaticFiles):
+    def lookup_path(self, path):
+        return super().lookup_path(browser_filename(Path(self.directory), path))
+
+
 app.mount("/assets/detail",StaticFiles(directory=ROOT/"assets/detail",check_dir=False),name="detail-assets")
 app.mount("/assets/detail-graph",StaticFiles(directory=ROOT/"assets/detail-graph",check_dir=False),name="detail-graph")
 app.mount("/reference",StaticFiles(directory=ROOT/"reference"),name="reference")
-app.mount("/web",StaticFiles(directory=web),name="web")
+app.mount("/web",BrowserFiles(directory=web),name="web")

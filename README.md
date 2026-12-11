@@ -38,7 +38,9 @@ L3 分别控制左右眼的闭合程度。说话带笑时，一侧眨眼只减�
 
 - 双击 Start-Actor.cmd 可启动或进入本机工作台。已有服务只需打开页面。UE 实景使用本机 8888 的 Pixel Streaming 信令，工作台服务在 8764。网页三维可在渲染选项内切换。[启动器](Start-Actor.cmd) · [UE 场景与串流说明](ue5/ActorStudioUE/README_UE5_SETUP.md)
 - 本地环境位于 .env，中文编码器默认读取 .cache/bge-small-zh。Qwen3-TTS 默认读取 F:/LLM/Qwen3-TTS/models/Qwen3-TTS-12Hz-1.7B-CustomVoice。语音识别使用相邻 speech-performance 项目的资源。支持的路径覆盖为 ACTOR_TEXT_MODEL、ACTOR_TTS、ACTOR_SPEECH_TOOLS。[语义编码](runtime/semantics.py) · [声音](runtime/voice.py) · [语音识别](runtime/reaction_words.py)
-- 修改网页后在本目录执行 npm run build。Python 回归使用 .env/Scripts/python.exe -m unittest discover -s tests，语音播放器回归使用 node tests/speech_playout.cjs。运行服务的模块为 runtime.serve:app。
+- 新检出的工作台、眼部实验室和两个头部预览可离线读取网页源码，共用 `web/vendor/three` 中的一份 Three.js。运行这些页面只需原有的 Python 环境和角色资源。
+- 开发或录制回放时，在本目录执行 `npm ci` 会按锁文件生成四份独立的 `web/*.bundle.js`。修改网页后执行 `npm run build`，同时更新离线依赖和各入口的校验信息。独立包保留原有文件名，供验收、归档和部署使用。
+- Python 回归使用 .env/Scripts/python.exe -m unittest discover -s tests，语音播放器回归使用 node tests/speech_playout.cjs。运行服务的模块为 runtime.serve:app。
 - H 的 ONNX 与原生检查点放在 assets/models。V10 和共用的软组织资产位于 assets/v9。倾听的 small.pt 与 listener-timing.json 需要配套使用。训练产物须完成单独验证后才进入工作台。[模型选择](assets/models/selection.json) · [权重、数据来源与文件摘要](source-manifest.json)
 - 原始人物照片、可编辑角色文件、UE 工程与参考数据保留。Ten24 原始扫描的使用边界见其随附条款。[原始照片](reference/model.png) · [私有扫描说明](assets/private/ten24-head/README.md) · [署名与许可](NOTICE)
 

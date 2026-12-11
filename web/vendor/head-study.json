@@ -1,0 +1,15 @@
+{
+  "sha256": "e306cf6db6ba146ea9689308507d5fea2ca3b0426832458a1ac1f40038647a25",
+  "modules": [
+    "head-study.js",
+    "ocular/render-pipeline.js",
+    "ocular/skin-diffusion.js",
+    "vendor/three/build/three.core.min.js",
+    "vendor/three/build/three.module.min.js",
+    "vendor/three/examples/jsm/controls/OrbitControls.js",
+    "vendor/three/examples/jsm/environments/RoomEnvironment.js",
+    "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "vendor/three/examples/jsm/postprocessing/Pass.js",
+    "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+  ]
+}

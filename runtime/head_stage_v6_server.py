@@ -12,8 +12,10 @@ from websockets.exceptions import ConnectionClosed
 
 try:
     from head_study_server import ROOT, variants
+    from web_assets import browser_filename, entry_info
 except ImportError:
     from runtime.head_study_server import ROOT, variants
+    from runtime.web_assets import browser_filename, entry_info
 
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 PRIVATE=ROOT/'assets/private/ten24-head'
@@ -106,7 +108,11 @@ def health():return {'service':'private-animated-head-v6','scope':'local persona
 @app.api_route('/{path:path}',methods=['GET','HEAD'])
 def file(path:str):
     if not path:target=ROOT/'web/head-stage-v6.html'
-    elif path.startswith('web/') and path[4:] in WEB_FILES:target=ROOT/path
+    elif path.startswith('web/'):
+        name=path[4:]
+        if name not in WEB_FILES and name not in entry_info(ROOT/'web','head-stage-v6').get('modules',()):
+            raise HTTPException(404)
+        target=ROOT/'web'/browser_filename(ROOT/'web',name)
     elif path=='public/detailed-actor.glb':target=ROOT/'assets/detailed-actor.glb'
     elif path.startswith('v9-assets/'):
         target=(V9_PACK/path[10:]).resolve()

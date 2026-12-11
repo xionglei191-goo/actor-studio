@@ -3,6 +3,7 @@
 .env/
 .ruff_cache/
 node_modules/
+/web/*.bundle.js
 __pycache__/
 *.pyc
 reference/model.png

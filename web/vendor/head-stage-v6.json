@@ -1,0 +1,28 @@
+{
+  "sha256": "85dab58fee8a7d6eae8c79e13dc251069531afdefefbc1a17e740302d6ea3263",
+  "modules": [
+    "head-stage-v6.js",
+    "ocular/iris-maps.js",
+    "ocular/lash-shadow.js",
+    "ocular/optic-shader.js",
+    "ocular/optics.js",
+    "ocular/physiology.js",
+    "ocular/render-pipeline.js",
+    "ocular/scan-eyelids-v6.js",
+    "ocular/scan-lid-normal-v6.js",
+    "ocular/skin-diffusion.js",
+    "respiratory-surface.js",
+    "scan-v6/face-driver.js",
+    "scan-v6/optics.js",
+    "scan-v6/performance.js",
+    "v9/affect-muscles-v9.js",
+    "v9/soft-tissue-driver-v9.js",
+    "vendor/three/build/three.core.min.js",
+    "vendor/three/build/three.module.min.js",
+    "vendor/three/examples/jsm/controls/OrbitControls.js",
+    "vendor/three/examples/jsm/environments/RoomEnvironment.js",
+    "vendor/three/examples/jsm/loaders/GLTFLoader.js",
+    "vendor/three/examples/jsm/postprocessing/Pass.js",
+    "vendor/three/examples/jsm/utils/BufferGeometryUtils.js"
+  ]
+}
