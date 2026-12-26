@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import random
+import re
 from functools import lru_cache
 
 import numpy as np
@@ -23,6 +24,12 @@ def gaze_cues(encoder, text, history):
     context = .45 * joint + .55 * encoder.encode('', history) if history.strip() else joint
     scores = [float(np.dot(encoder.encode(description, ''), context)) for _, description in _CONTEXTS]
     best = int(np.argmax(scores))
+    # A persistent external fixation needs an event in the scene. Similarity
+    # to the nearest of four phrases alone can misclassify plain narration.
+    if _CONTEXTS[best][0] == 'orient':
+        scene = history + ' ' + text
+        if not re.search(r'异响|动静|听见|听到|声音|声响|响起|敲门|响了|爆炸|旁边突然|身后突然|看那边', scene):
+            return {}
     if best and scores[best] - sorted(scores)[-2] >= .035:
         return {'gaze_' + _CONTEXTS[best][0]: True}
     return {}

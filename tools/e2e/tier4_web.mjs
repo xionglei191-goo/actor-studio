@@ -4,7 +4,7 @@ import {
   bindPort8888OrPending,
   createMonitoredPage,
   launchBrowser,
-  makeTestRaterId,
+  checkConversationStart,
   probeHttpJson,
   waitAnimationFrames,
 } from './e2e_common.mjs'
@@ -14,116 +14,11 @@ export const TIER4_WEB_TESTS = [
     id: 'T4_SC_03',
     tier: 4,
     feature: 'F5xF6',
-    name: 'End-to-End 24-Pair Blind Evaluation Campaign via /?review=1 + /api/blind/* + isolated rater',
+    name: 'Conversation cancellation, failed voice, retry and permission denial',
     async run(ctx) {
-      if (!ctx.probe.blindApiOk) {
-        throw new PendingMilestoneError('/api/blind/status, /api/blind/vote, or /api/blind/export not yet deployed on :8764', 'F5xF6')
-      }
-      const raterId = makeTestRaterId('sc03')
-      const status0 = await probeHttpJson(`${ctx.baseUrl}/api/blind/status?rater_id=${encodeURIComponent(raterId)}`)
-      if (!status0.ok || status0.json?.total_pairs !== 24 || status0.json?.completed_count !== 0) {
-        throw new Error(`Unexpected initial /api/blind/status for ${raterId}: ${JSON.stringify(status0.json)}`)
-      }
-
-      const browser = await launchBrowser({ angle: 'swiftshader' })
+      const browser = await launchBrowser()
       try {
-        // Browser session A: full interrupted-exclusion + complete A/B + vote flow
-        const mA = await createMonitoredPage(browser, { viewport: { width: 1280, height: 820 } })
-        const browserRaterId = makeTestRaterId('sc03_ui')
-        try {
-          await mA.page.goto(`${ctx.baseUrl}/?review=1&rater_id=${encodeURIComponent(browserRaterId)}`, { waitUntil: 'networkidle', timeout: 30000 })
-          await mA.page.waitForFunction(() => window.actorStudio?.stats?.state === 'ready', {}, { timeout: 30000 })
-          await mA.page.locator('#first').waitFor({ timeout: 15000 })
-          const initTxt = await mA.page.locator('#reviewstatus').innerText()
-          if (!initTxt.includes('0')) {
-            throw new Error(`Expected fresh /?review=1 #reviewstatus to include '0', got "${initTxt}"`)
-          }
-          if (await mA.page.locator('[data-vote="0"]').isEnabled()) {
-            throw new Error('Vote button enabled before listening to both sides')
-          }
-
-          // Interrupt side A after 0.15s with side B: side A must NOT count
-          await mA.page.locator('#first').click()
-          await mA.page.waitForFunction(() => window.actorStudio.stats.seconds > 0.15, {}, { timeout: 30000 })
-          await mA.page.locator('#second').click()
-          await mA.page.waitForFunction(() => window.actorStudio.stats.state === 'done', {}, { timeout: 60000 })
-          if (await mA.page.locator('[data-vote="0"]').isEnabled()) {
-            throw new Error('Interrupted side A incorrectly enabled voting')
-          }
-
-          // Finish side A cleanly
-          await mA.page.locator('#first').click()
-          await mA.page.waitForFunction(() => document.querySelector('[data-vote="0"]').disabled === false, {}, { timeout: 60000 })
-
-          const voteResPromise = mA.page.waitForResponse(
-            res => res.url().includes('/api/blind/vote') && res.request().method() === 'POST',
-            { timeout: 10000 },
-          )
-          await mA.page.locator('[data-vote="0"]').click()
-          const voteRes = await voteResPromise
-          if (voteRes.status() !== 200) {
-            throw new Error(`POST /api/blind/vote returned HTTP ${voteRes.status()}`)
-          }
-          const voteJson = await voteRes.json()
-          const reqBody = voteRes.request().postDataJSON?.()
-          if (reqBody?.rater_id !== browserRaterId) {
-            throw new Error(`Expected browser POST /api/blind/vote rater_id=${browserRaterId}, got ${reqBody?.rater_id}`)
-          }
-          const rawVoteJson = JSON.stringify(voteJson)
-          for (const leakPrefix of ['A-w128', 'B-w128', 'C-w128', 'H-w128']) {
-            if (rawVoteJson.includes(leakPrefix)) {
-              throw new Error(`Blind vote UI response leaked ground-truth model name (${leakPrefix}): ${rawVoteJson}`)
-            }
-          }
-
-          const afterTxt = await mA.page.locator('#reviewstatus').innerText()
-          if (!afterTxt.includes('1')) {
-            throw new Error(`Expected #reviewstatus to update to 1 after vote, got "${afterTxt}"`)
-          }
-          assertNoBrowserErrors(mA)
-        } finally {
-          await mA.dispose()
-        }
-
-        // Verify export for the browser's isolated rater_id AND API isolated test rater
-        const exportedBrowser = await probeHttpJson(`${ctx.baseUrl}/api/blind/export?rater_id=${encodeURIComponent(browserRaterId)}`)
-        if (
-          !exportedBrowser.ok
-          || !exportedBrowser.json?.raters?.[browserRaterId]
-          || exportedBrowser.json?.anonymous_summary?.total_votes !== 1
-          || exportedBrowser.json?.unblinded_summary?.unblinded_votes_count !== 1
-        ) {
-          throw new Error(`GET /api/blind/export mismatch for ${browserRaterId}: ${JSON.stringify(exportedBrowser.json)}`)
-        }
-
-        const apiVote = await probeHttpJson(`${ctx.baseUrl}/api/blind/vote`, {
-          method: 'POST',
-          body: { pair_id: '01', choice: 'second', model_a: 'side0', model_b: 'side1', rater_id: raterId, notes: 'e2e_sc03' },
-        })
-        if (!apiVote.ok) {
-          throw new Error(`API POST /api/blind/vote failed for ${raterId}: HTTP ${apiVote.status} ${apiVote.text}`)
-        }
-        const status1 = await probeHttpJson(`${ctx.baseUrl}/api/blind/status?rater_id=${encodeURIComponent(raterId)}`)
-        if (!status1.ok || status1.json?.completed_count !== 1) {
-          throw new Error(`Expected completed_count=1 for ${raterId}, got ${JSON.stringify(status1.json)}`)
-        }
-
-        // Browser session B: verify fresh-session isolation still starts at 0
-        const mB = await createMonitoredPage(browser, { viewport: { width: 1280, height: 820 } })
-        try {
-          await mB.page.goto(`${ctx.baseUrl}/?review=1`, { waitUntil: 'networkidle', timeout: 30000 })
-          await mB.page.waitForFunction(() => window.actorStudio?.stats?.state === 'ready', {}, { timeout: 30000 })
-          await mB.page.locator('#reviewstatus').waitFor({ timeout: 15000 })
-          const freshTxt = await mB.page.locator('#reviewstatus').innerText()
-          if (!freshTxt.includes('0')) {
-            throw new Error(`Fresh session B polluted! Expected '0' in #reviewstatus, got "${freshTxt}"`)
-          }
-          assertNoBrowserErrors(mB)
-        } finally {
-          await mB.dispose()
-        }
-
-        return `24-pair campaign verified end-to-end (interrupted exclusion, POST /api/blind/vote, export, fresh session=0)`
+        return await checkConversationStart(browser, ctx.baseUrl, 'retry')
       } finally {
         await browser.close()
       }

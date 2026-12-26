@@ -243,6 +243,51 @@ class MandarinGestureTests(unittest.TestCase):
             self.assertEqual([last for _,_,last in packets],[False,False,False,True])
             np.testing.assert_array_equal(np.concatenate([a for a,_,_ in packets]),pcm)
 
+    def test_overlapped_recognition_never_applies_the_next_packets_words(self):
+        ahead = threading.Event()
+        recognizer = Mock()
+        recognizer.create_stream.return_value.result = SimpleNamespace(
+            tokens=list('白布'), timestamps=[.10, .36])
+        recognizer.decode_stream.side_effect = lambda _: ahead.set()
+        words = text_to_pinyin('白布在窗边')
+        timing, reference = (SpeechAlignment(words, recognizer) for _ in range(2))
+        packet = (np.zeros(5120, 'f'), 16000, False, None)
+        tail = (packet[0][:500], 16000, True, None)
+        cursor = SimpleNamespace(syl_idx=0)
+        stream = timing.pipelined(iter([packet] * 3 + [tail]), threading.Event(), cursor)
+        for i, (pcm, rate, final, _) in enumerate(stream):
+            if i == 0:
+                self.assertTrue(ahead.wait(3))
+                self.assertEqual(timing.anchors, {})
+            reference.push(pcm, rate, cursor.syl_idx, final=final)
+            self.assertEqual(timing.anchors, reference.anchors)
+            cursor.syl_idx += 1
+        self.assertEqual(cursor.syl_idx, 4)
+        self.assertEqual(timing.indices, [0, 1])
+        self.assertEqual(timing.samples, reference.samples)
+
+    def test_cancel_joins_the_alignment_decoder_without_applying_its_result(self):
+        started, stop, done = (threading.Event() for _ in range(3))
+        def decode(_):
+            started.set()
+            stop.wait(3)
+            done.set()
+
+        recognizer = Mock()
+        recognizer.decode_stream.side_effect = decode
+        recognizer.create_stream.return_value.result = SimpleNamespace(
+            tokens=list('白布'), timestamps=[.10, .36])
+        timing = SpeechAlignment(text_to_pinyin('白布'), recognizer)
+        packet = (np.zeros(5120, 'f'), 16000, False, None)
+        stream = timing.pipelined(iter([packet] * 9), stop, SimpleNamespace(syl_idx=0))
+        next(stream)
+        self.assertTrue(started.wait(3))
+        stop.set()
+        stream.close()
+        self.assertTrue(done.is_set())
+        self.assertEqual(timing.samples, 10240)
+        self.assertFalse(timing.anchors)
+
     def test_word_timing_uses_adjacent_matches_and_bounded_future_context(self):
         recognizer = Mock()
         stream = recognizer.create_stream.return_value

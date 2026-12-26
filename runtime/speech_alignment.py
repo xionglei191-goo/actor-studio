@@ -1,5 +1,7 @@
 """Streaming character-time observations for a known Mandarin script."""
 from bisect import bisect_left
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from functools import lru_cache
 from math import gcd
@@ -8,7 +10,7 @@ import logging
 import numpy as np
 from scipy.signal import resample_poly
 
-from runtime.features import FPS
+from runtime.features import AudioFrames, FPS
 from runtime.phonetics import text_to_pinyin
 from runtime.reaction_words import speech_recognizer
 
@@ -49,6 +51,63 @@ def analysis_packets(source, cancelled):
         yield pending, rate, True
 
 
+def _possible_air(features):
+    """A quiet unvoiced attack, not a known consonant or an isolated silent hop."""
+    level, periodic = features[:, 64], features[:, 66]
+    return (np.count_nonzero(level > -.55) >= 2 and level.max() < .44
+            and not np.any((periodic > .54) & (level > -.68)))
+
+
+def opening_air(features, *, final=False):
+    """Count only an isolated nonlexical burst before the first syllable.
+
+    Ask for a distinct quiet valley. A sustained aspirate, a whispered
+    consonant running into a vowel and a voiced hesitation all keep the
+    original clock. Indices stay relative to the untrimmed audio.
+    """
+    level = features[:, 64]
+    audible = np.flatnonzero(level > -.55)
+    if not len(audible):
+        return 0
+    first = int(audible[0])
+    quiet = level < -.90
+    gaps = np.flatnonzero(quiet[:-2] & quiet[1:-1] & quiet[2:])
+    for end in gaps:
+        if end <= first:
+            continue
+        if final and audible[-1] <= end:
+            return 0
+        burst = features[first:end]
+        if not _possible_air(burst) or burst[:, 48:64].mean(axis=1).max() > .52:
+            return 0
+        return int(end)
+    return 0
+
+
+def articulation_packets(source, cancelled, coarticulator):
+    """Keep the PCM grid. Only an ambiguous first packet can wait for one more."""
+    extractor = pending = None
+    for pcm, rate, final in analysis_packets(source, cancelled):
+        first = extractor is None
+        if first:
+            extractor = AudioFrames(rate)
+        features = extractor.push(pcm)
+        packet = pcm, rate, final, features
+        if first and not final and coarticulator.syllables and _possible_air(features):
+            pending = packet
+            continue
+        if pending is not None:
+            prefix = np.concatenate((pending[3], features))
+            coarticulator.initial_air_frames = opening_air(prefix, final=final)
+            yield pending
+            pending = None
+        if cancelled.is_set():
+            return
+        yield packet
+    if pending is not None and not cancelled.is_set():
+        yield pending
+
+
 class SpeechAlignment:
     """Match a short rolling PCM window to the planned words. All times are absolute audio frames."""
     def __init__(self, syllables, recognizer):
@@ -67,6 +126,41 @@ class SpeechAlignment:
             self.push(np.empty(0, dtype=np.float32), rate, cursor, final=True)
 
     def push(self, pcm, rate, cursor, *, final=False):
+        self._apply(self._recognize(pcm, rate, final), cursor)
+
+    def pipelined(self, packets, cancelled, coarticulator):
+        """Overlap the rolling audio decode with movement, without seeing a future anchor.
+
+        There is one recognition thread. It owns the raw PCM window until joined.
+        Only the consumer changes the phonetic timeline, just before each packet.
+        Two slots cover the 640 ms between recognizer calls. Never fetch an entire line.
+        """
+        def read():
+            if cancelled.is_set():
+                return None
+            packet = next(packets, None)
+            if packet is None or cancelled.is_set():
+                return None
+            pcm, rate, final, _ = packet
+            return packet, self._recognize(pcm, rate, final)
+
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="actor-align") as worker:
+            pending = deque([worker.submit(read)])
+            try:
+                while not cancelled.is_set():
+                    block = pending.popleft().result()
+                    if block is None or cancelled.is_set():
+                        return
+                    while len(pending) < 2:
+                        pending.append(worker.submit(read))
+                    packet, observation = block
+                    self._apply(observation, coarticulator.syl_idx)
+                    yield packet
+            finally:
+                for future in pending:
+                    future.cancel()
+
+    def _recognize(self, pcm, rate, final):
         if self.recognizer is None:
             return
         self.samples += len(pcm)
@@ -96,6 +190,12 @@ class SpeechAlignment:
         tokens, times = result.tokens, result.timestamps
         if not tokens or len(tokens) != len(times):
             return
+        return start, tuple(tokens), tuple(times), final
+
+    def _apply(self, observation, cursor):
+        if observation is None:
+            return
+        start, tokens, times, final = observation
         heard = [_sound(t) if len(t) == 1 else '' for t in tokens]
         # Anchor the overlapping window to earlier observations of the same audio.
         older = [i for i,t in self.anchors.items() if t < start*FPS]
@@ -129,6 +229,27 @@ class SpeechAlignment:
 
     def between_word_centers(self, frame):
         return self._adjacent(bisect_left(self.centers, frame))
+
+    def restart_index(self, frame, quiet_frames, cursor, pause_after):
+        """Recover the first word of a new burst from observations available now."""
+        # Exclude peaks inside the gap (e.g. an early mark on a quiet /f/).
+        end = frame - quiet_frames
+        right = bisect_left(self.centers, end + 1.)
+        if not right:
+            return None
+        last = self.indices[right - 1]
+        target = last + 1
+        if target >= len(self.words) or not -1 <= cursor - target <= 3:
+            return None
+        center = self.anchors.get(target)
+        if center is not None:
+            # A script jump, or a confirmed center still far in the future,
+            # is not evidence that this particular sound starts that word.
+            return target if -4. <= center - frame <= 7. and center - self.centers[right - 1] >= 7. else None
+        if (last in pause_after and end - self.centers[right - 1] <= .65 * FPS
+                and right == len(self.centers)):
+            return target
+        return None
 
     def stop_window(self, index):
         """Plausible closure times around a confirmed vowel center, in 30 Hz frames."""

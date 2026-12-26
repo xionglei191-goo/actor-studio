@@ -20,7 +20,7 @@ _SLOTS = [_SMILE, _CHEEK, _LID]
 def _joy_weight(warmth):
     # The standalone trust cue reaches .32. Stronger warmth recruits the
     # correction learned from speakers labelled happy.
-    return min(1., max(0., (warmth - .32) / .58))
+    return np.clip((warmth - .32) / .58, 0., 1.)
 
 
 @lru_cache(maxsize=1)
@@ -85,8 +85,22 @@ class SpeakingSmile:
         self.shape = curve * [amplitude*(1.-.64*restraint), amplitude, .58*amplitude]
         self.age = 0.
 
+    @classmethod
+    def prepare_listener(cls, face, warmth, arousal, restraint, *, recruitment=.5):
+        """Partial recruitment for an explicitly directed, non-speaking response."""
+        if warmth <= .10:
+            return
+        smile = cls()
+        smile._recruit(warmth, arousal, restraint, .54)
+        # Preserve coordination at one point on the measured trajectory.
+        apex = smile.shape[np.argmax(smile.shape[:, 0])]
+        for slots, amount in zip(_SLOTS, apex, strict=True):
+            face[slots] = np.maximum(face[slots], min(.25, recruitment * amount))
+
     def apply(self, face, windows, valence, arousal, restraint, clauses, corner_room):
         windows = np.asarray(windows).reshape(-1, len(OFFSETS), AUDIO_DIM)
+        warmth_track, energy_track, hold_track = (np.broadcast_to(v, (len(face),))
+                                                   for v in (valence, arousal, restraint))
         for i, row in enumerate(face):
             now = windows[i, CENTER_POS]
             voiced = now[66] > .32 and now[64] > -.76
@@ -99,7 +113,7 @@ class SpeakingSmile:
             if clause < 0:
                 clause = self.clause
             local = self.clause_valences[max(0, clause)] if self.clause_valences else 0.
-            warmth = valence
+            warmth = float(warmth_track[i])
             if self.follow_local_affect:
                 shift = 1.7*max(0., local-.06) - 1.4*max(0., -.06-local)
                 warmth += min(.36, max(-.36, shift))
@@ -120,7 +134,7 @@ class SpeakingSmile:
                     fresh_phrase = self.silent >= 8 and (accent > .32 or surge > .035)
                     evidence = opening or warm_turn or fresh_phrase or acoustic_rise
                 if self.shape is None and warmth > .18 and evidence:
-                    self._recruit(warmth, arousal, restraint, .54+accent+max(0., 2*surge))
+                    self._recruit(warmth, energy_track[i], hold_track[i], .54+accent+max(0., 2*surge))
                     self.armed = False
                 elif accent < .18 and surge < .026:
                     self.armed = True
@@ -158,8 +172,8 @@ class SpeakingSmile:
                 row[slots] = np.clip(base + (1.-base if amount >= 0. else base)*amount, 0., 1.)
 
         prosody = self.prosody.response(windows[:, CENTER_POS])
-        joy = _joy_weight(valence) * (1. - .64 * restraint)
-        if not joy or self.clause_valences or not len(face):
+        joy = _joy_weight(warmth_track) * (1. - .64 * hold_track)
+        if not np.any(joy) or self.clause_valences or not len(face):
             return
         delta = joy * prosody
         for slots, amount in ((_SMILE, delta * corner_room), (_CHEEK, .44 * delta)):

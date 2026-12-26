@@ -141,10 +141,6 @@ export function toWsUrl(baseUrl, wsPath) {
   return u.toString()
 }
 
-export function makeTestRaterId(prefix = 'e2e') {
-  return `test_${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
-}
-
 export async function probeWebSocket(wsUrl, { timeoutMs = 2000, waitFirstMessage = true } = {}) {
   return new Promise(resolve => {
     let settled = false
@@ -210,8 +206,6 @@ export async function probeEnvironment(baseUrl) {
   const metaProbe = await probeHttpJson(`${baseUrl}/api/meta`)
   const voiceProbe = await probeHttpJson(`${baseUrl}/api/voice`)
   const bioframeProbe = await probeWebSocket(toWsUrl(baseUrl, '/api/bioframe'), { timeoutMs: 2000 })
-  const blindStatusProbe = await probeHttpJson(`${baseUrl}/api/blind/status?rater_id=test_dryrun_probe`)
-  const blindExportProbe = await probeHttpJson(`${baseUrl}/api/blind/export?rater_id=test_dryrun_probe`)
   const attentionProbe = await probeHttpJson(`${baseUrl}/api/attention`, {
     method: 'POST',
     body: {},
@@ -235,7 +229,6 @@ export async function probeEnvironment(baseUrl) {
     voice: voiceProbe.json,
     bioframeWsOk: bioframeProbe.available && bioframeProbe.sample?.version === 'bioframe.v1',
     bioframeSample: bioframeProbe.sample,
-    blindApiOk: blindStatusProbe.status === 200 && blindExportProbe.status === 200,
     attentionApiOk: attentionProbe.status !== 0 && attentionProbe.status !== 404 && attentionProbe.status !== 405,
     ps2DomOk: hasPs2Dom,
     files,
@@ -742,7 +735,7 @@ export async function selfTestLoopbackServer() {
 }
 
 export async function runBaselineDryRunChecks(baseUrl) {
-  for (const script of ['tools/check-player.mjs', 'tools/check-blind.mjs', 'tools/check-detail.mjs']) {
+  for (const script of ['tools/check-player.mjs', 'tests/speech_playout.cjs', 'tools/check-detail.mjs']) {
     await runNodeCheck(script)
   }
   await selfTestLoopbackServer()
@@ -759,19 +752,7 @@ export async function runBaselineDryRunChecks(baseUrl) {
       await home.dispose()
     }
 
-    // 2. Check /?review=1 baseline & fresh-session '0' invariant
-    const review = await createMonitoredPage(browser)
-    try {
-      await review.page.goto(`${baseUrl}/?review=1`, { waitUntil: 'networkidle', timeout: 30000 })
-      await review.page.locator('#reviewstatus').waitFor({ timeout: 15000 })
-      const reviewStatus = await review.page.locator('#reviewstatus').innerText()
-      if (!reviewStatus.includes('0')) {
-        throw new Error(`Fresh /?review=1 #reviewstatus expected to include '0', got: ${reviewStatus}`)
-      }
-      if (review.pageErrors.length) throw new Error(`Baseline /?review=1 pageerror: ${review.pageErrors.join('; ')}`)
-    } finally {
-      await review.dispose()
-    }
+    await checkConversationStart(browser, baseUrl)
   } finally {
     await browser.close()
   }
@@ -852,5 +833,55 @@ export function assertNoBrowserErrors(monitored, { ignoreHttp = false } = {}) {
   }
   if (!ignoreHttp && monitored.httpErrors.length) {
     throw new Error(`HTTP >=400 error(s): ${JSON.stringify(monitored.httpErrors)}`)
+  }
+}
+
+export async function checkConversationStart(browser, baseUrl, action='idle') {
+  const m = await createMonitoredPage(browser)
+  const {page} = m
+  try {
+    // Never request a hardware microphone in a regression check.
+    await page.addInitScript(() => {
+      window.micAttempts = 0
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {value: async () => {
+        window.micAttempts++
+        throw new DOMException('Test permission', 'NotAllowedError')
+      }})
+    })
+    let state = 'loading'
+    await page.route('**/api/voice', route => route.fulfill({json:{state}}))
+    await page.route('**/api/reactions/listen/prepare*', route => route.fulfill({json:{ready:true}}))
+    await page.goto(baseUrl+'/?render=threejs&conversation=1', { waitUntil:'domcontentloaded' })
+    await page.waitForFunction(() => window.actorStudio?.stats?.state === 'ready', null, {timeout:60000})
+    const get = key => page.locator('#reaction-'+key)
+    const check = async n => {
+      if (await page.evaluate(() => window.micAttempts) !== n) throw Error('Unexpected microphone request')
+    }
+    const wait = text => page.waitForFunction(x => document.getElementById('reaction-status').textContent.includes(x),text)
+    if (await get('recording').inputValue() !== 'conversation') throw Error('Missing conversation selection')
+    await check(0)
+    if (action !== 'idle') {
+      await get('play').click()
+      await wait('正在预热语音')
+      await check(0)
+      await get('stop').click()
+      state = 'error'
+      await page.waitForTimeout(600)
+      await check(0)
+      if (action === 'retry') {
+        await get('play').click()
+        await wait('语音加载失败')
+        await check(0)
+        state = 'ready'
+        await get('play').click()
+        await wait('未授予麦克风权限')
+        await check(1)
+        if (!await get('play').isEnabled()) throw Error('Cannot retry after microphone denial')
+      }
+    }
+    assertNoBrowserErrors(m)
+    return 'Conversation '+action+' verified without opening any device'
+  } finally {
+    await m.dispose()
   }
 }

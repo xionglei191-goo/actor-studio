@@ -3,6 +3,20 @@ import {microphoneActive, startMicrophone, stopMicrophone} from './reaction-micr
 const field = key => document.getElementById('reaction-' + key)
 let generation = 0, token = null, context = null, buffer = null, source = null
 let available = false
+let performanceSession = null
+
+// One isolated performance per tab. Turning off continuity also forgets the key.
+export function sessionOptions() {
+  const carry = document.getElementById('carry-performance')
+  if (!carry?.checked) return {}
+  performanceSession ??= Array.from(crypto.getRandomValues(new Uint32Array(4)), n=>n.toString(16).padStart(8,'0')).join('')
+  const profile = carry.dataset.dialogue
+  return {performance_session: performanceSession, ...(profile ? {dialogue_profile:profile} : {})}
+}
+
+export function resetSession() {
+  performanceSession = null
+}
 
 async function request(path, options) {
   const response = await fetch('/api/reactions'+path, options)
@@ -67,19 +81,26 @@ async function upload(file) {
 
 function updateInput() {
   stopReaction()
-  const liveMic = field('recording').value==='microphone'
-  field('play').textContent = liveMic?'开始实时倾听':'播放录音'
+  const liveMic = field('recording').value!=='upload'
+  const dialogue = field('recording').value==='conversation'
+  field('play').textContent = dialogue?'开始语音对话':liveMic?'开始实时倾听':'播放录音'
   field('stop').textContent = liveMic?'关闭麦克风':'停止回放'
   field('uploads').hidden = liveMic
-  field('status').textContent = available?'':'倾听模型加载失败'
+  field('responsive-option').hidden = !liveMic || dialogue
+  field('status').textContent = !available?'倾听模型加载失败':dialogue?'本机识别与回答，建议戴耳机防止回声。':''
 }
 
-export async function initReactions(stopStudio) {
+export async function initReactions(stopStudio, controls) {
   const data=await (await request('')).json()
   available=data.conditions.includes('small-timing')
   field('recording').replaceChildren(new Option('实时麦克风 · 我说，角色听','microphone'),
+                                     new Option('本地语音对话 · 自动接话','conversation'),
                                      new Option('上传自己的录音','upload'))
   const params=new URLSearchParams(location.search)
+  if(params.get('conversation')==='1'){
+    field('recording').value='conversation'
+    field('panel').open=true
+  }
   if(params.get('reaction')==='live'||params.get('input')==='live')field('panel').open=true
   field('recording').onchange=updateInput
   field('stop').onclick=()=>{stopReaction();field('status').textContent='已停止'}
@@ -93,11 +114,23 @@ export async function initReactions(stopStudio) {
       const choice=field('recording').value
       const args={condition:'small-timing',seed:Number(document.getElementById('seed').value),
                   intent:['arousal','valence','restraint'].map(k=>Number(field(k).value))}
-      if (choice==='microphone') {
+      if (choice!=='upload') {
         const [arousal,valence,restraint]=args.intent
-        await startMicrophone({mode:args.condition,seed:args.seed,arousal,valence,restraint},
+        const conversation = choice==='conversation'
+        if(conversation) {
+          resetSession()
+          const carry=document.getElementById('carry-performance')
+          carry.checked=true
+          carry.dataset.dialogue ||= 'generic'
+          await controls.prime()
+          if(call!==generation)return
+        }
+        const response = conversation ? {responsive:true,conversation:true} : field('responsive').checked ? {responsive:true} : {}
+        const session = sessionOptions()
+        await startMicrophone({mode:args.condition,seed:args.seed,arousal,valence,restraint,...response,...session},
           message=>{if(call===generation) field('status').textContent=message},
-          message=>{if(call===generation) {stopReaction();field('status').textContent=message}})
+          message=>{if(call===generation) {stopReaction();field('status').textContent=message}},
+          conversation ? {...controls,play:(reply,done)=>controls.play({...reply,session,seed:args.seed},done)} : null)
         return
       }
       context ||= new AudioContext()
@@ -116,11 +149,12 @@ export async function initReactions(stopStudio) {
       buffer=decoded
       token=result.id
       field('status').textContent='等待动作时钟…'
-      await request('/'+token+'/play',{method:'POST'})
+      const query = new URLSearchParams(sessionOptions()).toString()
+      await request('/'+token+'/play'+(query ? '?'+query : ''),{method:'POST'})
     } catch (err) {
       if (call===generation) {stopReaction();field('status').textContent=err.message}
     } finally {
-      if (call===generation && field('recording').value!=='microphone') field('play').disabled=false
+      if (call===generation && field('recording').value==='upload') field('play').disabled=false
     }
   }
   updateInput()

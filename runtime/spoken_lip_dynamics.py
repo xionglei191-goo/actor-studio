@@ -86,6 +86,7 @@ class SpokenLipDynamics:
     def __init__(self):
         self.history = None
         self.display_state = 0.
+        self.coverage = None
 
     def opening(self, windows, observed=None):
         """Inner lip distance in units of interocular distance, with an independent dynamic component."""
@@ -139,9 +140,12 @@ class SpokenLipDynamics:
             shift = np.clip(gain * error, -pair.min(axis=1), 1. - pair.max(axis=1))
             oral[:, slots] = pair + shift[:, None]
 
+        self.coverage = None
         if isinstance(surface, SurfaceMap) and surface.display is not None:
-            self.display_state = surface.display.apply(oral, windows, observed, activity, contact,
-                                                       self.display_state, _visible_gap(oral))
+            self.display_state, coverage = surface.display.apply(
+                oral, windows, observed, activity, contact, self.display_state, _visible_gap(oral))
+            # A motion-only packet has no evidence of tooth visibility.
+            self.coverage = coverage * spectral_support
         if kin is not None and kin.has_jaw:
             return kin.jaw_position(windows, observed), activity * spectral_support
         return None

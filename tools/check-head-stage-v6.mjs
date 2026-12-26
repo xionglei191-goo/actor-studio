@@ -1,48 +1,67 @@
-import {chromium} from 'playwright-core'
+// Runtime checks use the installed head and a local control track. No remote TTS.
+import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdir,writeFile} from 'node:fs/promises'
-const out=process.argv[2]??'evidence/head-stage-v6/runtime';await mkdir(out,{recursive:true})
-const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11','--autoplay-policy=no-user-gesture-required']})
-const errors=[],badResources=[],report={}
+import { readFile } from 'node:fs/promises'
+
+const track=process.env.ACTOR_CONTROL_TRACK
+if(!track)throw Error('Set ACTOR_CONTROL_TRACK to the current reactive/frames.json')
+const rows=JSON.parse(await readFile(track,'utf8')).filter(r=>r.clock.stage==='speaking')
+const rig=JSON.parse(await readFile('assets/rig.json','utf8'))
+const jaw=rig.face.indexOf('jawOpen')
+const closure=rows.find(f=>f.l3_organs.bilabial_seal>=.65)
+const opened=rows.reduce((best,x)=>x.l2_face[jaw]>best.l2_face[jaw]?x:best)
+assert(closure&&opened.l2_face[jaw]>.3,'Expected both a seal and an open vowel')
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11']})
+const errors=[],checked=[]
 try{
- const page=await browser.newPage({viewport:{width:1400,height:1000}})
- page.on('pageerror',e=>errors.push(String(e)))
- page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
- page.on('response',r=>{if(r.status()>=400)badResources.push({url:r.url(),status:r.status()})})
- await page.goto('http://127.0.0.1:8767/',{waitUntil:'networkidle',timeout:120000})
- await page.waitForFunction(()=>headStage?.ready&&headStage.rig,null,{timeout:120000})
- await page.evaluate(()=>headStage.setAutomation(true))
- report.neutral=await page.evaluate(()=>headStage.snapshot())
- report.pupils=[]
- for(const pupil of [2,6]){
-  report.pupils.push(await page.evaluate(async pupil=>{await headStage.set({view:'eyes',manual:true,blink:0,jaw:0,pupil});headStage.step();return headStage.rig.optics.getStats().map(e=>e.optics.pupilDiameter)},pupil))
-  await page.locator('canvas').screenshot({path:`${out}/pupil-${pupil}.png`})
- }
- assert.deepEqual(report.pupils,[[2,2],[6,6]])
- await page.evaluate(async()=>{await headStage.set({view:'face',manual:false,pupil:null});headStage.setAutomation(false);await headStage.performance.start({preview:true})})
- await page.waitForFunction(()=>['done','error'].includes(headStage.performance.getStats().state),null,{timeout:30000})
- report.sample=await page.evaluate(()=>headStage.performance.getStats())
- assert.equal(report.sample.state,'done');assert.equal(report.sample.frames,134);assert.equal(report.sample.samples,107520);assert.equal(report.sample.underruns,0);assert(report.sample.painted>20)
- await page.evaluate(()=>headStage.performance.start({preview:true}))
- await page.waitForFunction(()=>headStage.performance.getStats().state==='playing')
- await page.evaluate(()=>headStage.performance.stop())
- report.stopped=await page.evaluate(()=>({active:headStage.performance.active,state:headStage.performance.getStats().state}))
- assert.equal(report.stopped.active,false);assert.equal(report.stopped.state,'idle')
- if(process.argv.includes('--live')){
-  await page.evaluate(()=>headStage.performance.start({preview:false,text:'你好，我正在调整眼睑，让眨眼更自然。'}))
-  await page.waitForFunction(()=>['done','error'].includes(headStage.performance.getStats().state),null,{timeout:120000})
-  report.live=await page.evaluate(()=>headStage.performance.getStats());assert.equal(report.live.state,'done');assert.equal(report.live.underruns,0)
- }
- await page.evaluate(()=>headStage.setAutomation(true))
- await page.evaluate(()=>headStage.set({identity:'source',view:'face'}))
- report.source=await page.evaluate(()=>({ready:headStage.ready,identity:headStage.settings.identity,rig:!!headStage.rig}))
- assert.equal(report.source.identity,'source');assert.equal(report.source.rig,false)
- await page.evaluate(()=>headStage.set({identity:'fitted',view:'eyes',manual:true,blink:.5,jaw:0}))
- await page.evaluate(()=>headStage.step())
- report.restored=await page.evaluate(()=>({ready:headStage.ready,rig:!!headStage.rig,error:headStage.renderer.getContext().getError(),lost:headStage.renderer.getContext().isContextLost()}))
- assert(report.restored.ready&&report.restored.rig);assert.equal(report.restored.error,0);assert.equal(report.restored.lost,false)
- await page.locator('canvas').screenshot({path:`${out}/restored.png`})
- report.errors=errors;report.badResources=badResources;assert.deepEqual(errors,[]);assert.deepEqual(badResources,[])
- console.log(JSON.stringify({sample:report.sample,live:report.live,stopped:report.stopped,restored:report.restored,errors}))
-}catch(error){report.failure=String(error);throw error}
-finally{await writeFile(`${out}/check.json`,JSON.stringify(report,null,2));await browser.close()}
+  const page=await browser.newPage({viewport:{width:1320,height:930}})
+  page.on('pageerror',e=>errors.push(String(e)))
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+  const model='V10-DualPath-60Hz'
+  // Isolate the renderer from any active microphone or speech service.
+  await page.route('**/api/meta',route=>route.fulfill({json:{
+    face:rig.face,joints:['Head',...rig.joints],fps:30,default:model,models:[model]
+  }}))
+  let sender
+  await page.routeWebSocket('**/api/bioframe*',ws=>{sender=ws})
+  await page.goto('http://127.0.0.1:8767/?identity=fitted-v6',{waitUntil:'domcontentloaded'})
+  await page.waitForFunction(()=>window.headStage?.ready&&headStage.rig,null,{timeout:90000})
+  const pupils=await page.evaluate(async()=>{
+    headStage.setAutomation(true)
+    const out=[]
+    for(const pupil of [2,6]){
+      await headStage.set({manual:true,blink:0,jaw:0,pupil})
+      headStage.step()
+      out.push(headStage.rig.optics.getStats().map(e=>e.optics.pupilDiameter))
+    }
+    await headStage.set({manual:false,pupil:null})
+    headStage.setAutomation(false)
+    return out
+  })
+  assert.deepEqual(pupils,[[2,2],[6,6]])
+  for(const identity of ['fitted-v6','fitted','v9']){
+    if(identity!=='fitted-v6')await page.evaluate(identity=>headStage.set({identity,view:'face'}),identity)
+    for(const sample of [closure,opened,closure]){
+      sender.send(JSON.stringify(sample))
+      await page.waitForFunction(seq=>headStage.snapshot().bioframe.seq===seq,sample.seq)
+      const pose=await page.evaluate(async()=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        const s=headStage.snapshot(),gl=headStage.renderer.getContext()
+        return {name:s.settings.identity,soft:!!s.v9,face:s.face,lost:gl.isContextLost(),error:gl.getError(),
+          gap:headStage.rig.expressions.getOralAperture().halfHeightMm}
+      })
+      assert.equal(pose.name,identity)
+      assert.equal(pose.soft,identity==='v9')
+      assert(!pose.lost&&pose.error===0)
+      assert(Math.abs(pose.face[jaw]-sample.l2_face[jaw])<1e-5)
+      if(!pose.soft)assert(sample===closure?pose.gap<.5:pose.gap>2)
+    }
+    checked.push(identity)
+  }
+  await page.evaluate(()=>headStage.set({identity:'source'}))
+  assert(await page.evaluate(()=>headStage.ready&&!headStage.rig))
+  await page.evaluate(()=>headStage.set({identity:'fitted',view:'eyes',manual:true,blink:.5}))
+  assert(await page.evaluate(()=>headStage.ready&&!!headStage.rig&&!headStage.renderer.getContext().isContextLost()))
+  assert.deepEqual(errors,[])
+  console.log(JSON.stringify({checked,pupils,ready:true}))
+} finally {await browser.close()}

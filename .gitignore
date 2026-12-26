@@ -33,3 +33,6 @@ assets/detailed-actor.glb
 # Pre-upgrade local backup weights (already archived in snapshots/) & raw multi-clip zip archives
 assets/v9/models/*.baseline-*
 evidence/**/*.zip
+
+# Local-only validation, dialogue playback, and original UE captures
+/evidence/response-20261219/

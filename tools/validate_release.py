@@ -1,56 +1,57 @@
-"""Check real held-out timing, export equivalence, and how much of this portrait actually moves."""
+"""Read-only integrity check for the installed studio, released assets and offline scene."""
+import hashlib
 import json
-import struct
-import sys
 from pathlib import Path
 
-import numpy as np
-from scipy.stats import pearsonr
-
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from training.train import data,vectors
-from training.review import predict
-from runtime.rig import FACE
+ROOT = Path(__file__).resolve().parents[1]
 
 
-def layout(path):
-    with path.open("rb") as f:
-        magic,version,n=struct.unpack("<4sII",f.read(12));length,kind=struct.unpack("<I4s",f.read(8))
-        assert magic==b"glTF" and version==2 and n==path.stat().st_size and kind==b"JSON"
-        return json.loads(f.read(length))
+def verify_release(root=ROOT):
+    manifest = json.loads((root / "source-manifest.json").read_bytes())
+    artifacts = manifest["artifacts"]
+    release = manifest["release"]
+    scene = release["dialogue_response"]
+    selected = json.loads((root / "assets/models/selection.json").read_bytes())
+    roles = {"default": "default_speaking", "body": "companion_body", "listener": "listening"}
+    if any(selected[role] != release[name] for role, name in roles.items()):
+        raise ValueError("Runtime selection disagrees with release")
+    verification = json.loads((root / scene["verification"]).read_bytes())
+    film = verification["film"]
+    if (film["file"] != scene["film"] or
+            any(film[k] != artifacts[scene["film"]][k] for k in ("sha256", "bytes"))):
+        raise ValueError("Wrong film in verification record")
+    if any(verification["model"][role] != selected[role] for role in roles):
+        raise ValueError("Wrong model in verification record")
+    required = {"assets/models/selection.json", scene["script"], scene["verification"],
+                scene["listener_fit"], scene["film"], "web/studio.bundle.js", "web/neutral.json",
+                "runtime/conversation.py", "runtime/serve.py", release["conversation"]["model"],
+                "runtime/local_reply.py", "runtime/local-signal.cjs", "runtime/launch.py", "Start-Actor.cmd",
+                "runtime/voice.py", "runtime/voice_step.py", "runtime/speech_alignment.py",
+                "runtime/reaction_live.py", "runtime/dialogue_motion.py", "runtime/dialogue_intent.py",
+                "runtime/phrase_intent.py",
+                "runtime/bioframe_stream.py", "web/speech-playout.js", "web/speech-worker.js",
+                "web/audio-worklet.js", "web/pixel-streaming.js"}
+    for group in ("speaking_weights", "listener_weights", "surface_inference", "surface_training_inputs"):
+        required.update(release[group])
+    for name in ("model.int8.onnx", "tokens.txt"):
+        required.add(f"{release['conversation']['asr']}/{name}")
+    for i in range(film["turns"]):
+        required.add(str(Path(scene["film"]).parent.as_posix() + f"/audio/{i:02d}.wav"))
+    if missing := required.difference(artifacts):
+        raise ValueError(f"Missing entries: {sorted(missing)}")
+    errors = []
+    for name, expected in artifacts.items():
+        file = root / name
+        if not file.is_file() or file.stat().st_size != expected["bytes"]:
+            errors.append(name)
+            continue
+        with file.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != expected["sha256"]:
+                errors.append(name)
+    if errors:
+        raise ValueError(f"Missing or changed files: {errors}")
+    return {"verified": len(artifacts), "selected": selected, "audio_turns": film["turns"]}
 
 
-def main():
-    path=ROOT/"assets/models/selection.json";chosen=json.loads(path.read_text())["default"]
-    subset=[r for r in data(ROOT/".cache","A") if r["split"]=="test"]
-    table=vectors(subset,ROOT/".cache/text-vectors")
-    rng=np.random.default_rng(814);rng.shuffle(subset);lags=[];corr=[]
-    for row in subset:
-        with np.load(row["path"]) as f:
-            col=FACE.index("jawOpen")
-            if not f["mask"][col]:continue
-            start=row.get("offset",0);n=min(row["frames"],180)
-            if n<60:continue
-            observed=f["y"][start:start+n,col].astype("f");x=f["audio"][start:start+n].astype("f")
-        if observed.std()<.025:continue
-        predicted=predict(chosen,x,table[row["semantic"]],0)[:,col]
-        measured=[]
-        for lag in range(-6,7):
-            a=observed[8:n-8];b=predicted[8+lag:n-8+lag]
-            measured.append(np.corrcoef(a,b)[0,1] if b.std()>1e-6 else 0)
-        corr.append(float(measured[6]));lags.append(int(np.argmax(measured))-6)
-        if len(lags)==100:break
-    rigs={}
-    for key in ("portrait-bust","reference-actor"):
-        doc=layout(ROOT/f"assets/{key}.glb")
-        channels=set(n for m in doc["meshes"] for n in m.get("extras",{}).get("targetNames",[]))
-        assert set(FACE)<=channels
-        rigs[key]=dict(meshes=len(doc["meshes"]),bones=len({j for sk in doc["skins"] for j in sk["joints"]}),
-                       named_morphs=len(channels),bytes=(ROOT/f"assets/{key}.glb").stat().st_size)
-    values=dict(model=chosen,rigs=rigs,heldout_windows=len(lags),mean_zero_lag_jaw_correlation=float(np.mean(corr)),
-                median_absolute_lag_ms=float(np.median(abs(np.array(lags)))*1000/30),
-                lag_search_ms=[-200,200],fps=30)
-    (ROOT/"evidence/release-check.json").write_text(json.dumps(values,indent=2));print(values)
-
-
-if __name__=="__main__":main()
+if __name__ == "__main__":
+    print(json.dumps(verify_release(), ensure_ascii=False))

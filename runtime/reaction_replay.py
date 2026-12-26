@@ -175,12 +175,14 @@ class FrameMixer:
         self.respiration = Respiration()
         self.previous_speaker_body = None
 
-    def step(self, k, ctrl, speaker=None):
+    def step(self, k, ctrl, speaker=None, mono_motion=None):
         peer_voice, own_voice = ctrl.voices
         if own_voice:
             self.last_voice = k
         stage = "speaking" if own_voice else "post_speech" if k-self.last_voice<=18 else "listening"
         body,face,micro = ctrl.sample(k)
+        if mono_motion is not None:
+            body = mono_motion.mix(k, body)
         blend = speaker.blend if speaker else 0.
         axes = ctrl.appraisal.goal if ctrl.decoder is None else ctrl.appraisal.inner
         if speaker:

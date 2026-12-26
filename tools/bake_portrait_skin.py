@@ -955,7 +955,9 @@ def bake(inputs, output):
     packed[:, :, 1] = np.rint(np.clip(roughness, 0, 255)).astype(np.uint8)
     grade_lip_roughness(packed, inputs / "region.tga")
     cheeks = cheek_weights(inputs / "region.tga")
-    cheek_pigment(rgb, cheeks, strength=5.6)
+    # The normal map already carries pore relief. Keep the corresponding
+    # pigment contrast low enough to avoid bright patches in both studio views.
+    cheek_pigment(rgb, cheeks, strength=2.6)
     cheek_relief(normal, cheeks, strength=0.78)
     grade_nose(rgb, packed, inputs / "region.tga")
     core = grade_perioral_skin(rgb, inputs / "region.tga")

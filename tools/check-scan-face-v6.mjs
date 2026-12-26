@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { attachScanFaceV6, createScanNormalComposer } from '../web/scan-v6/face-driver.js'
 
-const directory='assets/private/ten24-head/runtime',out=process.argv[2]??'evidence/head-stage-v6/face'
-const readJSON=async path=>JSON.parse(await readFile(path,'utf8'))
+const directory='assets/private/ten24-head/runtime',out=process.argv[2]??'.cache/scan-face-check'
+const source=process.env.ACTOR_CONTROL_TRACK
+if(!source)throw Error('Set ACTOR_CONTROL_TRACK to reactive/frames.json from the current session check')
 const hash=data=>createHash('sha256').update(data).digest('hex')
 const digest=array=>hash(new Uint8Array(array.buffer,array.byteOffset,array.byteLength))
 const attributeHash=(mesh,name)=>mesh.geometry.attributes[name]?digest(mesh.geometry.attributes[name].array):null
@@ -22,16 +23,27 @@ const rig=await attachScanFaceV6(T,scene,{baseURL:'face-v6:/'})
 const head=mesh('Head'),teeth=mesh('Teeth'),tongue=mesh('Tongue'),brows=mesh('Brows'),normal=createScanNormalComposer(head,[rig.headIndices])
 const manifest=rig.metadata,materials=[head,teeth,tongue,brows],matrix=m=>m.matrixWorld.elements
 const original=Object.fromEntries(materials.map(m=>[m.name,Object.fromEntries(['position','normal','uv'].map(a=>[a,attributeHash(m,a)]))]))
-const packed=await readJSON('web/sample.json'),frames=[];let samples=0,rate=0,stride=null
-for(const packet of packed.packets)if(packet.type==='chunk'){
-  if(packet.frame!==frames.length||packet.sample!==samples)throw Error('Discontinuous speech packet')
-  const bytes=Buffer.from(packet.motion,'base64');samples+=Buffer.from(packet.pcm,'base64').length/2;rate=packet.rate
-  if(!packet.count)continue
-  const n=bytes.byteLength/(4*packet.count)
-  if(stride!==null&&n!==stride)throw Error('Unexpected motion stride');stride=n
-  const values=new Float32Array(Uint8Array.from(bytes).buffer)
-  for(let i=0;i<packet.count;i++)frames.push(values.slice(i*stride,i*stride+manifest.faceChannels.length))
+const controls=await readFile(source)
+const speech=JSON.parse(controls.toString('utf8')).filter(row=>row.clock.stage==='speaking')
+const frames=[]
+function oral(frame){
+  const t=frame.l3_organs.tongue
+  const tongue=[t.tongueTipUp,t.tongueBladeArch,t.tongueBackRetract,t.tongueDrop]
+  if(!tongue.every(Number.isFinite))throw Error('Invalid tongue controls')
+  return {tongue}
 }
+let first,utterance
+for(const frame of speech){
+  const c=frame.clock
+  if(frames.length&&c.utterance_id!==utterance)break
+  if(!frames.length){first=frame.seq;utterance=c.utterance_id}
+  if(frame.seq!==first+frames.length||c.utterance_id!==utterance||c.sample_rate!==24000||c.sample_index!==400*frames.length)
+    throw Error('Discontinuous BioFrame speech sample')
+  if(frame.l2_face.length!==manifest.faceChannels.length||!frame.l2_face.every(x=>Number.isFinite(x)&&x>=0&&x<=1))
+    throw Error('Invalid face controls')
+  frames.push(Float32Array.from(frame.l2_face))
+}
+if(frames.length<6)throw Error('Missing speech controls')
 const jaw=manifest.faceChannels.indexOf('jawOpen'),peak=frames.reduce((best,x,i,a)=>x[jaw]>a[best][jaw]?i:best,0)
 const coords=(v,k,e)=>[v[k]*e[0]+v[k+1]*e[4]+v[k+2]*e[8]+e[12],v[k]*e[1]+v[k+1]*e[5]+v[k+2]*e[9]+e[13],v[k]*e[2]+v[k+1]*e[6]+v[k+2]*e[10]+e[14]]
 function lips(){return manifest.geometryChecks.sampledLipVertexPairs.map(pair=>pair.map(i=>coords(p(head),3*i,matrix(head))))}
@@ -110,7 +122,7 @@ const oldDistance=distance(),teethRest=p(teeth).slice(),baseLips=lips(),neutralD
 const timing=[],normalTiming=[],gaps=[],rastersByFrame=[],n=head.geometry.attributes.normal.array
 let upperMax=0,rigidityError=0,maxNormalLengthError=0,nonfiniteNormals=0,maxSeamMm=0,maxSeamNormalDotError=0,peakAperture=null
 for(let i=0;i<frames.length;i++){
-  rig.apply(frames[i]);normal.update();timing.push(rig.getStats().applyMs);normalTiming.push(normal.getStats().lastMs)
+  rig.apply(frames[i],oral(speech[i]));normal.update();timing.push(rig.getStats().applyMs);normalTiming.push(normal.getStats().lastMs)
   const points=lips();gaps.push(points[9][0][1]-points[9][1][1]);rigidityError=Math.max(rigidityError,Math.abs(distance()-oldDistance))
   for(let v=0;v<teethRest.length/3;v++)if(!lower.has(v))for(let k=3*v;k<3*v+3;k++)upperMax=Math.max(upperMax,Math.abs(teethRest[k]-p(teeth)[k]))
   for(let v=0;v<n.length;v+=39){const len=Math.hypot(n[v],n[v+1],n[v+2]);if(!Number.isFinite(len))nonfiniteNormals++;else maxNormalLengthError=Math.max(maxNormalLengthError,Math.abs(len-1))}
@@ -124,14 +136,35 @@ for(let i=0;i<frames.length;i++){
 }
 rig.apply({jawOpen:.32});normal.update()
 const jawOnly={jaw:.32,aperture:{...rig.getOralAperture()},...sampleDepth(lips(),true)}
+// Full control track. A plausible centre height alone can hide both
+// penetration in other poses and a gap near either corner during a seal.
+const contact={speechFrames:speech.length,pairs:baseLips.length,seals:0,crossings:0,
+  minGapMm:Infinity,maxSealedGapMm:0,visibleTeethAtSealMm2:0,visibleTongueAtSealMm2:0}
+for(const frame of speech){
+  rig.apply(frame.l2_face,oral(frame))
+  const points=lips(),height=points.map(([u,l])=>u[1]-l[1])
+  if(!height.every(Number.isFinite))throw Error('Nonfinite lip geometry')
+  const smallest=Math.min(...height)
+  contact.minGapMm=Math.min(smallest,contact.minGapMm)
+  if(smallest<-.01)contact.crossings++
+  if(frame.l3_organs.bilabial_seal>=.65){
+    contact.seals++
+    contact.maxSealedGapMm=Math.max(contact.maxSealedGapMm,...height)
+    const depth=sampleDepth(points)
+    contact.visibleTeethAtSealMm2=Math.max(contact.visibleTeethAtSealMm2,depth.enamelMm2)
+    contact.visibleTongueAtSealMm2=Math.max(contact.visibleTongueAtSealMm2,depth.tongueMm2)
+  }
+}
 rig.reset();normal.update()
 const reset=Object.fromEntries(materials.map(m=>[m.name,Object.fromEntries(['position','normal','uv'].map(a=>[a,original[m.name][a]===attributeHash(m,a)]))]))
 const q=seq=>({min:round(Math.min(...seq)),p50:round(sortedQuant(seq,.5)),p95:round(sortedQuant(seq,.95)),max:round(Math.max(...seq))})
 const values=(k)=>rastersByFrame.map(x=>x[k]),maxOutsideTeeth=Math.max(...values('enamelOutsideMm2')),maxOutsideTongue=Math.max(...values('tongueOutsideMm2'))
-const record={fittedGLB:hash(meshFile),sourceSample:hash(await readFile('web/sample.json')),fields:manifest.fieldsSHA256,sample:{text:packed.text,frames:frames.length,channels:manifest.faceChannels.length,packetStride:stride,pcmSamples:samples,rate,seconds:samples/rate,peakJawFrame:peak,peakJaw:round(frames[peak][jaw])},restoredByteExact:reset,rig:rig.getStats(),normalComposer:normal.getStats(),localPerformanceMs:{face:q(timing),normal:q(normalTiming),timingScope:'Node CPU; excludes GPU, glTF loading and depth audit'},geometry:{centerGapMm:{rest:round(baseLips[9][0][1]-baseLips[9][1][1]),...q(gaps),atPeak:round(gaps[peak])},upperTeethMaxMoveLocalUnits:upperMax,lowerTeethPairErrorMm:round(rigidityError),sampledNormalLengthMaxError:maxNormalLengthError,nonfiniteSampledNormals:nonfiniteNormals,frontalVisibleGeometry:{scope:'Central region between the 19 tracked margins, 1 mm inset horizontally. Orthographic +Z, 0.4 mm grid; outside allowance 1.2 mm vertically. Does not test all oblique contacts.',neutral:neutralDepth,atPeak:rastersByFrame[peak],maximumEnamelOutsideMm2:maxOutsideTeeth,maximumTongueOutsideMm2:maxOutsideTongue,frames:rastersByFrame}}}
+const record={fittedGLB:hash(meshFile),sourceSample:hash(controls),fields:manifest.fieldsSHA256,sample:{utterance,frames:frames.length,channels:manifest.faceChannels.length,fps:60,seconds:frames.length/60,peakJawFrame:peak,peakJaw:round(frames[peak][jaw])},restoredByteExact:reset,rig:rig.getStats(),normalComposer:normal.getStats(),localPerformanceMs:{face:q(timing),normal:q(normalTiming),timingScope:'Node CPU; excludes GPU, glTF loading and depth audit'},geometry:{centerGapMm:{rest:round(baseLips[9][0][1]-baseLips[9][1][1]),...q(gaps),atPeak:round(gaps[peak])},upperTeethMaxMoveLocalUnits:upperMax,lowerTeethPairErrorMm:round(rigidityError),sampledNormalLengthMaxError:maxNormalLengthError,nonfiniteSampledNormals:nonfiniteNormals,frontalVisibleGeometry:{scope:'Central region between the 19 tracked margins, 1 mm inset horizontally. Orthographic +Z, 0.4 mm grid; outside allowance 1.2 mm vertically. Does not test all oblique contacts.',neutral:neutralDepth,atPeak:rastersByFrame[peak],maximumEnamelOutsideMm2:maxOutsideTeeth,maximumTongueOutsideMm2:maxOutsideTongue,frames:rastersByFrame}}}
 record.geometry.jawOnly=jawOnly;record.geometry.samplePeakAperture=peakAperture
+record.geometry.contact=contact
+if(contact.crossings||contact.maxSealedGapMm>.5||contact.visibleTeethAtSealMm2>.8||contact.visibleTongueAtSealMm2>.8)process.exitCode=1
 record.geometry.facialSeams={pairs:seams.length,maxSeparationMm:maxSeamMm,maxChangeInNormalDot:maxSeamNormalDotError}
-record.sourceSHA256=Object.fromEntries(await Promise.all(['tools/build-scan-face-v6.py','tools/check-scan-face-v6.mjs','tools/capture-scan-mouth-v6.mjs','web/scan-v6/face-driver.js','assets/rig.json','assets/detailed-actor.glb','assets/detail/graph-source.npz',`${directory}/v6/face/face-fields.bin`,`${directory}/v6/face/face-fields.json`].map(async f=>[f,hash(await readFile(f))])))
+record.sourceSHA256=Object.fromEntries(await Promise.all(['tools/build-scan-face-v6.py','tools/check-scan-face-v6.mjs','tools/check_performance_session.py','web/scan-v6/face-driver.js','assets/rig.json','assets/detailed-actor.glb','assets/detail/graph-source.npz',`${directory}/v6/face/face-fields.bin`,`${directory}/v6/face/face-fields.json`].map(async f=>[f,hash(await readFile(f))])))
 await mkdir(out,{recursive:true});await writeFile(out+'/motion-check.json',JSON.stringify(record,null,2)+'\n')
 console.log(JSON.stringify({...record,geometry:{...record.geometry,frontalVisibleGeometry:{...record.geometry.frontalVisibleGeometry,frames:undefined}}}))
-if(frames.length!==134||Math.abs(samples/rate-4.48)>.0001||Object.values(reset).some(x=>Object.values(x).some(v=>!v))||upperMax||rigidityError>.001||nonfiniteNormals||maxNormalLengthError>.001||maxOutsideTeeth>.8||maxOutsideTongue>.8||maxSeamMm>.001||maxSeamNormalDotError>.0001)process.exitCode=1
+if(Object.values(reset).some(x=>Object.values(x).some(v=>!v))||upperMax||rigidityError>.001||nonfiniteNormals||maxNormalLengthError>.001||maxOutsideTeeth>.8||maxOutsideTongue>.8||maxSeamMm>.001||maxSeamNormalDotError>.0001)process.exitCode=1

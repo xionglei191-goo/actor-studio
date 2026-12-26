@@ -45,7 +45,8 @@ class SpeakingBrows:
         pitches = (weights * near[:, :, 65]).sum(axis=1)
         attack = np.maximum(0., energies - windows[:, CENTER_POS - 3:CENTER_POS, 64].mean(axis=1))
         active = voiced.any(axis=1)
-        for i in range(len(face)):
+        tracks = [np.broadcast_to(v, (len(face),)) for v in (valence, arousal, restraint)]
+        for i, (valence, arousal, restraint) in enumerate(zip(*tracks)):
             self.age += 1. / FPS
             if active[i]:
                 self.quiet_frames = 0

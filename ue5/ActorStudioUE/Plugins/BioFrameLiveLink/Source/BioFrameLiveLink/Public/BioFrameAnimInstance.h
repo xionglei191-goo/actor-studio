@@ -36,6 +36,7 @@ class BIOFRAMELIVELINK_API UBioFrameAnimInstance : public UAnimInstance
 
 public:
     virtual void NativeInitializeAnimation() override;
+    virtual void NativeUninitializeAnimation() override;
     virtual void NativeUpdateAnimation(float DeltaSeconds) override;
 
     /** Consume a BioFrame v1 packet directly (from LiveLink, BridgeActor, or unit tests), enforcing Eyelid Authority & tongue/bilabial constraints. */
@@ -108,6 +109,7 @@ public:
     static void ConstrainTongueAndBilabial(FBioFrameTongue& InOutTongue, float BilabialSeal, float& InOutJawOpen, float& InOutMouthClose);
 
 protected:
+    virtual void NativePostEvaluateAnimation() override;
     virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override;
     virtual void DestroyAnimInstanceProxy(FAnimInstanceProxy* InProxy) override;
 
@@ -117,11 +119,23 @@ private:
     void EnsureRetargetingTablesLoaded();
     void ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutBoneLocalRots, TMap<FName, float>& OutMorphCurves) const;
     void StepSmoothing(float DeltaSeconds, bool bAdvanceBody = true);
+    FQuat PortraitEyeSpace() const;
 
     bool bTablesLoaded = false;
+    bool bUsePortraitEyeSpace = false;
+    FQuat EyeSpace = FQuat::Identity;
     float GazeEyeRelaxPerDegree = 0.0f;
     float GazeLowerLidUpPerDegree = 0.0f;
     FBioFrameTongueClearance TongueClearance;
+    FDelegateHandle LipPoseHandle;
+    void UpdateOralLight();
+    void UpdateOralFalloff(USkeletalMeshComponent* Mesh, float Width, float Height);
+    void RestoreOralFalloff();
+    TWeakObjectPtr<class UMaterialInstanceDynamic> OralMaterial;
+    float BaseFalloff = 0.f;
+    float AppliedFalloff = 0.f;
+    bool bRoundedSpeechStage = false;
+    void UnbindLipPose();
     bool bHasPacket = false;
     TMap<FName, FName> JointToMetaHumanMap;
     TMap<FName, FQuat> NeutralPoseGltf;

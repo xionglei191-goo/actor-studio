@@ -5,7 +5,7 @@ import {
   createMonitoredPage,
   fileExists,
   launchBrowser,
-  makeTestRaterId,
+  checkConversationStart,
   probeHttpJson,
   runNodeCheck,
   runNodeScript,
@@ -121,67 +121,11 @@ export const TIER3_WEB_TESTS = [
     id: 'T3_PW_04',
     tier: 3,
     feature: 'F5xF6',
-    name: 'F5 x F6: /?review=1 Three.js blind playback + POST /api/blind/vote + GET /api/blind/export',
+    name: 'Stopping a cold conversation leaves the microphone closed',
     async run(ctx) {
-      if (!ctx.probe.blindApiOk) {
-        throw new PendingMilestoneError('/api/blind/status or /api/blind/export not yet deployed on :8764', 'F5xF6')
-      }
-      const browser = await launchBrowser({ angle: 'swiftshader' })
+      const browser = await launchBrowser()
       try {
-        const m = await createMonitoredPage(browser, { viewport: { width: 1280, height: 820 } })
-        try {
-          const expectedRaterId = makeTestRaterId('t3pw04')
-          await m.page.goto(`${ctx.baseUrl}/?review=1&rater_id=${encodeURIComponent(expectedRaterId)}`, { waitUntil: 'networkidle', timeout: 30000 })
-          await m.page.waitForFunction(() => window.actorStudio?.stats?.state === 'ready', {}, { timeout: 30000 })
-          await m.page.locator('#first').waitFor({ timeout: 15000 })
-          const statusInit = await m.page.locator('#reviewstatus').innerText()
-          if (!statusInit.includes('0')) {
-            throw new Error(`Fresh /?review=1 must begin at 0, got: ${statusInit}`)
-          }
-
-          await m.page.locator('#first').click()
-          await m.page.waitForFunction(() => window.actorStudio.stats.state === 'done', {}, { timeout: 60000 })
-          const statsA = await m.page.evaluate(() => ({ ...window.actorStudio.stats }))
-          await m.page.locator('#second').click()
-          await m.page.waitForFunction(() => window.actorStudio.stats.state === 'done', {}, { timeout: 60000 })
-          const statsB = await m.page.evaluate(() => ({ ...window.actorStudio.stats }))
-          if (statsA.frames < 30 || statsB.frames < 30 || statsA.painted < 8 || statsB.painted < 8) {
-            throw new Error(`Insufficient playback frames during blind review: A=${JSON.stringify(statsA)}, B=${JSON.stringify(statsB)}`)
-          }
-
-          await m.page.waitForFunction(() => document.querySelector('[data-vote="0"]').disabled === false)
-          const votePromise = m.page.waitForResponse(
-            res => res.url().includes('/api/blind/vote') && res.request().method() === 'POST',
-            { timeout: 10000 },
-          )
-          await m.page.locator('[data-vote="0"]').click()
-          const voteRes = await votePromise
-          if (voteRes.status() !== 200) {
-            throw new Error(`POST /api/blind/vote failed with status ${voteRes.status()}`)
-          }
-          const sentPayload = voteRes.request().postDataJSON?.()
-          const raterId = sentPayload?.rater_id
-          if (!raterId) {
-            throw new Error(`POST /api/blind/vote missing rater_id in request payload: ${JSON.stringify(sentPayload)}`)
-          }
-          if (raterId !== expectedRaterId) {
-            throw new Error(`Expected rater_id=${expectedRaterId}, got ${raterId}`)
-          }
-
-          const exportUrl = `${ctx.baseUrl}/api/blind/export?rater_id=${encodeURIComponent(raterId)}`
-          const exported = await probeHttpJson(exportUrl)
-          if (!exported.ok || !exported.json) {
-            throw new Error(`GET /api/blind/export failed: HTTP ${exported.status}`)
-          }
-          const rawExport = JSON.stringify(exported.json)
-          if (!rawExport.includes(raterId)) {
-            throw new Error(`Exported blind JSON missing submitted rater_id=${raterId}`)
-          }
-          assertNoBrowserErrors(m)
-          return `Blind playback A(${statsA.frames}f)/B(${statsB.frames}f) -> POST /api/blind/vote -> GET /api/blind/export verified`
-        } finally {
-          await m.dispose()
-        }
+        return await checkConversationStart(browser, ctx.baseUrl, 'cancel')
       } finally {
         await browser.close()
       }
@@ -347,17 +291,10 @@ export const TIER3_WEB_TESTS = [
     id: 'T3_REG_02',
     tier: 3,
     feature: 'Regression',
-    name: 'Wrapper: node tools/check-blind.mjs',
-    async run(ctx) {
-      if (!(await fileExists('tools/check-blind.mjs'))) {
-        throw new Error('Missing tools/check-blind.mjs')
-      }
-      if (ctx.mode === 'dry-run') {
-        await runNodeCheck('tools/check-blind.mjs')
-        return 'dry-run: tools/check-blind.mjs syntax valid (verified fresh /?review=1 starts at 0)'
-      }
-      const { stdout } = await runNodeScript('tools/check-blind.mjs', [], { timeout: 180000 })
-      return `check-blind.mjs PASS: ${stdout.split('\n').at(-1) || 'ok'}`
+    name: 'Synchronized audio and playback regression',
+    async run() {
+      await runNodeScript('tests/speech_playout.cjs', [], {timeout:60000})
+      return 'Speech clock and end-of-stream tests passed'
     },
   },
   {

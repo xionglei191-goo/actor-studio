@@ -25,11 +25,13 @@ def landmarks_in_audio(pcm, rate):
     return dict(waiting=-.8, preparing=onset-.18, first_voice=onset+.20, pause=sum(pause)*.5, releasing=offset+.20)
 
 
-def performance(model, text, target, recording, *, history='两人坐在桌边核对日常记录。'):
+def performance(model, text, target, recording, *, history='两人坐在桌边核对日常记录。', seed=23, **intent):
     clock = AudioPlayoutClock()
     stage = BioFrameBroadcaster(fps=60, udp_enabled=False)
+    # Replay on a synthetic monotonic clock, including the 1.4 s pre-roll.
+    stage._stream_start_mono = 10000. - 84 / 60.
     packets = []
-    serve.perform(dict(text=text, history=history, model=model, seed=23, affect=target),
+    serve.perform(dict(text=text, history=history, model=model, seed=seed, affect=target, **intent),
                   threading.Event(), packets.append, stage, audio_playout=clock)
     if packets[-1]['type'] != 'end':
         raise RuntimeError(packets[-1])

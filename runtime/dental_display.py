@@ -36,11 +36,12 @@ class DentalDisplay:
             raise ValueError('Invalid dental visibility calibration')
 
     def apply(self, oral, windows, observed, activity, contact, state, initial_gap):
-        """Update the two lip margins and return the envelope state for the next audio packet."""
+        """Return the envelope state and the unsmoothed per-frame occlusion estimate."""
         frame = windows.reshape(len(oral), 11, AUDIO_DIM)
         z = ((display_evidence(frame, observed)-self.mean)/self.scale).clip(-4., 4.)
         score = np.einsum('nf,f->n', z, self.weight, optimize=False) + self.bias
-        target = self.gain * _smoothstep((1. / (1. + np.exp(-score.clip(-30., 30.))) - self.onset) / self.width)
+        coverage = 1. / (1. + np.exp(-score.clip(-30., 30.)))
+        target = self.gain * _smoothstep((coverage - self.onset) / self.width)
         smile = np.maximum(oral[:, ORAL_INDEX['mouthSmileLeft']], oral[:, ORAL_INDEX['mouthSmileRight']])
         free = _smoothstep((.35-contact)/.27) * _smoothstep((activity-.25)/.48)
         free *= 1. - .88*_smoothstep((smile-.20)/.40)
@@ -59,4 +60,4 @@ class DentalDisplay:
         for side in ('Left', 'Right'):
             oral[:, ORAL_INDEX['mouthUpperUp' + side]] *= 1. - .85*drive
             oral[:, ORAL_INDEX['mouthLowerDown' + side]] *= 1. - .85*drive
-        return state
+        return state, coverage

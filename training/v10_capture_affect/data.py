@@ -415,7 +415,7 @@ def prepare():
         if any(sets[i] & sets[j] for i, j in ((0, 1), (0, 2), (1, 2))):
             raise ValueError(f"Partition overlap in {field}")
     # Prior project exposure is reported separately from this pilot's partitions.
-    past = set(read(ROOT / "evidence/emotional-speech-review/复核数据.json")["mandarin_jaw"]["recording_ids"])
+    past = set(read(ROOT / "tests/fixtures/annotations/prior-jaw-recordings.json"))
     base = {
         Path(r["file"]).stem.removeprefix("beat_")
         for r in read(ROOT / ".cache/prepared/manifest.json")["recordings"]

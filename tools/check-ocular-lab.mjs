@@ -7,7 +7,7 @@ import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const evidence = path.join(root, 'evidence')
+const evidence = path.join(root, '.cache', 'ocular-lab')
 const url = process.env.EYE_LAB_URL || 'http://127.0.0.1:8764/web/eye-lab.html'
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const report = {
@@ -407,4 +407,4 @@ try {
 }
 console.log(JSON.stringify({ checks: report.checks.length, failures: report.failures, gpu: report.gpu?.adapter,
   light: [report.dark?.rasterPupilWidthPx, report.bright?.rasterPupilWidthPx], photo: report.photo, console: report.console.map(({type,message,location}) => ({type, message:message.slice(0,170), url:location.url})) }, null, 2))
-assert.equal(report.failures.length, 0, 'See evidence/ocular-lab.json')
+assert.equal(report.failures.length, 0, 'See .cache/ocular-lab/ocular-lab.json')

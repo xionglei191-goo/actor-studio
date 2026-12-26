@@ -335,6 +335,17 @@ class V9PerformanceEngine:
         lam = max(12.0, 0.015 * float(np.trace(gram)) / 51.0)
         self._P_arkit = np.linalg.solve(gram + lam * np.eye(51, dtype=np.float32), cross).astype(np.float32)
 
+        # Correct the projection after non-negative clamping. A bounded coordinate step
+        # in this small Gram system has the same optimum as a solve over all 4078 sites.
+        self._gram = gram + lam * np.eye(51, dtype=np.float32)
+        self._cross = cross
+        # Preserve the four observed smile/cheek channels used by the bilateral fit.
+        self._free = np.array([i for i,name in enumerate(FACE)
+                               if name.startswith(('brow','eyeSquint','eyeWide','noseSneer',
+                                                   'mouthFrown','mouthUpperUp'))])
+        sub = self._gram[np.ix_(self._free,self._free)]
+        self._step = .98 / np.linalg.eigvalsh(sub)[-1]
+
         # Zero out eyelid blink rows so Eyelid Authority Rule (l3_organs) stays authoritative
         self._P_arkit[_FACE_IDX["eyeBlinkLeft"], :] = 0.0
         self._P_arkit[_FACE_IDX["eyeBlinkRight"], :] = 0.0
@@ -351,6 +362,15 @@ class V9PerformanceEngine:
             calibrate_expression_curves(face, muscles)
         return face
 
+    def _surface_controls(self, displacement):
+        weights = np.clip(displacement @ self._P_arkit.T, 0., 1.)
+        free = self._free
+        rhs = displacement @ self._cross[free].T
+        for _ in range(3):
+            grad = weights @ self._gram[free].T - rhs
+            weights[:, free] = np.clip(weights[:, free] - self._step * grad, 0., 1.)
+        return weights
+
     def _project_uncalibrated(
         self,
         muscles: np.ndarray,
@@ -364,7 +384,7 @@ class V9PerformanceEngine:
         state_92 = np.concatenate([muscles, tmj, muscle_vel, tmj_vel], axis=-1).astype(np.float32)
         c_disp, _ = self.field_sess.run(None, {"state_vec": state_92})
         c_disp = c_disp - self._c_disp0[None, :]
-        arkit_phys = np.clip(c_disp @ self._P_arkit.T, 0.0, 1.0)
+        arkit_phys = self._surface_controls(c_disp)
         arkit_anat = _muscles_to_anatomical_arkit51(muscles, tmj)
 
         # Fuse continuum physics projection with direct anatomical muscle channels (preserves exact
@@ -523,8 +543,8 @@ class V10PerformanceStreamer:
         self._prev_m: np.ndarray | None = None
         self._prev_q: np.ndarray | None = None
 
-    def push(self, audio_frames: np.ndarray) -> dict[str, np.ndarray]:
-        """Decode `(N, 67)` 30 Hz audio frames into `(2*N, ...)` 60 Hz dual-pathway + ANS streams."""
+    def push(self, audio_frames: np.ndarray, *, affect_curve=None) -> dict[str, np.ndarray]:
+        """Decode 30 Hz audio, optionally interpolating the conditioning in the same audio window."""
         frames = np.asarray(audio_frames, dtype=np.float32)
         if frames.ndim != 2 or frames.shape[1] != AUDIO_DIM:
             raise ValueError(f"Expected audio frames (N, {AUDIO_DIM}), got {frames.shape}")
@@ -545,14 +565,49 @@ class V10PerformanceStreamer:
             }
 
         window = np.concatenate([self._ring, frames], axis=0) if len(self._ring) else frames
-        st0 = np.zeros((2, 1, self.engine.d_model), dtype=np.float32)
-        motion_60, limbic_43, _ = self.engine.perf_sess.run(
-            None,
-            {"audio": window[None], "affect": self.affect, "state": st0},
-        )
-        n60 = 2 * n
-        cur = motion_60[0, -n60:].astype(np.float32)
-        lim_60 = np.clip(limbic_43[0, -n60:].astype(np.float32), 0.0, 1.0)
+        # Evaluate at most three conditions, never rerun the network for every frame.
+        targets = self.affect
+        release = None
+        if affect_curve is not None:
+            curve = np.asarray(affect_curve, dtype=np.float32)
+            if (curve.shape != (n,AFFECT_DIM) or not np.isfinite(curve).all()
+                    or (curve < 0.).any() or (curve > 1.).any()):
+                raise ValueError("Expected 14 finite affect values in [0,1] per audio frame")
+            strength = curve[:, :8].max(axis=1)
+            varying = np.ptp(curve, axis=0).max() > .025
+            anchors = np.unique([0, n//2, n-1]) if varying else [n//2]
+            targets = curve[anchors]
+            if 0. < strength.max() and strength.min() < .52:
+                # Weak targets can still evoke a sustained pose in V10. Reserve
+                # one of the three slots for the same audio in a neutral state.
+                # Only the expression residual is released. Jaw and tongue retain
+                # their original speech trajectory and require no second pass.
+                from runtime.phrase_intent import NEUTRAL
+                anchors = np.unique([0, n-1]) if varying else [n//2]
+                reference = NEUTRAL.copy()
+                reference[8] = curve[n//2, 8]
+                targets = np.vstack((curve[anchors], reference))
+                t = np.minimum(1., strength/.52)
+                gain = .20 + .80*t*t*(3.-2.*t)
+                release = 1. - np.interp(np.arange(2*n)/2., np.arange(n), gain).astype('f')
+        size = len(targets)
+        motion_60, limbic_43, _ = self.engine.perf_sess.run(None, {
+            "audio": np.repeat(window[None], size, axis=0), "affect": targets,
+            "state": np.zeros((2,size,self.engine.d_model), dtype=np.float32)})
+        n60 = 2*n
+        if size == 1:
+            cur, lim_60 = motion_60[0,-n60:].copy(), limbic_43[0,-n60:]
+        else:
+            times = np.arange(n60)/2.
+            count = len(anchors)
+            coeff = np.stack([np.interp(times, anchors, v) for v in np.eye(count)]).astype('f')
+            cur = np.einsum('bt,btd->td', coeff, motion_60[:count,-n60:])
+            lim_60 = np.einsum('bt,btd->td', coeff, limbic_43[:count,-n60:])
+            if release is not None:
+                muscles = cur[:, :MUSCLE_COUNT]
+                muscles += release[:, None] * (motion_60[-1, -n60:, :MUSCLE_COUNT] - muscles)
+                lim_60 += release[:, None] * (limbic_43[-1, -n60:] - lim_60)
+        lim_60 = np.clip(lim_60, 0., 1.)
 
         if self.lookback > 0:
             self._ring = window[-self.lookback :].copy()
@@ -598,9 +653,8 @@ class V10PerformanceStreamer:
         head_6d_30 = (0.5 * (head_6d_60[0::2] + head_6d_60[1::2])).astype(np.float32)
         # The ocular system already supplies tonic arousal. Budget the V10 transient
         # separately so that a weak unmasked emotion adds only a small residual.
-        primary = float(self.affect[0, :8].max())
-        novelty, conflict = self.affect[0, [8, 13]]
-        ans_60 *= .35 * primary + .25 * novelty + .40 * conflict
+        budget = self.affect if affect_curve is None else np.repeat(curve, 2, axis=0)
+        ans_60 *= (.35 * budget[:, :8].max(1) + .25 * budget[:, 8] + .40 * budget[:, 13])[:, None]
         ans_30 = np.maximum(ans_60[0::2], ans_60[1::2]).astype(np.float32)
 
         return {

@@ -105,11 +105,26 @@ def prepare_cavfa(job,dest,archive):
                    language="zh",split=split,text="",history=""))
 
 
+def neutral_pose(rows, folder):
+    """Use only real training speakers when rebuilding the shared relaxed pose."""
+    from runtime.rig import JOINTS, quaternions
+    poses = []
+    for row in rows:
+        if row["source"] == "BEAT" and row["split"] == "train":
+            with np.load(folder / row["file"], allow_pickle=False) as recording:
+                poses.extend(recording["y"][::120, 51:].astype("f"))
+    if not poses:
+        raise ValueError("No training poses for neutral orientation")
+    neutral = quaternions(np.median(poses, axis=0).reshape(-1, 6))
+    return dict(zip(["Head", *JOINTS], neutral.tolist(), strict=True))
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--cache",type=Path,default=ROOT/".cache")
     p.add_argument("--out",type=Path,default=ROOT/".cache/prepared")
     p.add_argument("--workers",type=int,default=4)
+    p.add_argument("--neutral", type=Path, help="Also export the relaxed joint orientations to this file")
     a=p.parse_args();a.out.mkdir(exist_ok=True,parents=True)
     captures=a.cache/"captures"; metadata=json.loads((captures/"manifest.json").read_text(encoding="utf8"))
     rows=[]
@@ -138,6 +153,8 @@ def main():
     report={"recordings":rows,"seconds":{k:round(v/FPS,2) for k,v in counts.items()}}
     tmp=a.out/"manifest.part";tmp.write_text(json.dumps(report,ensure_ascii=False),encoding="utf8")
     tmp.replace(a.out/"manifest.json")
+    if a.neutral:
+        a.neutral.write_text(json.dumps(neutral_pose(rows, a.out)), encoding="utf8")
     (ROOT/"evidence/capture-coverage.json").write_text(json.dumps(report["seconds"],indent=2))
     print("Prepared",len(rows),report["seconds"],flush=True)
 

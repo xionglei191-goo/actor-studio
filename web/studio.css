@@ -24,3 +24,15 @@
 body[data-renderer="ue5-ps2"] :is(.view-controls,#detail-cameras,#detail-inspector){display:none}
 .transport select{width:auto;max-width:11em;padding:4px 8px}
 .transport button,.transport #clock{white-space:nowrap}
+#expression-option[hidden]{display:none}
+#expression-option:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:17px 0 0;cursor:pointer;color:#f3f1ee}
+#continuous-expression{accent-color:#e8ae89;width:16px;height:16px;margin:0;cursor:inherit}
+#expression-option span{font-size:12px;color:#aab4bb}
+#turn-options label:not([hidden]){display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;margin:12px 0 0;color:#f3f1ee;cursor:pointer}
+#turn-options label[hidden]{display:none}
+#turn-options span{font-size:12px;color:#aab4bb}
+#turn-options input{accent-color:#e8ae89;width:16px;height:16px;margin:0;cursor:inherit}
+#turn-options+.actions{margin-top:18px}
+#reaction-responsive-option[hidden]{display:none}
+#reaction-responsive-option:not([hidden]){display:flex;align-items:center;gap:9px;margin:12px 0;cursor:pointer;line-height:1.5}
+#reaction-responsive-option input{accent-color:#e8ae89;width:16px;height:16px;flex:none;margin:0;cursor:inherit}

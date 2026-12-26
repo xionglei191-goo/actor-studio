@@ -23,6 +23,7 @@ import numpy as np
 
 from runtime.features import AUDIO_DIM, FPS
 from runtime.labial_timing import LabialTiming, calibration as labial_calibration
+from runtime.labiodental import LabiodentalRelease, labiodental_cues
 from runtime.rig import FACE
 
 ORAL_SLICE = slice(22, 51)
@@ -1599,6 +1600,7 @@ def infer_audio_only_tract(windows: np.ndarray) -> dict[str, np.ndarray]:
         "labiodental_stiffness": np.zeros(len(w), dtype=np.float32),
         "rounding_stiffness": np.clip(dark_back * 0.65, 0.0, 0.75).astype(np.float32),
         "speech_gate": speech_gate.astype(np.float32),
+        "breath": np.zeros(len(w), dtype=np.float32),
         "focus": focus.astype(np.float32),
     }
 
@@ -1645,6 +1647,8 @@ class PhoneticCoarticulator:
 
         # Causal streaming state (updated strictly 1 frame at a time)
         self.syl_idx = 0
+        self.f_release = LabiodentalRelease()
+        self.f_initials = tuple(i for i, s in enumerate(self.syllables) if s["initial"] == "f")
         self.apical_schedule = ApicalSchedule(self.syllables)
         self.phase = 0.0
         self.started = False
@@ -1659,6 +1663,10 @@ class PhoneticCoarticulator:
         self.timing = None
         self.reentry_pose = None
         self.reentry_frame = -1
+        self._air_start = None
+        self.initial_air_frames = 0
+        self._restart = None
+        self._frication_tail = None
         self.last_pulse = -100
         self.pulse_periods = []
         self.pulse_rate = self.syl_rate
@@ -1683,20 +1691,154 @@ class PhoneticCoarticulator:
                     self.fast_speech = float(np.clip((7. - median) / 2., 0., 1.))
         return self.fast_speech if frame - self.last_pulse <= 13 else 0.
 
+    def _resume_speech(self, window, frame, effort):
+        """Keep a pause-time breath out of the text clock. Return True for air only."""
+        restart = getattr(self.timing, "restart_index", None)
+        if not (restart and self.started and self.in_pause and self.silence_run >= 3):
+            return False
+        idx = restart(frame, self.silence_run, self.syl_idx, self.pause_after)
+        if idx is None:
+            self._air_start = None
+            return False
+        if idx not in self.timing.anchors and idx - 1 in self.pause_after:
+            # A breath can exceed the speech energy threshold. Look for a voiced
+            # nucleus, a strong attack or frication within the existing lookahead.
+            onset = window[CENTER_POS:]
+            level, voice = onset[:, 64], onset[:, 66]
+            clear = ((level > -.72) & (voice > .56)).any() or level.max() > .48
+            hiss = (onset[:, 48:64].mean(axis=1) > .12).any() or effort > .20
+            if not clear and not hiss:
+                if self._air_start is None:
+                    self._air_start = frame
+                if frame - self._air_start < .8 * FPS:
+                    return True
+        self._air_start = None
+        if idx != self.syl_idx:
+            self.syl_idx = idx
+            self.phase = 0.
+            self.frames_in_syl = 0
+            self.stop_anchor = None
+            self.reentry_pose = None
+        self._restart = (idx, frame, None)
+        return False
+
+    def _release_onset(self, window, frame, effort):
+        """A recognition peak in frication may lead the vowel by a whole syllable."""
+        if self._restart is None:
+            return
+        idx, start, released = self._restart
+        following = self.timing.anchors.get(idx + 1)
+        if frame - start > .4 * FPS or (following is not None and following - frame <= 1.):
+            self._restart = None
+            return
+        if released is None:
+            row = window[CENTER_POS]
+            initial = self.syllables[idx]["initial"]
+            friction = (initial == "f" and effort > .20 and row[66] < .40)
+            hiss = (initial in ("s", "z", "c", "sh", "zh", "ch", "j", "q", "x", "h", "t")
+                    and row[66] < .33 and row[:16].mean() < .1)
+            if friction or hiss:
+                self.syl_idx, self.phase, self.frames_in_syl = idx, .18, 1
+                return
+            released = frame
+            self._restart = (idx, start, released)
+        age = frame - released
+        if age > 3:
+            self._restart = None
+            return
+        # Limit only the leading edge. Ease into the next consonant so that
+        # correcting an early peak does not skip its contact altogether.
+        limit = .46 + .21 * age
+        if self.syl_idx + self.phase > idx + limit:
+            self.syl_idx = idx + int(limit)
+            self.phase = limit % 1.
+            self.frames_in_syl = 1 if limit >= 1. else 3 + age
+
+    def _cross_clause(self, window, frame, expected_frames):
+        """Do not count through the dying vowel at the end of a clause."""
+        anchors = getattr(self.timing, "anchors", None)
+        idx = self.syl_idx
+        if not anchors:
+            return True
+        if idx + 1 in anchors:
+            return anchors[idx + 1] - frame <= .30 * FPS
+        # Require time for the final vowel, and a new pulse. A finite timeout
+        # keeps continuous unpunctuated delivery possible even on flat audio.
+        center = anchors.get(idx)
+        if center is not None and frame < center + 3.:
+            return False
+        if self.frames_in_syl < max(8., 1.25 * expected_frames):
+            return False
+        level = window[CENTER_POS:, 64]
+        burst = level[1:].max() - level[0] > .28 and level[1:].max() > -.28
+        return ((burst and window[CENTER_POS, 66] > .36)
+                or (self.frames_in_syl >= max(20., 2.4 * expected_frames)
+                    and level[1:].max() > max(-.28, level[0] - .12)
+                    and (center is None or frame - center >= .45 * FPS)))
+
+    def _hold_vowel(self, window, frame, previous_index, flux):
+        """A token peak inside frication can precede the vowel by several frames.
+
+        Wait for a new spectral boundary rather than counting syllables through
+        a sustained vowel. Never overrule a verified following syllable.
+        """
+        anchors = getattr(self.timing, "anchors", {})
+        c = CENTER_POS
+        level, voice = window[c, 64], window[c, 66]
+        if self._frication_tail is None:
+            j = previous_index
+            center = anchors.get(j)
+            if (center is None or j + 1 in anchors or j + 1 >= len(self.syllables)
+                    or not -1. <= frame - center <= 5.
+                    or self.syllables[j]["initial"] not in ("c", "s", "z", "ch", "sh", "zh", "x", "q", "j")
+                    or voice < .58 or window[c - 1, 66] > .30
+                    or window[c - 2:c, 64].min() < -.55 or window[c, :64].std() < .10
+                    or window[c + 1:c + 3, 66].min() < .55):
+                return
+            self._frication_tail = (j, frame)
+        j, start = self._frication_tail
+        age = frame - start
+        observed = anchors.get(j + 1)
+        if (age > .62 * FPS or (observed is not None and observed - frame <= .20 * FPS)
+                or (age > 2 and (voice < .46 or flux > .32 or level < window[c-1, 64] - .32))):
+            self._frication_tail = None
+            return
+        # The nucleus follows the hiss. Move into the offglide without
+        # anticipating the next lip shape for the duration of a held note.
+        self.syl_idx = j
+        self.phase = min(.86, .40 + .065 * age)
+        self.frames_in_syl = age + 3
+
     def _stop_contact(self, window, frame, scheduled):
         """Place the b/p contact at a local acoustic closure before the release."""
         idx = self.syl_idx
         current_stop = self.syllables[idx]["initial"] in ("b", "p")
         following = idx + 1
+        # The onset of an intervening stop has its own energy minimum.
+        # Keep that consonant free until its vowel is reached.
+        occupied = current_stop or self.syllables[idx]["initial"] in ("d", "t", "g", "k", "j", "q", "c", "ch", "zh", "z")
         can_anticipate = (following < len(self.syllables) and idx not in self.pause_after
                           and self.syllables[following]["initial"] in ("b", "p")
-                          and self.phase >= (.62 if current_stop else .28))
+                          and self.phase >= (.62 if occupied else .28))
         if can_anticipate:
             idx = following
         elif not current_stop:
             return scheduled
 
+        # Attack and release around one audible closure, sampled at 30 Hz.
+        profile = (.07, .43, .94, 1., .84, .14)
         bounds = self.timing.stop_window(idx) if self.timing is not None else None
+        if bounds is not None and can_anticipate and occupied and not current_stop:
+            # A non-labial stop can have its own dip at the preceding
+            # recognition peak. Reserve the first 50 ms for that release.
+            previous = getattr(self.timing, "anchors", {}).get(self.syl_idx)
+            if previous is not None:
+                bounds = (max(bounds[0], previous + .05 * FPS), bounds[1])
+                # While the preceding vowel is still rising, allow a small
+                # preparation. A measured closure below takes precedence.
+                c = CENTER_POS
+                if window[c, 66] > .8 and window[c, 64] > .35 and window[c+1, 64] >= window[c-1, 64]:
+                    scheduled = min(scheduled, .12)
         if bounds is not None and self.stop_anchor is not None and self.stop_anchor[0] == idx:
             if not bounds[0] <= self.stop_anchor[1] <= bounds[1]:
                 self.stop_anchor = None
@@ -1712,19 +1854,30 @@ class PhoneticCoarticulator:
             before = float(max(energy[pos-3:pos]))
             after = float(max(energy[pos+1:]))
             if min(before, after) - float(energy[pos]) < .38 or min(before, after) < -.50:
+                # A steep voiced onset can advance the text clock directly
+                # to a stop. If the actual dip and recovery are already in
+                # view, prepare now and locate the contact on the next tick.
+                c = CENTER_POS
+                if (scheduled > .35 and window[c, 66] > .7 and energy[c] - energy[c-1] > .32
+                        and min(energy[c], energy[c+4]) - energy[c+3] > .38):
+                    return profile[0]
                 return scheduled
             candidate = frame + pos - CENTER_POS
+            # Two consecutive stops require two distinct releases. Do not
+            # consume the previous dip a second time from a shifted window.
+            if (self.stop_anchor is not None and idx > self.stop_anchor[0]
+                    and candidate - self.stop_anchor[1] < 3):
+                distance = frame - self.stop_anchor[1]
+                return profile[distance + 3] if -3 <= distance <= 2 else 0.
             if bounds is not None and not bounds[0] <= candidate <= bounds[1]:
                 return scheduled
             self.stop_anchor = (idx, candidate)
 
         distance = frame - self.stop_anchor[1]
-        # 30 Hz, on the existing four-frame lookahead. Release as the following sound begins.
-        profile = (.07, .43, .94, 1., .84, .14)
         return profile[distance + 3] if -3 <= distance <= 2 else 0.
 
 
-    def _blend_at(self, idx: int, phase: float, rate_undershoot: float, focus: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float, float]:
+    def _blend_at(self, idx: int, phase: float, rate_undershoot: float, focus: float, *, f_support=1.) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float, float]:
         """Task-dynamic stiffness-weighted coarticulation across (prev, current, next) syllables."""
         oral_num = np.zeros(ORAL_DIM, dtype=np.float32)
         oral_den = np.full(ORAL_DIM, 1e-4, dtype=np.float32)
@@ -1744,7 +1897,8 @@ class PhoneticCoarticulator:
             # If a punctuation pause separates syllable k-1 and k, block cross-pause coarticulation!
             if offset == -1 and k in self.pause_after:
                 continue
-            if offset == 1 and idx in self.pause_after:
+            if offset == 1 and (idx in self.pause_after or
+                                (self._frication_tail is not None and self._frication_tail[0] == idx)):
                 continue
             for g in self.gestures[k]:
                 center = g.phase_center + offset * 1.0
@@ -1752,6 +1906,8 @@ class PhoneticCoarticulator:
                 # Asymmetric activation: lingual & rounding gestures have wider anticipatory tail!
                 sigma_scale = 1.35 if (center > phase and g.bilabial_stiffness < 0.3) else 1.0
                 act = float(np.exp(-0.5 * (dist / sigma_scale) ** 2))
+                if g.name == "f":
+                    act *= f_support
                 # Lips prepare the rounded glide while the tongue can still form the
                 # preceding consonant. Let the following vowel take over the lip opening.
                 lip_act = act
@@ -1809,6 +1965,7 @@ class PhoneticCoarticulator:
                 "labiodental_stiffness": np.empty(0, dtype=np.float32),
                 "rounding_stiffness": np.empty(0, dtype=np.float32),
                 "speech_gate": np.empty(0, dtype=np.float32),
+                "breath": np.empty(0, dtype=np.float32),
                 "focus": np.empty(0, dtype=np.float32),
             }
 
@@ -1836,37 +1993,56 @@ class PhoneticCoarticulator:
         apical_landmarks = np.zeros((n, SCHEDULE_WIDTH), dtype=np.float32)
         apical_context = np.zeros((n, 4*APICAL_CONTEXTS), dtype=np.float32)
         bilabials = np.zeros(n, dtype=np.float32)
-        labiodentals = np.zeros(n, dtype=np.float32)
+        f_support, labiodentals = labiodental_cues(
+            w, CENTER_POS, self.frame_offset, self.f_initials, getattr(self.timing, "anchors", None)
+        )
         roundings = np.zeros(n, dtype=np.float32)
         gates = np.zeros(n, dtype=np.float32)
+        breath = np.zeros(n, dtype=np.float32)
         focuses = acoustic["focus"]
 
         num_syl = len(self.syllables)
 
         for i in range(n):
             win = w[i]
-            previous_index = self.syl_idx
-            previous_position = previous_index + self.phase
             rms_cur = float(win[CENTER_POS, 64])
             voicing_cur = float(win[CENTER_POS, 66])
             rms_fut = float(win[CENTER_POS + 1:CENTER_POS + 4, 64].max())
             voicing_fut = float(win[CENTER_POS + 1:CENTER_POS + 4, 66].max())
+            frame = self.frame_offset + i
+            opening_air = frame < self.initial_air_frames
 
             # Spectral flux at center frame (detects consonant-to-vowel and syllable transitions)
             flux = float(np.mean(np.abs(win[CENTER_POS, :48] - win[CENTER_POS - 1, :48])))
             sonority = win[:, 4:28].mean(axis=1) + .7 * win[:, 64] + .5 * win[:, 66]
             sonorant_prev, sonorant_cur, sonorant_next = sonority[CENTER_POS-1:CENTER_POS+2]
-            fast = self._local_tempo(sonority, rms_cur, self.frame_offset + i)
+            fast = 0. if opening_air else self._local_tempo(sonority, rms_cur, frame)
             pace = self.syl_rate + fast * max(0., self.pulse_rate - self.syl_rate)
 
             # Active speech vs pause detection with 3-frame lookahead pre-phonatory anticipation!
             active_now = (rms_cur > -0.55) or (voicing_cur > 0.28 and rms_cur > -0.85)
             upcoming_speech = (rms_fut > -0.42) and (voicing_fut > 0.28 or win[CENTER_POS + 1:CENTER_POS + 4, 48:64].mean() > -0.2)
 
-            if active_now:
+            if active_now and not opening_air:
                 self.rms_ema = 0.92 * self.rms_ema + 0.08 * rms_cur
 
             if not active_now and not upcoming_speech:
+                # A stop can be silent throughout the three-frame pause
+                # detector while its vowel is visible at the last tap. Keep
+                # only a confirmed closure in progress. Advancing the speech
+                # clock here would shift the whole performance, including gaze.
+                if (contact_timing is not None and self.started and not self.in_pause
+                        and not self.silence_run and self.phase <= .32 and not opening_air
+                        and self.syllables[self.syl_idx]["initial"] in ("b", "p")):
+                    center = getattr(self.timing, "anchors", {}).get(self.syl_idx)
+                    release = win[CENTER_POS + 4]
+                    if (center is not None and -.5 <= center - frame <= 4.
+                            and release[64] > -.42 and release[66] > .28):
+                        hold = self._blend_at(self.syl_idx, self.phase, 0., 0.)[3]
+                        contact_timing.observe(i, self.syl_idx, self.phase, self.timing, hold)
+                        bilabials[i] = hold
+                self._frication_tail = None
+                self._restart = None
                 self.silence_run += 1
                 if self.started and self.silence_run >= 3 and not self.in_pause:
                     self.in_pause = True
@@ -1880,6 +2056,20 @@ class PhoneticCoarticulator:
                 self.prev_tongue *= 0.72
                 tongues[i] = self.prev_tongue
                 continue
+
+            if opening_air or self._resume_speech(win, frame, labiodentals[i]):
+                # Preserve the acoustic jaw and lip response without producing
+                # any scripted closure, tip touch, or anticipatory rounding.
+                self.silence_run += 1
+                gates[i] = float(np.clip((rms_cur + .8) * .34, 0., .35))
+                # Soften the attack and decay without carrying a breath into speech.
+                level = win[CENTER_POS-1:CENTER_POS+2, 64].mean()
+                breath[i] = np.clip((level + .78) / .56, 0., 1.)
+                self.prev_tongue *= .72
+                tongues[i] = self.prev_tongue
+                continue
+            previous_index = self.syl_idx
+            previous_position = previous_index + self.phase
 
             # Pre-phonatory consonant posture right before speech burst (upcoming_speech while !active_now)
             if not active_now and upcoming_speech:
@@ -1915,6 +2105,8 @@ class PhoneticCoarticulator:
                     continuous = (punct and self.phase >= .86 and active_now and
                                   ((self.frames_in_syl >= (1.25 - .17 * fast) * expected_frames and (is_valley or high_flux_boundary))
                                    or self.frames_in_syl >= (1.7 - .25 * fast) * expected_frames))
+                    if continuous:
+                        continuous = self._cross_clause(win, frame, expected_frames)
                     if voiceless_hold:
                         # Hold articulators in initial obstruent constriction until glottal voicing starts!
                         self.phase = min(0.24, self.phase + 0.03)
@@ -1943,15 +2135,27 @@ class PhoneticCoarticulator:
                 gate = float(np.clip((rms_cur + 0.75) / 0.75, 0.45, 1.0))
 
             rate_undershoot = float(np.clip((self.syl_rate - 4.2) / 3.4, 0.0, 1.0))
-            frame = self.frame_offset + i
             if self.timing is not None and active_now:
                 observed = self.timing.position(frame, pace)
                 predicted = self.syl_idx + self.phase
+                if (self.stop_anchor is not None and self.stop_anchor[0] == previous_index
+                        and 0 <= frame - self.stop_anchor[1] <= 4 and previous_index not in getattr(self.timing, "anchors", {})
+                        and not self.timing.between_word_centers(frame)):
+                    # An extrapolation from an earlier word cannot outrun
+                    # a directly observed closure in the current syllable.
+                    observed = None
+                if (observed is not None and self.syl_idx in self.pause_after
+                        and self.syl_idx + 1 not in getattr(self.timing, "anchors", {})):
+                    observed = min(observed, self.syl_idx + .95)
                 if observed is not None and abs(observed - predicted) > .18:
                     # If the speaker repeats a word or adds a sound, the cadence can run
                     # several words ahead. Rejoin the script between two confirmed centers
                     # and ease the lips into that pose without visiting intervening words.
-                    if predicted - observed > 1.25 and self.timing.between_word_centers(frame):
+                    ahead_of_stop = (self.syllables[self.syl_idx]["initial"] in ("b", "p", "m")
+                                     and self.syl_idx in getattr(self.timing, "anchors", {})
+                                     and self.timing.anchors[self.syl_idx] - frame > .16 * FPS)
+                    if (predicted - observed > (0.78 if ahead_of_stop else 1.25)
+                            and self.timing.between_word_centers(frame)):
                         # A stop assigned two or more syllables ahead belonged to
                         # the abandoned estimate. It must not silence a later real closure.
                         if self.stop_anchor is not None and self.stop_anchor[0] > int(np.ceil(observed)):
@@ -1967,6 +2171,14 @@ class PhoneticCoarticulator:
                     if idx != self.syl_idx:
                         self.syl_idx, self.frames_in_syl = idx, 1
                     self.phase = pos - idx
+                self._hold_vowel(win, frame, previous_index, flux)
+                self._release_onset(win, frame, labiodentals[i])
+            if (self.timing is not None and self.stop_anchor == (self.syl_idx, frame)
+                    and self.syl_idx not in getattr(self.timing, "anchors", {}) and self.phase > .32):
+                # The closure is still audible. Start the release here, even
+                # if the running tempo had already advanced into the vowel.
+                self.phase = .18
+                self.frames_in_syl = 1
             self.last_clause_indices[i] = self._clause_by_syllable[self.syl_idx]
             self.last_syllable_indices[i] = self.syl_idx
             self.last_syllable_phases[i] = float(self.phase)
@@ -1982,7 +2194,7 @@ class PhoneticCoarticulator:
                     # Re-anchor it to the sound only while this syllable is current or imminent.
                     apical_candidate[i] |= k == self.syl_idx or self.phase >= .75
             o_tgt, o_stf, t4, bi_s, ld_s, rd_s = self._blend_at(
-                self.syl_idx, self.phase, rate_undershoot, float(focuses[i])
+                self.syl_idx, self.phase, rate_undershoot, float(focuses[i]), f_support=f_support[i]
             )
             if self.reentry_pose is not None:
                 remaining = max(0., 1. - (frame - self.reentry_frame + 1) / 3.)
@@ -2005,12 +2217,18 @@ class PhoneticCoarticulator:
             if contact_timing is not None:
                 contact_timing.observe(i, self.syl_idx, self.phase, self.timing, scheduled)
             bilabials[i] = max(contact, 0.35 * float(acoustic["bilabial_stiffness"][i]))
-            labiodentals[i] = ld_s * gate
+            labiodentals[i] = max(labiodentals[i], ld_s * gate)
             roundings[i] = rd_s * gate
             gates[i] = gate
 
+        self.f_release.apply(labiodentals, self.frame_offset, self.f_initials,
+                             getattr(self.timing, "anchors", None))
         if contact_timing is not None:
             bilabials = contact_timing.refine(w, self.frame_offset, bilabials, labiodentals, roundings)
+        # Independent contact predictors must not consume the first consonant, either.
+        if self.frame_offset < self.initial_air_frames:
+            end = self.initial_air_frames - self.frame_offset
+            bilabials[:end] = labiodentals[:end] = 0.
         self.frame_offset += n
         return {
             "oral_target": oral_targets,
@@ -2024,6 +2242,7 @@ class PhoneticCoarticulator:
             "labiodental_stiffness": labiodentals,
             "rounding_stiffness": roundings,
             "speech_gate": gates,
+            "breath": breath,
             "focus": focuses,
         }
 

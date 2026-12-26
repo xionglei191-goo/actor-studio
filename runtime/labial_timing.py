@@ -135,5 +135,28 @@ class LabialTiming(ContactContext):
             span = windows[:, :, :64].std(axis=2).max(axis=1)
             result = self.duration.refine(windows, features, eligible, result, probability,
                                           np.clip((span-.03)/.10, 0., 1.))
+        # Reject an extrapolated stop in an unbroken vowel. A nasal can
+        # stay voiced through contact, so never veto a possible /m/ here.
+        # The voicing, level and spectrum tests use the existing lookahead.
+        if len(self.initials) > 1:
+            indices = np.floor(self.positions).astype(int)
+            next_ids = indices[:, None] + np.arange(2)
+            safe = next_ids.clip(0, len(self.initials)-1)
+            candidates = self.initials[safe]
+            local = (next_ids >= 0) & (next_ids < len(self.initials))
+            stops = np.isin(candidates, ('b', 'p')) & local
+            age = self.centers[:, 2:4] - (first_frame + np.arange(len(result)))[:, None]
+            early = stops & (np.isnan(age) | (age > 3.))
+            level = windows[:, 5:9, 64]
+            steady = ((windows[:, 5:9, 66].min(axis=1) > .72) & (level.min(axis=1) > .15)
+                      & (np.ptp(level, axis=1) < .34) & (support > .9))
+            # A rounded onset after silence may look like contact to the
+            # acoustic classifier. Let it open before the next labial stop.
+            rounded = (rounding > .75) & (original < .30) & stops[:, 1] & ~stops[:, 0]
+            steady_stop = steady & early.any(1) & ~(stops & ~early).any(1)
+            hold = ((steady_stop | rounded)
+                    & ~(self.initials[(indices-1).clip(0, len(self.initials)-1)] == 'm')
+                    & ~(candidates == 'm').any(1))
+            result[hold] = np.minimum(result[hold], .12)
         return result
 

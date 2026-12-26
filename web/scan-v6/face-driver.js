@@ -151,6 +151,66 @@ export async function attachScanFaceV6(T,model,{baseURL='/assets/runtime/v6/face
   const aperture={halfWidthMm:portal.restHalfWidthMm,halfHeightMm:0}
   const localToScan=new T.Matrix4().set(...m.headMatrix.flat()).elements
 
+  // A full mouthClose cancels an open jaw in the scanned blendshapes.
+  // The speech model may request the same seal with the jaw already shut.
+  // Project the combined deformation to first contact along the *3D* closing
+  // field. This also removes its forward component, without moving the teeth.
+  function lipConstraint(){
+    const slot=m.drivenChannels.indexOf(closeIndex)
+    if(slot<0)throw Error('Missing scanned lip closure field')
+    const basis=new Float32Array(headRest.length),rows=[]
+    const off=slot*guides.length,links=field.headGuides,w=field.headWeights
+    // Bake the exact 3D closing vector once per skin vertex. Rest positions
+    // keep UV seam duplicates on the same part of the lip throughout speech.
+    for(const row of perioralRows){
+      const i=field.headIds[row]*3,s=row*4
+      const scale=m.localUnitsPerCode*field.headFalloff[row]/(65535*65535)
+      for(let j=0;j<4;j++){
+        const base=off+3*links[s+j],weight=w[s+j]*scale
+        for(let k=0;k<3;k++)basis[i+k]+=weight*field.guideDelta[base+k]
+      }
+      if(basis[i]||basis[i+1]||basis[i+2])rows.push(i)
+    }
+    const x=i=>localToScan[0]*headRest[i]+localToScan[4]*headRest[i+1]+localToScan[8]*headRest[i+2]
+    const y=(a,i)=>localToScan[1]*a[i]+localToScan[5]*a[i+1]+localToScan[9]*a[i+2]
+    const probes=[]
+    for(const [u,l] of m.geometryChecks?.sampledLipVertexPairs??portal.centralPairs){
+      const top=3*u,bottom=3*l,travel=y(basis,bottom)-y(basis,top)
+      if(travel>0)probes.push({top,bottom,travel,left:Math.min(x(top),x(bottom)),right:Math.max(x(top),x(bottom))})
+    }
+    probes.sort((a,b)=>a.left-b.left)
+    if(!probes.length)return ()=>false
+    // Each opposing pair uses one contact pressure. Vary it continuously
+    // across the intervening tissue so a central seal cannot pull the two
+    // corners apart. The projection is inactive wherever the lips are open.
+    const knots=new Uint16Array(rows.length),mix=new Float32Array(rows.length)
+    const depth=new Float32Array(probes.length+1)
+    for(let j=0;j<rows.length;j++){
+      const pos=x(rows[j])
+      let k=0
+      while(k+1<probes.length&&pos>=probes[k+1].left)k++
+      knots[j]=k
+      if(k+1<probes.length&&pos>probes[k].right){
+        mix[j]=(pos-probes[k].right)/(probes[k+1].left-probes[k].right)
+      }
+    }
+    return out=>{
+      let active=false
+      for(let i=0;i<probes.length;i++){
+        const {top,bottom,travel}=probes[i]
+        depth[i]=Math.max(0,(y(out,bottom)-y(out,top))/travel)
+        if(depth[i])active=true
+      }
+      if(active)for(let j=0;j<rows.length;j++){
+        const i=rows[j],k=knots[j],excess=depth[k]+mix[j]*(depth[k+1]-depth[k])
+        for(let a=i;a<i+3;a++)out[a]-=excess*basis[a]
+      }
+      return active
+    }
+  }
+  const constrainLips=lipConstraint()
+  let lastContact=false
+
   function updateDynamicOralAO(){
     const openness=Math.min(1,aperture.halfHeightMm/14)
     if(openness<=1e-6){
@@ -191,7 +251,7 @@ export async function attachScanFaceV6(T,model,{baseURL='/assets/runtime/v6/face
     headMs:0,oralMs:0,browMs:0,applyMs:0
   }
 
-  function writeHeadRows(rowSubset,periChanged,midChanged){
+  function writeHeadRows(periChanged,midChanged){
     if(periChanged){
       addIndexedBasis(guidesPerioral,field.guideDelta,periSlotArr,m.drivenChannels,control,m.localUnitsPerCode)
       const release=control[openIndex]*Math.max(0,1-m.upperLipRelease.mouthCloseSuppression*control[closeIndex])*m.localUnitsPerCode
@@ -206,6 +266,12 @@ export async function attachScanFaceV6(T,model,{baseURL='/assets/runtime/v6/face
       addIndexedBasis(guidesMidface,field.guideDelta,midSlotArr,m.drivenChannels,control,m.localUnitsPerCode)
     }
     for(let j=0;j<guides.length;j++)guides[j]=guidesPerioral[j]+guidesMidface[j]
+    // Rebuild every adjusted vertex before evaluating another pose.
+    if(lastContact)periChanged=true
+    const rowSubset=periChanged&&midChanged?selection:periChanged?perioralRows:midfaceRows
+    lastDirtyMask=(periChanged?1:0)|(midChanged?2:0)
+    stats.lastDirtyVertices=rowSubset.length
+    stats.lastDirtyRegion=periChanged&&midChanged?'all':periChanged?'perioral':'midface'
     const out=head.array,links=field.headGuides,weights=field.headWeights,fade=field.headFalloff
     for(let idx=0;idx<rowSubset.length;idx++){
       const row=rowSubset[idx],k=field.headIds[row]*3,s=4*row,a=3*links[s],b=3*links[s+1],c=3*links[s+2],d=3*links[s+3]
@@ -215,7 +281,11 @@ export async function attachScanFaceV6(T,model,{baseURL='/assets/runtime/v6/face
       out[k+2]=headRest[k+2]+wa*guides[a+2]+wb*guides[b+2]+wc*guides[c+2]+wd*guides[d+2]
     }
     head.needsUpdate=true
-    if(periChanged)updateAperture()
+    lastContact=constrainLips(out)
+    if(lastContact&&!periChanged){
+      lastDirtyMask=3;stats.lastDirtyVertices=selection.length;stats.lastDirtyRegion='all'
+    }
+    if(periChanged||lastContact)updateAperture()
   }
 
   function computeTongueWeights(tongueOpt){
@@ -264,6 +334,7 @@ export async function attachScanFaceV6(T,model,{baseURL='/assets/runtime/v6/face
     control.fill(0);previous.set(control)
     tongueWeights.fill(0);prevTongue.set(tongueWeights)
     guidesPerioral.fill(0);guidesMidface.fill(0);guides.fill(0);browGuide.fill(0)
+    lastContact=false
     head.array.set(headRest);head.needsUpdate=true
     brows.array.set(browRest);brows.needsUpdate=true
     occlusion.set(occlusionRest);oralAttr.needsUpdate=true
@@ -295,11 +366,7 @@ export async function attachScanFaceV6(T,model,{baseURL='/assets/runtime/v6/face
       stats.applyMs=performance.now()-t0;return 0
     }
     if(headChanged){
-      const rowSubset=periChanged&&midChanged?selection:periChanged?perioralRows:midfaceRows
-      writeHeadRows(rowSubset,periChanged,midChanged)
-      lastDirtyMask=(periChanged?1:0)|(midChanged?2:0)
-      stats.lastDirtyVertices=rowSubset.length
-      stats.lastDirtyRegion=periChanged&&midChanged?'all':periChanged?'perioral':'midface'
+      writeHeadRows(periChanged,midChanged)
     }else{
       lastDirtyMask=0;stats.lastDirtyVertices=0;stats.lastDirtyRegion='none'
     }

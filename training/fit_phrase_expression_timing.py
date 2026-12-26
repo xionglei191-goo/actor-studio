@@ -415,7 +415,7 @@ def fit_and_evaluate() -> dict:
 
     # Evaluate Full Production Pipeline (`V10 + H-dialogue + JawRefiner`) BEFORE vs AFTER on Held-Out Test Clips!
     from tools.check_speech_transitions import performance, serve
-    from training.v10_capture_affect.replay import PCM
+    from tools.check_layered_affect import PCM
 
     torch.set_num_threads(2)
     serve.encoder = serve.Semantics()

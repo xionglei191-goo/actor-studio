@@ -9,7 +9,9 @@ import onnxruntime as ort
 
 from runtime.action_director import QUESTION_RE
 from runtime.features import AUDIO_DIM
+from runtime.lip_support import predict_support
 from runtime.mandarin_tongue import tongue_model
+from runtime.oral_timing import subframe_slope
 from runtime.lingual_lateral import lateral_gesture
 from runtime.phonetics import (
     OFFSETS,
@@ -70,8 +72,7 @@ oral_session = jaw_session
 class JawRefiner:
     """Streaming 29-channel oral coarticulation refiner with 4-frame lookahead & null-space emotion.
 
-    Backward-compatible with `JawRefiner().push(audio, track, final=False)` used by `serve.py`,
-    `training/review.py`, and `tools/sample.py`, while supporting Mandarin phonetic scheduling,
+    Supports the streaming interface used by serving and training, Mandarin phonetic scheduling,
     4-DOF muscular-hydrostat tongue trajectories, and null-space emotional modulation.
     """
 
@@ -90,6 +91,8 @@ class JawRefiner:
         self.last_apical = np.empty(0, dtype=np.float32)
         self.last_lateral = self.last_apical
         self.last_tip_height_mm = None
+        self.oral_detail = None
+        self.use_lip_support = False
         self.spoken_lips = SpokenLipDynamics() if self.coarticulator.syllables else None
         # The single-syllable poses were calibrated on their own. Apply the learned
         # travel between successive syllables only when there is a following syllable.
@@ -127,9 +130,10 @@ class JawRefiner:
         self.valence = float(np.clip(valence, -1.0, 1.0))
         self.arousal = float(np.clip(arousal, -1.0, 1.0))
 
-    def _refine_oral(self, windows: np.ndarray, l2_oral: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def _refine_oral(self, windows: np.ndarray, l2_oral: np.ndarray, phon=None) -> tuple[np.ndarray, np.ndarray]:
         """Fuse neural 29-ch coarticulation, Mandarin phonetic tract schedule, and L2 null-space emotion."""
-        phon = self.coarticulator.step_windows(windows)
+        if phon is None:
+            phon = self.coarticulator.step_windows(windows)
         if self.lip_projection is not None:
             self.projection_targets = self.lip_projection.targets(windows, phon, ORAL_INDEX)
         if self.tongue_model is not None:
@@ -184,19 +188,30 @@ class JawRefiner:
         # Recruitment follows phrase-level drive. Restraint reduces visible corner excursion
         # while leaving small cheek and brow responses; closure remains articulatory.
         efforts = np.empty((len(gate), 3), dtype=np.float32)
-        strength = abs(self.valence)
+        # Match each audio center to the same intent as the face and posture.
+        curve = self.expression.curve if self.expression is not None else None
+        if curve is None:
+            axes_by_frame = np.broadcast_to([self.arousal, self.valence, self.restraint], (len(gate), 3))
+        else:
+            from runtime.performance_motion import axes
+            if len(curve) != len(gate):
+                raise ValueError("Affect must have one row per acoustic center")
+            axes_by_frame = np.array([axes(frame) for frame in curve])
+        self.frame_axes = axes_by_frame
+        arousal, valence, restraint = axes_by_frame.T
         for i, activity in enumerate(gate):
-            emphasis = strength * (0.72 + 0.28 * activity)
-            targets = np.array([max(self.valence, 0), max(-self.valence, 0), self.restraint * emphasis])
-            targets[:2] *= (0.63 + 0.37 * activity) * (1 - 0.66 * self.restraint)
+            v, r = valence[i], restraint[i]
+            emphasis = abs(v) * (0.72 + 0.28 * activity)
+            targets = np.array([max(v, 0), max(-v, 0), r * emphasis])
+            targets[:2] *= (0.63 + 0.37 * activity) * (1 - 0.66 * r)
             tau = np.where(targets > self.recruitment, [0.23, 0.35, 0.18], [0.52, 0.65, 0.42])
             self.recruitment += (targets - self.recruitment) * -np.expm1(-1 / (30 * tau))
             efforts[i] = self.recruitment
         pos, neg, held = efforts.T
-        self._upper_efforts = np.column_stack((.12 * neg + .072 * held * (self.valence < 0),
-                                               .045 * held * (self.valence < 0)))
+        self._upper_efforts = np.column_stack((.12 * neg + .072 * held * (valence < 0),
+                                               .045 * held * (valence < 0)))
         pos_v, neg_v = pos[:, None], neg[:, None]
-        arousal_gain = float(np.clip(1 + 0.12 * self.arousal, 0.88, 1.12))
+        arousal_gain = np.clip(1 + 0.12 * arousal, 0.88, 1.12)
         base_smile = np.maximum(l2_oral[:, _SMILE], 0.45 * u_art[:, _SMILE])
         e_smile = base_smile * (1 - .68 * neg_v)
         base_dimple = np.maximum(l2_oral[:, _DIMPLE], 0.5 * u_art[:, _DIMPLE])
@@ -328,7 +343,7 @@ class JawRefiner:
         # A quiet stop must seal too. Effort changes the pressure and visible vermilion.
         contact = np.clip((s_bi - .35) / .48, 0., 1.)
         contact = contact * (contact * (3. - 2. * contact))
-        effort = np.clip(.85 * self.arousal + .20 * abs(self.valence) * self.restraint
+        effort = np.clip(.85 * arousal + .20 * abs(valence) * restraint
                          + .13 * phon["focus"], 0., 1.)
         if scheduled:
             jaw_limit = .025 + .975 * (1. - contact)
@@ -368,21 +383,32 @@ class JawRefiner:
             tight = s_bi > .5
             u_out[tight, _CLOSE] = np.maximum(u_out[tight, _CLOSE], u_out[tight, _JAW])
 
-        s_ld = s_ld * (1. - contact)
-        ld_mask = s_ld > 0.20
-        if np.any(ld_mask):
-            sf = s_ld[ld_mask]
-            jaw = u_out[ld_mask, _JAW]
-            u_out[ld_mask, _JAW] = jaw + .82 * sf * (np.minimum(jaw, .085) - jaw)
-            u_out[ld_mask, _ROLL_L] = np.maximum(u_out[ld_mask, _ROLL_L], .55 * sf)
-            u_out[ld_mask, _SHRUG_L] = np.maximum(u_out[ld_mask, _SHRUG_L], .31 * sf)
-            # Only the lower lip reaches the upper incisors in /f/.
-            u_out[ld_mask, _CLOSE] *= 1. - .85 * sf
-            u_out[ld_mask, _ROLL_U] *= 1. - .80 * sf
-            for slot in _UPPER_U:
-                u_out[ld_mask, slot] = np.maximum(u_out[ld_mask, slot], .55 * sf)
-            u_out[ld_mask, _LOWER_D[0]] *= (1.0 - 0.82 * sf)
-            u_out[ld_mask, _LOWER_D[1]] *= (1.0 - 0.82 * sf)
+        # On a quiet inhalation leave an air gap between the teeth while
+        # letting the lower lip cover the incisors. Yield to any lip contact.
+        if "breath" in phon and phon["breath"].any():
+            air = phon["breath"] * np.clip(1. - 5. * s_close, 0., 1.)
+            u_out[:, _JAW] += air * np.clip(.33 - u_out[:, _JAW], 0., .095)
+            u_out[:, _LOWER_D] *= 1. - .85 * air[:, None]
+            u_out[:, _SHRUG_L] += air * np.clip(.31 - u_out[:, _SHRUG_L], 0., .24)
+
+        # The lower lip meets the upper incisors. At the same jaw angle a
+        # roll changes depth, whereas chin raise covers the lower incisors.
+        # Project both together, without applying a two-lip seal or forcing
+        # the tongue tip upward. Leave space for a concurrent vowel glide.
+        sf = np.clip((s_ld * (1. - contact) - .08) / .78, 0., 1.)
+        if sf.any():
+            sf = sf * sf * (3. - 2. * sf)
+            for slot, goal in (
+                (_JAW, .088), (_CLOSE, .042), (_ROLL_L, .63), (_ROLL_U, .01),
+                (_SHRUG_L, .50), (_SHRUG_U, .025),
+                *[(slot, .02) for slot in _LOWER_D],
+                *[(slot, .48) for slot in _UPPER_U],
+                *[(slot, .065) for slot in _PRESS],
+            ):
+                u_out[:, slot] += sf * (goal - u_out[:, slot])
+            room = sf * (1. - np.clip(phon["rounding_stiffness"], 0., 1.))
+            for slot in (_PUCKER, _FUNNEL):
+                u_out[:, slot] -= room * np.maximum(0., u_out[:, slot] - .055)
 
         self._last_s_bi = s_bi.astype(np.float32)
         return np.clip(u_out, 0.0, 1.0).astype(np.float32), tongue4
@@ -392,10 +418,15 @@ class JawRefiner:
             for side in ("Left", "Right"):
                 slot = FACE.index(prefix + side)
                 rows[:, slot] += (1 - rows[:, slot]) * self._upper_efforts[:, j]
-        warmth = self.expression.warmth if self.expression is not None else self.valence
-        self.smile.apply(rows, windows, warmth, self.arousal, self.restraint,
+        arousal, valence, restraint = self.frame_axes.T
+        curve = self.expression.curve if self.expression is not None else None
+        if curve is not None:
+            warmth = np.maximum(curve[:, 0], .32 * curve[:, 1])
+        else:
+            warmth = self.expression.warmth if self.expression is not None else valence
+        self.smile.apply(rows, windows, warmth, arousal, restraint,
                          self.coarticulator.last_clause_indices, self._corner_room)
-        self.brows.apply(rows, windows, self.valence, self.arousal, self.restraint,
+        self.brows.apply(rows, windows, valence, arousal, restraint,
                          self.coarticulator.last_clause_indices)
         if self.expression is not None:
             self.expression.apply(rows, windows, self._corner_room, self._release_room)
@@ -409,20 +440,26 @@ class JawRefiner:
             )
             cfg = load_phrase_timing_model()
             mono_gain = float(cfg.get("monologue_gain", 0.48))
-            # Apply mouth-corner & cheek phrase contour when either intent warmth or script lexical warmth is present
-            neg_opposition = float(self.expression.targets[-1]) if self.expression is not None else 0.0
-            clause_warm = max(self.smile.clause_valences, default=0.0)
-            lex_peak = float(np.max(self.phrase_timing.lexical["warmth"])) if len(self.phrase_timing.lexical["warmth"]) else 0.0
-            warm_signal = max(float(warmth), float(self.valence), float(clause_warm), 0.45 * lex_peak)
-            warm_gate = min(1.0, max(0.0, (warm_signal - 0.14) / 0.14))
-            if self.valence >= -0.05 and neg_opposition < 0.04 and warm_gate > 0.02:
-                c_scale = mono_gain * warm_gate * (1.0 + 0.45 * max(0.0, warm_signal)) * (1.0 - 0.72 * self.restraint)
+            # A warm ending must not recruit a smile in the preceding clause.
+            warm_signal = np.maximum(warmth, valence)
+            if curve is not None:
+                opposing = np.maximum(0., curve[:, [2, 4, 5, 6]].max(axis=1) - curve[:, 0])
+                neg_opposition = (opposing * (1. - curve[:, 13])) ** 2
+            else:
+                neg_opposition = self.expression.targets[-1] if self.expression is not None else 0.
+                lexical = self.phrase_timing.lexical["warmth"]
+                warm_signal = np.maximum(warm_signal, max(max(self.smile.clause_valences, default=0.),
+                                                         .45 * np.max(lexical, initial=0.)))
+            warm_gate = np.clip((warm_signal - .14) / .14, 0., 1.)
+            enabled = (valence >= -.05) & (neg_opposition < .04) & (warm_gate > .02)
+            if np.any(enabled):
+                c_scale = mono_gain * enabled * warm_gate * (1. + .45 * warm_signal) * (1. - .72 * restraint)
                 sm_slots = [FACE.index("mouthSmileLeft"), FACE.index("mouthSmileRight")]
                 ck_slots = [FACE.index("cheekSquintLeft"), FACE.index("cheekSquintRight")]
                 sq_slots = [FACE.index("eyeSquintLeft"), FACE.index("eyeSquintRight")]
                 bl_slots = [FACE.index("eyeBlinkLeft"), FACE.index("eyeBlinkRight")]
                 for i, row in enumerate(rows):
-                    cd = float(corner_c[i]) * c_scale
+                    cd = float(corner_c[i]) * c_scale[i]
                     pos_c = min(0.85, max(0.0, cd) * 1.25) * float(self._corner_room[i])
                     neg_c = min(0.90, max(0.0, -cd) * 3.10)
                     sm_b = row[sm_slots]
@@ -437,19 +474,21 @@ class JawRefiner:
                     lid_shift = 0.18 * max(0.0, cd) * (1.0 - row[bl_slots])
                     row[sq_slots] = np.clip(row[sq_slots] + lid_shift, 0.0, 1.0)
 
-            b_scale = 0.24 * (0.75 + 0.35 * max(0.0, self.arousal)) * (1.0 - 0.45 * self.restraint)
+            b_scale = 0.24 * (0.75 + 0.35 * np.maximum(0.0, arousal)) * (1.0 - 0.45 * restraint)
             bi_slot = FACE.index("browInnerUp")
             bo_slots = [FACE.index("browOuterUpLeft"), FACE.index("browOuterUpRight")]
             bd_slots = [FACE.index("browDownLeft"), FACE.index("browDownRight")]
             for i, row in enumerate(rows):
-                bd = float(brow_c[i]) * b_scale
+                bd = float(brow_c[i]) * b_scale[i]
                 pos_b = max(0.0, bd)
                 neg_b = min(0.45, max(0.0, -bd))
-                if self.valence < -0.18:
+                if valence[i] < -0.18:
                     row[bd_slots] = np.clip(row[bd_slots] * (1.0 - 0.4 * neg_b) + (1.0 - row[bd_slots]) * (0.75 * pos_b), 0.0, 1.0)
                 else:
                     row[bi_slot] = float(np.clip(row[bi_slot] * (1.0 - 0.35 * neg_b) + (1.0 - row[bi_slot]) * pos_b, 0.0, 1.0))
                     row[bo_slots] = np.clip(row[bo_slots] * (1.0 - 0.30 * neg_b) + (1.0 - row[bo_slots]) * (0.68 * pos_b), 0.0, 1.0)
+            return corner_c
+        return None
 
     def observed_frame(self, past_audio: np.ndarray, face: np.ndarray):
         """Refine the latest observed frame. Hold the last sample in future context slots."""
@@ -463,13 +502,17 @@ class JawRefiner:
         self._apply_upper(result[None], past_audio[indices][None])
         return result, tongue[0], float(self._last_s_bi[0])
 
-    def push_with_tongue(self, audio: np.ndarray, track: np.ndarray, final: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    def push_driven(self, audio, drive, *, final=False):
+        """Advance the phonetic clock once, then condition H and V10 on those same centers."""
+        return self.push_with_tongue(audio, np.empty((len(audio),0),dtype='f'), final, drive=drive)
+
+    def push_with_tongue(self, audio: np.ndarray, track: np.ndarray, final: bool = False, *, drive=None) -> tuple[np.ndarray, np.ndarray]:
         audio = np.asarray(audio, dtype=np.float32)
         track = np.asarray(track, dtype=np.float32)
         if len(audio) != len(track):
             raise ValueError("Articulation requires one feature vector per motion frame")
 
-        if (self.session is None and self.tongue_model is None and not self.coarticulator.syllables and self.expression is None
+        if (drive is None and self.session is None and self.tongue_model is None and not self.coarticulator.syllables and self.expression is None
                 and self.valence == 0.0 and self.arousal == 0.0):
             # Pure passthrough fallback if ONNX model is disabled and no phonetic/emotion overrides are active
             if len(audio) == 0:
@@ -512,10 +555,24 @@ class JawRefiner:
         indices = (centers[:, None] + OFFSETS[None, :]).clip(0, len(self.audio) - 1)
         windows = self.audio[indices].reshape(count, -1)
 
-        ready = self.pending[:count].copy()
-        oral_refined, tongue4 = self._refine_oral(windows, ready[:, ORAL_SLICE])
+        phon = self.coarticulator.step_windows(windows)
+        if drive is not None:
+            from runtime.visible_speech import predict_travel
+            phon["visible_travel"] = predict_travel(windows)
+            if self.use_lip_support:
+                phon["lip_support"] = predict_support(windows)
+            ready = drive(self.audio[centers], phon)
+        else:
+            ready = self.pending[:count].copy()
+        oral_refined, tongue4 = self._refine_oral(windows, ready[:, ORAL_SLICE], phon)
+        if drive is not None and self.spoken_lips is not None and len(self.coarticulator.syllables) > 1:
+            # Carry the acoustic prediction through the independent incisor pass.
+            phon["lip_coverage"] = self.spoken_lips.coverage
         ready[:, ORAL_SLICE] = oral_refined
-        self._apply_upper(ready, windows)
+        phon["phrase_corners"] = self._apply_upper(ready, windows)
+        if self.oral_detail is not None:
+            self.oral_detail.apply(ready[:, :51], windows, phon, tongue4, self.last_apical,
+                                   self.last_lateral, self.last_tip_height_mm)
 
         self.pending = self.pending[count:]
         self.past += count
@@ -527,6 +584,24 @@ class JawRefiner:
         self.last_tongue = tongue4
         self.last_bilabial = self._last_s_bi
         return ready, tongue4
+
+    def lip_offsets(self, face, seal, *, projection=None):
+        if self.lip_projection is None:
+            return None
+        # A delayed release can span two analysis chunks. Use the targets
+        # belonging to the actual face rows, never the last chunk by default.
+        if projection is None:
+            targets = self.projection_targets
+            forward = self.oral_detail.lower_forward if self.oral_detail is not None else None
+        else:
+            targets, forward = projection
+        depth = self.lip_projection.corrections(face, seal, targets)
+        if forward is not None:
+            # Preserve the projection model's range, contact and rounding priority.
+            limit = self.lip_projection.model["max_control"]
+            free = 1. - np.clip(np.maximum(seal, targets[:, 2]) / .42, 0., 1.)
+            depth[:, 1] += np.minimum(forward * free, np.maximum(0., limit - depth[:, 1]))
+        return depth
 
     def push(self, audio: np.ndarray, track: np.ndarray, final: bool = False) -> np.ndarray:
         ready, _ = self.push_with_tongue(audio, track, final=final)
@@ -541,36 +616,74 @@ class NativeFaceAnchor:
     articulators = [i for i in range(ORAL_SLICE.start, ORAL_SLICE.stop) if not FACE[i].startswith(
         ("mouthSmile", "mouthFrown", "mouthDimple", "noseSneer"))]
 
+    vertical = [FACE.index(name) for name in (
+        "jawOpen", "mouthClose", "mouthLowerDownLeft", "mouthLowerDownRight",
+        "mouthShrugLower", "mouthShrugUpper", "mouthUpperUpLeft", "mouthUpperUpRight")]
+
     def __init__(self):
         self.previous = None
+        self.previous_vertical = None
+        self.previous_free = 1.
         self.previous_tongue = None
         self.previous_apical = None
         self.previous_lateral = None
         self.previous_tip_height = None
+        self.previous_depth = None
+        self.depth_free = 1.
+        # None selects causal reconstruction. An empty preview ends an utterance.
+        self.preview = None
+
+    def _following(self, key, centers, divisor=1.):
+        if self.preview is None:
+            return None
+        rows = self.preview.get(key)
+        if rows is None or not len(rows):
+            return centers[-1]
+        return np.asarray(rows[0], dtype=np.float32) / np.float32(divisor)
+
+    def lip_forward(self, depth, seal, dental):
+        """Use both 60 Hz ticks for travel while preserving the contact endpoint."""
+        if depth is None:
+            self.previous_depth = None
+            return None
+        centers = np.asarray(depth, dtype=np.float32)
+        result = np.repeat(centers, 2, axis=0)
+        if self.preview is None or not len(centers):
+            return result
+        prev = centers[0] if self.previous_depth is None else self.previous_depth
+        prior = np.concatenate((prev[None], centers[:-1]))
+        free = np.clip((.35 - np.maximum(seal, dental)) / .22, 0., 1.)
+        weight = np.minimum(free, np.r_[self.depth_free, free[:-1]])
+        result[::2] += .5 * weight[:, None] * (prior - centers)
+        self.previous_depth = centers[-1].copy()
+        self.depth_free = float(free[-1])
+        return result
 
     def apical(self, target):
-        frames,self.previous_apical = self._scalar_subframes(target,self.previous_apical,0.)
+        frames, self.previous_apical = self._scalar_subframes(target, self.previous_apical, 0., "apical")
         return frames
 
     def tip_height_mm(self, target):
         if target is None:
             self.previous_tip_height = None
             return None
-        frames, self.previous_tip_height = self._scalar_subframes(np.asarray(target, dtype=np.float32) / 8., self.previous_tip_height, -1.)
+        frames, self.previous_tip_height = self._scalar_subframes(target, self.previous_tip_height, -1., "height", 8.)
         return 8. * frames
 
     def lateral(self, target):
-        frames,self.previous_lateral = self._scalar_subframes(target,self.previous_lateral,-1.)
+        frames, self.previous_lateral = self._scalar_subframes(target, self.previous_lateral, -1., "lateral")
         return frames
 
-    @staticmethod
-    def _scalar_subframes(target,previous,lower):
-        centers = np.asarray(target, dtype=np.float32).reshape(-1).clip(lower, 1.)
+    def _scalar_subframes(self, target, previous, lower, key, divisor=1.):
+        centers = (np.asarray(target, dtype=np.float32).reshape(-1) / divisor).clip(lower, 1.)
         if not len(centers):
             return centers,previous
         prev = centers[0] if previous is None else previous
         room = np.minimum(abs(centers), 1.-abs(centers))
-        delta = (.25*np.diff(centers, prepend=np.float32(prev))).clip(-room,room)
+        following = self._following(key, centers, divisor)
+        if following is not None:
+            following = following.clip(lower, 1.)
+        delta = subframe_slope(centers, prev, following).clip(-room, room)
         return np.column_stack((centers-delta, centers+delta)).ravel(),centers[-1]
 
     def tongue(self, native, refined):
@@ -583,7 +696,10 @@ class NativeFaceAnchor:
             return center.copy()
         center = _hydrostat_constrain(center)
         previous = self.previous_tongue if self.previous_tongue is not None else center[0]
-        slope = .25 * np.diff(center, axis=0, prepend=previous[None])
+        following = self._following("tongue", center)
+        if following is not None:
+            following = _hydrostat_constrain(following[None])[0]
+        slope = subframe_slope(center, previous, following)
         self.previous_tongue = center[-1].copy()
         native_delta = .5 * (pairs[:, 1] - pairs[:, 0])
         delta = slope + .25 * np.clip(native_delta - slope, -.025, .025)
@@ -619,6 +735,21 @@ class NativeFaceAnchor:
         room = np.minimum(center, 1 - center)
         residual = np.clip(residual, -room, room)
         result = np.stack((center - residual, center + residual), axis=1)
+        # The two halves of a 30 Hz step should share the travel. Centering
+        # two samples around the new endpoint overshoots at reversals.
+        # Reach the current target on the second tick, without extra lookahead.
+        vertical = self.vertical
+        end = center[:, vertical]
+        last = self.previous_vertical if self.previous_vertical is not None else end[0]
+        start = np.concatenate((last[None], end[:-1]))
+        self.previous_vertical = end[-1].copy()
+        free = np.clip((.35-np.asarray(seals))/.22, 0., 1.).astype('f')
+        # A measured lip seal has its own boundary timing. Never average the
+        # previous compression into the following release.
+        weight = np.minimum(free, np.r_[self.previous_free, free[:-1]])[:, None]
+        self.previous_free = float(free[-1])
+        result[:, 0, vertical] += weight * (.5*(start+end)-result[:, 0, vertical])
+        result[:, 1, vertical] += weight * (end-result[:, 1, vertical])
         contact = np.asarray(seals) > 0.5
         jaw, close = CHANNEL, FACE.index("mouthClose")
         result[contact, :, jaw] = np.minimum(result[contact, :, jaw], .15)

@@ -68,7 +68,7 @@ class Respiration:
         phase = (angle if self.flow >= 0 else math.tau - angle) % math.tau
         return Breath(phase, hz, self.volume, self.nasal, voiced if observed else None)
 
-    def apply(self, track, audio, plan, fps=30):
+    def apply(self, track, audio, plan, fps=30, *, arousal=None):
         from runtime.action_director import _apply_joint_rotvec_offsets
 
         out = np.asarray(track, dtype=np.float32).copy()
@@ -83,6 +83,8 @@ class Respiration:
                 feature = audio[i]
                 rms = feature[64] if len(feature) > 64 else feature[0]
                 drive = float(np.clip((rms + 0.9) / 1.35, 0, 1))
+            if arousal is not None:
+                hz = .22 + .10*float(arousal[i])
             signals.append(self.step(1 / fps, drive, float(row[FACE.index("jawOpen")]), hz, observed=observed))
         volumes = np.array([b.volume for b in signals], dtype=np.float32)
         out[:, 51:] = _apply_joint_rotvec_offsets(out[:, 51:], thoracic_offsets(volumes))

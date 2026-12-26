@@ -12,6 +12,7 @@ import time
 import uuid
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -46,13 +47,26 @@ from runtime.ocular_physiology import (
     DEFAULT_GAZE_TARGET_WORLD_M,
     DEFAULT_HEAD_WORLD_M,
     BinocularOcularSystem,
+    partner_feature_world,
 )
 from runtime.rig import FACE, ROOT
 from runtime.speaking_expression import SpeakingExpression
 from runtime.turn_face import TurnOnset, ease
+from runtime.turn_continuity import TurnContinuity
 from runtime.lip_projection import STRONG_LIP_CONTACT
 
 _LOGGER = logging.getLogger(__name__)
+
+# Older Windows asyncio loops use a 15.625 ms clock, almost a whole display
+# period. A private sleeper avoids coalescing frames with ASR and worker timers.
+_COARSE_CLOCK = os.name == "nt" and time.get_clock_info("monotonic").resolution > .001
+
+
+def _wait_for_display(deadline):
+    # Re-read the deadline on the worker so queue time is not added to the wait.
+    remaining = deadline - time.perf_counter()
+    if remaining > 0:
+        time.sleep(remaining)
 
 _TAU = 2.0 * math.pi
 _N_FACE = len(FACE_CHANNELS)
@@ -92,19 +106,30 @@ class AudioPlayoutClock:
         self._anchor = None
         self._source = None
         self._clock_offset = None
+        self.synthesizing = threading.Event()
+        self._render_margin = 0.
         self.finished = False
+
+    @property
+    def started(self):
+        # The clock may be advancing the visual lead with zero samples played.
+        return self._source is not None and self._source[0] > 0
 
     def update(self, message, now=None):
         sample = message.get("sample")
         rate = message.get("rate")
         limit = message.get("buffered")
         lead = message.get("lead_ms")
+        margin = message.get("synthesis_lead_ms", 0)
+        stage = message.get("stage_lead_ms", 0)
         moving = message.get("moving")
         ended = message.get("finished", False)
         sent_ms = message.get("sent_ms")
         if (type(sample) is not int or type(limit) is not int or not 0 <= sample <= limit
                 or type(rate) is not int or not 8000 <= rate <= 192000 or limit > rate * 3600
                 or type(lead) not in (int, float) or not -1500 <= lead <= 1500
+                or type(margin) not in (int, float) or not 0 <= margin <= 125
+                or type(stage) not in (int, float) or not 0 <= stage <= 50
                 or (sent_ms is not None and (type(sent_ms) not in (int, float) or not 0 <= sent_ms < 1e12))
                 or type(moving) is not bool or type(ended) is not bool or (ended and (sample != limit or moving))):
             raise ValueError("invalid audio playout cursor")
@@ -115,7 +140,6 @@ class AudioPlayoutClock:
             if sample < previous or limit < buffered or rate != previous_rate:
                 raise ValueError("audio playout cursor is out of sequence")
         self._source = (sample, limit, rate)
-        position = sample / rate + (lead / 1000 if moving else 0.)
         stamp = time.perf_counter() if now is None else now
         if sent_ms is not None:
             # Map this worker's monotonic clock to the broadcaster without assuming shared clock origins.
@@ -123,6 +147,19 @@ class AudioPlayoutClock:
             offset = stamp - sent_ms / 1000.
             self._clock_offset = offset if self._clock_offset is None else min(offset, self._clock_offset)
             stamp = sent_ms / 1000. + self._clock_offset
+        # Rendering and local speech share the GPU only while the voice
+        # worker is producing. Alignment and network delivery can finish much
+        # later. Slew the correction on audio reports, not on video callbacks:
+        # a sudden 120 ms step down would hold the mouth still for four frames.
+        # Both estimates describe the same render queue. Retain a bounded
+        # floor only for a stage already slow before the request.
+        target = max(stage, margin if self.synthesizing.is_set() else 0.) / 1000 if moving else 0.
+        if moving and self._anchor and self._anchor[3]:
+            dt = min(.064, max(0., stamp - self._anchor[0]))
+            self._render_margin += _clamp(target - self._render_margin, -.50 * dt, .26 * dt)
+        else:
+            self._render_margin = target
+        position = sample / rate + (lead / 1000 + self._render_margin if moving else 0.)
         self._anchor = (stamp, position, limit / rate, moving)
         self.finished = ended
 
@@ -213,6 +250,8 @@ class _Keyframe:
     tongue_lateral_aperture: float = 0.
     tongue_tip_height_mm: float | None = None
     needs_body_midpoint: bool = False
+    affect: np.ndarray | None = None
+    attention: np.ndarray | None = None
 
 
 def _lip_forward_rows(values, count):
@@ -273,6 +312,33 @@ def _lateral_rows(values,count):
     return rows.clip(-1.,1.)
 
 
+def _attention_rows(curve, count):
+    if curve is None:
+        return None
+    rows = np.asarray(curve, dtype='f')
+    if (rows.shape != (count, 5) or not np.isfinite(rows).all()
+            or np.any(rows < [0., -25., -25., 0., 0.])
+            or np.any(rows > [1., 25., 25., 1., 1.])):
+        raise ValueError('Expected one finite focus, yaw, pitch, lid and rebound row per speech frame')
+    return rows
+
+
+def _condition_rows(curve, count):
+    if curve is None:
+        return None
+    rows = np.asarray(curve, dtype='f')
+    if rows.shape != (count,14) or not np.isfinite(rows).all() or (rows<0).any() or (rows>1).any():
+        raise ValueError('Expected a finite 14D affect vector per speech frame in [0,1]')
+    return rows
+
+
+def _condition(plan, values):
+    from runtime.performance_motion import axes
+    arousal, valence, restraint = axes(values)
+    return replace(plan, affect=tuple(map(float,values)), arousal=arousal,
+                   valence=valence, restraint=restraint, breathing_hz=.22+.10*arousal)
+
+
 def _speaking_plan(plan):
     if isinstance(plan, ActionPlan):
         return plan
@@ -286,6 +352,7 @@ def _speaking_plan(plan):
         affect=tuple(affect) if affect is not None else None, affect_source=plan.get("affect_source", "text"),
         gaze_seed=int(plan.get("gaze_seed", 23)),
         speech_blink_scale=plan.get("speech_blink_scale", 1.),
+        affect_keys=tuple(plan.get('affect_keys', ())), expressivity=plan.get('expressivity','balanced'),
     )
 
 
@@ -310,6 +377,8 @@ def build_bioframes_for_chunk(
     lip_forward: np.ndarray | None = None,
     tongue_lateral_aperture: np.ndarray | None = None,
     tongue_tip_height_mm: np.ndarray | None = None,
+    affect_curve: np.ndarray | None = None,
+    attention_curve: np.ndarray | None = None,
 ) -> list[dict[str, Any]]:
     """Convert a 30 Hz speech chunk into validated BioFrame v1 dicts for opt-in /api/perform mirroring."""
     n = len(track)
@@ -318,7 +387,11 @@ def build_bioframes_for_chunk(
     depth = _lip_forward_rows(lip_forward, n)
     lateral = _lateral_rows(tongue_lateral_aperture,n)
     heights = _tip_height_rows(tongue_tip_height_mm, n)
+    conditions = _condition_rows(affect_curve, n)
+    attention = _attention_rows(attention_curve, n)
     oc = ocular or BinocularOcularSystem(seed=plan.get("gaze_seed", 23))
+    if frame_start == 0 and plan.get("affect") is not None:
+        oc.prepare_speech(plan.get("gaze_seed", 23))
     eng = affect_engine or AffectiveNeuromuscularEngine()
     arousal = float(plan["arousal"])
     valence = float(plan["valence"])
@@ -338,6 +411,10 @@ def build_bioframes_for_chunk(
         t4 = np.asarray(tongue4[i], dtype=np.float32) if i < len(tongue4) else np.zeros(4, dtype=np.float32)
         s_bi = float(bilabial[i]) if bilabial is not None and i < len(bilabial) else 0.0
 
+        if conditions is not None:
+            plan = _condition(_speaking_plan(plan), conditions[i])
+            arousal, valence, restraint = plan.arousal, plan.valence, plan.restraint
+            appraisal = appraisal_from_plan(plan)
         ans_out = eng.step(dt, appraisal)
         ans = ans_out["autonomic"]
         breath_hz = float(ans.breathing_hz)
@@ -362,6 +439,7 @@ def build_bioframes_for_chunk(
             affect=plan.get("affect"), speech_time_s=(frame_start + i) / 30., gaze_seed=plan.get("gaze_seed", 23),
             speech_active=breath.speech_active if breath is not None else None,
             speech_blink_scale=plan.get("speech_blink_scale", 1.),
+            reaction=attention[i] if attention is not None else None,
             jaw_open=float(l2_face[_JAW_OPEN_IDX]),
             pupil_delta_mm=float(pupil), blink_inhibit=float(inhibit), blink_rebound=float(rebound),
         )
@@ -480,9 +558,12 @@ class BioFrameBroadcaster:
 
         # Continuous physiological clock & state machine
         self._seq = 0
+        self._turns: TurnContinuity | None = None
+        self._source_generation = 0
         self._recording = None
         self._stream_start_mono = time.perf_counter()
         self._idle_elapsed_s = 0.0
+        self._listening_motion = None
         self._breath_phase = 0.0
         self._respiration = Respiration()
         self._pre_breath_volume = self._post_breath_volume = self._respiration.volume
@@ -500,6 +581,7 @@ class BioFrameBroadcaster:
         self._attention_salience = 0.5
         self._attention_expires_at: float | None = None
         self._attention_label = "camera"
+        self._external_target = False
         self._head_yaw_offset = 0.0
         self._head_pitch_offset = 0.0
 
@@ -515,8 +597,10 @@ class BioFrameBroadcaster:
         self._turn_onset: TurnOnset | None = None
         self._pre_gaze_cursor: float | None = None
         self._gaze_speech_active: bool | None = None
+        self._expression_reaction = None
         self._frame_autonomic = (0., 0., 0., 0.)
         self._audio_playout: AudioPlayoutClock | None = None
+        self._live_reply = False
         self._speech_keyframes: deque[_Keyframe] = deque()
         self._speech_clock_s = 0.0
         self._speech_started_emit = False
@@ -637,6 +721,7 @@ class BioFrameBroadcaster:
                 raise ValueError(f"Unsupported attention space {space!r}")
 
             self._attention_world = world
+            self._external_target = True
             self._attention_salience = float(np.clip(sal_val, 0.0, 1.0))
             self._attention_label = str(label or "target")
             self._attention_expires_at = (time.perf_counter() + dur) if dur > 0 else None
@@ -657,6 +742,41 @@ class BioFrameBroadcaster:
                 "label": self._attention_label,
             }
 
+    def _claim_stage(self, session, dialogue_profile=None, seed=23):
+        """Only explicit continuations in the same client performance share a tail."""
+        if dialogue_profile is not None and session is None:
+            raise ValueError("dialogue_profile requires performance_session")
+        if self._turns is None and session is None:
+            return
+        self._source_generation += 1
+        if (self._turns is not None and session == self._turns.session
+                and getattr(self._turns.dialogue, "profile", None) == dialogue_profile):
+            return
+        dialogue = None
+        if dialogue_profile is not None:
+            from runtime.dialogue_motion import DialogueMotion
+            dialogue = DialogueMotion(dialogue_profile, seed)
+        # The first client can take over a running neutral idle without breaking
+        # its blink. Switching between clients always discards the old history.
+        from_idle = dialogue is not None and self._turns is None and self._idle_elapsed_s > 0. and self._stage == "listening"
+        self._turns = TurnContinuity(session, dialogue) if session is not None else None
+        self._current_motion = self._neutral_frame.copy()
+        self._idle_base_motion = self._neutral_frame.copy()
+        self._idle_elapsed_s = self._head_yaw_offset = self._head_pitch_offset = 0.
+        self._listening_motion = None
+        if not from_idle:
+            self._respiration = Respiration()
+            self.ocular.reset()
+        for eye in (self.ocular.left, self.ocular.right):
+            eye.pace_dialogue = dialogue is not None
+        if dialogue is not None:
+            self.ocular.prepare_speech(seed)
+        self._sweat = 0.
+        self.affect_engine = AffectiveNeuromuscularEngine()
+        ctrl = getattr(self, "_attention_controller", None)
+        if ctrl is not None:
+            ctrl.reset_head_offsets()
+
     def start_utterance(
         self,
         utterance_id: str | None,
@@ -666,6 +786,10 @@ class BioFrameBroadcaster:
         pre_duration_s: float = 0.30,
         post_duration_s: float = 0.60,
         audio_playout: AudioPlayoutClock | None = None,
+        listening_motion=None,
+        performance_session: str | None = None,
+        dialogue_profile: str | None = None,
+        auto_reply: bool = False,
     ) -> str:
         if utterance_id is None:
             utt_id = f"utt_{uuid.uuid4().hex[:10]}"
@@ -680,13 +804,19 @@ class BioFrameBroadcaster:
             lid = self._thread_launch_id.get(tid)
             if lid is not None and self._launch_events.get(lid) is not None and self._launch_events[lid].is_set():
                 return utt_id
+            planned = _speaking_plan(plan)
+            self._claim_stage(performance_session, dialogue_profile, planned.gaze_seed)
             self._recording = None
             self._active_utterance_stop_event = self._launch_events.get(lid) if lid is not None else None
             self._owner_launch_id = lid
             self._utterance_id = utt_id
             self._audio_playout = audio_playout
+            self._live_reply = bool(auto_reply and audio_playout is not None)
+            self._listening_motion = listening_motion
             self._pre_breath_volume = self._respiration.volume
-            self._plan = _speaking_plan(plan)
+            self._plan = planned
+            if self._plan.affect is not None:
+                self.ocular.prepare_speech(self._plan.gaze_seed)
             self._appraisal = appraisal_from_plan(self._plan)
             self._sample_rate = max(1, int(sample_rate))
             self._sample_index = 0
@@ -713,10 +843,15 @@ class BioFrameBroadcaster:
             ]
             self._pre_elapsed_s = 0.0
             self._pre_duration_s = float(pre_duration_s)
+            self._direct_wait_s = 0.
             self._body_entry_s = 0.0
             self._body_entry_base[:] = self._current_motion[_N_FACE:].reshape(_N_JOINTS, 4)
-            self._turn_onset = (TurnOnset(self._current_motion, SpeakingExpression(self._plan.affect))
-                                if self._plan.affect is not None and pre_duration_s > 0. else None)
+            self._turn_onset = None
+            if self._plan.affect is not None and pre_duration_s > 0.:
+                response = self._turns.dialogue if self._live_reply and self._turns else None
+                self._turn_onset = TurnOnset(
+                    self._current_motion, SpeakingExpression(self._plan.affect),
+                    response=self._plan.affect if response else None, attack=response.attack if response else 1.)
             self._speech_keyframes.clear()
             self._speech_clock_s = 0.0
             self._speech_started_emit = False
@@ -732,6 +867,12 @@ class BioFrameBroadcaster:
             self._head_pitch_offset = 0.0
             self._stage = "pre_speech"
         return utt_id
+
+    def dialogue_stance(self, utterance_id):
+        with self._lock:
+            if self._utterance_id == utterance_id and self._turns and self._turns.dialogue:
+                return self._turns.dialogue.stance()
+            return None
 
     def respiratory_state(self):
         from copy import copy
@@ -755,11 +896,15 @@ class BioFrameBroadcaster:
         tongue_lateral_aperture: np.ndarray | None = None,
         tongue_tip_height_mm: np.ndarray | None = None,
         body_at_half_rate: bool = False,
+        affect_curve: np.ndarray | None = None,
+        attention_curve: np.ndarray | None = None,
     ) -> None:
         n = len(track)
         if n == 0:
             return
         fps_eff = max(1.0, float(fps_in))
+        conditions = _condition_rows(affect_curve, n)
+        attention = _attention_rows(attention_curve, n)
         depth = _lip_forward_rows(lip_forward, n)
         lateral = _lateral_rows(tongue_lateral_aperture,n)
         heights = _tip_height_rows(tongue_tip_height_mm, n)
@@ -771,6 +916,10 @@ class BioFrameBroadcaster:
                 previous = tail.motion_219[_N_FACE:].reshape(_N_JOINTS, 4)
                 following = track[0, _N_FACE:].reshape(_N_JOINTS, 4)
                 previous[:] = _slerp_quats(previous, following, .5)
+                if tail.affect is not None and conditions is not None:
+                    tail.affect = (tail.affect + conditions[0])*.5
+                if tail.attention is not None and attention is not None:
+                    tail.attention = (tail.attention + attention[0])*.5
                 tail.needs_body_midpoint = False
             self._sample_rate = max(1, int(sample_rate))
             self._last_speech_fps = fps_eff
@@ -793,8 +942,16 @@ class BioFrameBroadcaster:
                     if autonomic_4 is not None and i < len(autonomic_4)
                     else None
                 )
+                affect = None if conditions is None else conditions[i].copy()
+                if affect is not None and body_at_half_rate and i%2 and i+1<n:
+                    affect = (affect + conditions[i+1])*.5
+                reaction = None if attention is None else attention[i].copy()
+                if reaction is not None and body_at_half_rate and i%2 and i+1<n:
+                    reaction = (reaction + attention[i+1])*.5
                 self._speech_keyframes.append(
                     _Keyframe(
+                        affect=affect,
+                        attention=reaction,
                         motion_219=np.asarray(track[i], dtype=np.float32).copy(),
                         tongue4=t4.copy(),
                         bilabial=float(np.clip(s_bi, 0.0, 1.0)),
@@ -822,10 +979,13 @@ class BioFrameBroadcaster:
             last_m = self._last_speaking_frame if self._last_speaking_frame is not None else self._current_motion
             last_breath = self._speech_keyframes[-1].breath if self._speech_keyframes else None
             self._post_breath_volume = last_breath.volume if last_breath else self._respiration.volume
+            end_plan = self._plan
+            if self._speech_keyframes and self._speech_keyframes[-1].affect is not None:
+                end_plan = _condition(self._plan,self._speech_keyframes[-1].affect)
             post_frames = generate_post_speech_frames(
                 last_m,
                 neutral_frame=self._neutral_frame,
-                plan=self._plan,
+                plan=end_plan,
                 fps=30,
                 duration_s=self._post_duration_s,
                 trailing_silence_s=trailing_silence_s,
@@ -834,9 +994,14 @@ class BioFrameBroadcaster:
             last_depth = self._speech_keyframes[-1].lip_forward if self._speech_keyframes else (0., 0.)
             last_side = self._speech_keyframes[-1].tongue_lateral_aperture if self._speech_keyframes else 0.
             last_height = self._speech_keyframes[-1].tongue_tip_height_mm if self._speech_keyframes else None
+            end_focus = self._speech_keyframes[-1].attention if self._speech_keyframes else None
+            if end_focus is not None:
+                end_focus = end_focus.copy()
+                end_focus[-1] = 0.  # A rebound edge belongs to speech only.
             self._post_keyframes = [
                 _Keyframe(
                     motion_219=post_frames[i],
+                    attention=end_focus*math.exp(-i/3.) if end_focus is not None else None,
                     lip_forward=tuple(x * math.exp(-i / 2.5) for x in last_depth),
                     tongue_lateral_aperture=last_side*math.exp(-i / 2.5),
                     tongue_tip_height_mm=last_height*math.exp(-i / 2.5) if last_height is not None else None,
@@ -871,12 +1036,18 @@ class BioFrameBroadcaster:
                     self._active_utterance_stop_event.set()
                     self._active_utterance_stop_event = None
             if self._stage != "listening":
+                if self._turns is not None:
+                    self._source_generation += 1
+                    self._listening_motion = None
+                    # Avoid carrying a stopped vowel into a new anticipation.
+                    self._current_motion[ORAL_DYNAMIC_CHANNELS] = self._neutral_frame[ORAL_DYNAMIC_CHANNELS]
                 self._idle_base_motion = self._current_motion.copy()
             self._stage = "listening"
             self._head_yaw_offset = 0.0
             self._head_pitch_offset = 0.0
             self._utterance_id = None
             self._audio_playout = None
+            self._live_reply = False
             self._turn_onset = None
             self._pre_gaze_cursor = None
             self._owner_launch_id = None
@@ -990,9 +1161,11 @@ class BioFrameBroadcaster:
                 self._attention_world = list(DEFAULT_GAZE_TARGET_WORLD_M)
                 self._attention_expires_at = None
                 self._attention_label = "camera"
+                self._external_target = False
 
             # 1. Step L0/ANS ODEs
             emit_stage = self._stage
+            reaction = None
             emit_utterance_id = self._utterance_id
             ans_out = self.affect_engine.step(ode_dt, self._appraisal)
             ans = ans_out["autonomic"]
@@ -1033,6 +1206,15 @@ class BioFrameBroadcaster:
                 to_onset = self._pre_duration_s - self._pre_elapsed_s
                 if audio_clock is not None:
                     to_onset = -cursor if cursor is not None else float("inf")
+                elif (self._owner_launch_id is not None and self._speech_keyframes
+                      and not self._speech_finished and self._speech_time_cursor_s < .20 - 1e-6):
+                    # A direct /api/bioframe perform command has no playback
+                    # clock. Its first chunk can contain only 50 ms of usable
+                    # motion. Some publishers block after the first packet
+                    # until playback starts, so bound the wait for more data.
+                    if to_onset <= 0.:
+                        self._direct_wait_s += timeline_dt
+                    to_onset = max(to_onset, .20 - self._direct_wait_s)
                 if self._pre_keyframes:
                     progress = self._pre_elapsed_s
                     if self._turn_onset is not None and audio_clock is not None:
@@ -1046,6 +1228,8 @@ class BioFrameBroadcaster:
                     )
                 else:
                     motion = self._current_motion.copy()
+                if not self._speech_keyframes and self._turn_onset is not None:
+                    self._turn_onset.prepare(motion, to_onset, self._pre_duration_s, timeline_dt)
                 if self._speech_keyframes:
                     first = self._speech_keyframes[0]
                     if self._pre_duration_s > 0.:
@@ -1087,8 +1271,7 @@ class BioFrameBroadcaster:
                 self._sample_index = 0
                 emit_sample_index = 0
                 audio_time_s = 0.0
-                onset = self._pre_elapsed_s >= self._pre_duration_s if audio_clock is None else cursor is not None and cursor >= 0.
-                if onset:
+                if to_onset <= 0.:
                     if self._speech_keyframes:
                         self._stage = "speaking"
                         self._speech_clock_s = max(0., cursor or 0.)
@@ -1110,12 +1293,26 @@ class BioFrameBroadcaster:
                     while len(self._speech_keyframes) >= 2 and self._speech_clock_s >= self._speech_keyframes[1].speech_time_s:
                         self._speech_keyframes.popleft()
                     k0 = self._speech_keyframes[0]
+                    if k0.affect is not None and self._plan is not None:
+                        values = k0.affect
+                        if len(self._speech_keyframes) >= 2 and self._speech_keyframes[1].affect is not None:
+                            nxt = self._speech_keyframes[1]
+                            fraction = _clamp((self._speech_clock_s-k0.speech_time_s) /
+                                              max(1.e-6,nxt.speech_time_s-k0.speech_time_s), 0., 1.)
+                            values = values + fraction*(nxt.affect-values)
+                        # Commit only the audible state. Never leak a queued future emotion.
+                        self._plan = _condition(self._plan,values)
+                        arousal,valence,restraint = self._plan.arousal,self._plan.valence,self._plan.restraint
+                        self._appraisal = appraisal_from_plan(self._plan)
                     breath = k0.breath
+                    reaction = k0.attention
                     if len(self._speech_keyframes) >= 2:
                         k1 = self._speech_keyframes[1]
                         span = max(1e-6, k1.speech_time_s - k0.speech_time_s)
                         alpha = _clamp((self._speech_clock_s - k0.speech_time_s) / span, 0.0, 1.0)
                         motion, tongue4, bilabial, lip_forward, sample_idx, lateral, height = _interpolate_keyframes(k0, k1, alpha)
+                        if reaction is not None and k1.attention is not None:
+                            reaction = reaction + alpha*(k1.attention-reaction)
                         if breath is not None and k1.breath is not None:
                             breath = breath.between(k1.breath, alpha)
                         if k0.autonomic_4 is not None and k1.autonomic_4 is not None:
@@ -1187,6 +1384,9 @@ class BioFrameBroadcaster:
                     motion, tongue4, bilabial, lip_forward, _, lateral, height = _interpolate_keyframes(
                         self._post_keyframes[idx0], self._post_keyframes[idx1], alpha
                     )
+                    focus0 = self._post_keyframes[idx0].attention
+                    if focus0 is not None:
+                        reaction = focus0 + alpha*(self._post_keyframes[idx1].attention-focus0)
                 else:
                     motion = self._neutral_frame.copy()
                 self._sample_index = self._last_speech_sample_index
@@ -1239,6 +1439,9 @@ class BioFrameBroadcaster:
                         q_idle[0] = _compose_joint_rotvec(q_idle[0], [self._head_pitch_offset, self._head_yaw_offset, 0.0])
 
                 motion = np.concatenate([np.clip(face_idle, 0.0, 1.0), q_idle.reshape(-1)]).astype(np.float32)
+                # Keep the neutral relaxation path clean. Advance only on actual listening frames.
+                if self._listening_motion is not None and not (self._turns and self._turns.dialogue):
+                    self._listening_motion.apply(motion, step_dt)
                 self._sample_index = 0
                 emit_sample_index = 0
                 audio_time_s = self._idle_elapsed_s
@@ -1261,6 +1464,9 @@ class BioFrameBroadcaster:
                 self._respiration.adopt(breath, step_dt)
             self._breath_phase = breath.phase
             self._gaze_speech_active = breath.speech_active if emit_stage == "speaking" else None
+            # The spatial-attention wrapper owns the ocular step on a live stage.
+            self._expression_reaction = (reaction if self._listening_motion is not None
+                                         and emit_stage in ("speaking", "post_speech") else None)
 
             if emit_stage in ("pre_speech", "post_speech"):
                 baseline = self._pre_breath_volume if emit_stage == "pre_speech" else self._post_breath_volume
@@ -1273,6 +1479,10 @@ class BioFrameBroadcaster:
             l2_face = np.clip(motion[:_N_FACE], 0.0, 1.0).tolist()
             quats = motion[_N_FACE:].reshape(_N_JOINTS, 4)
             l1_body = dict(zip(JOINT_NAMES, quats.tolist()))
+            if self._turns and self._turns.dialogue:
+                lead = to_onset if emit_stage == "pre_speech" else None
+                l1_body = self._turns.dialogue.prepare_body(
+                    l1_body, step_dt, emit_stage, lead=lead, live_reply=self._live_reply)
 
             # 3. Step 240 Hz binocular ocular physiology (coupled to V10 60Hz ANS co-leakage when active)
             self._frame_autonomic = tuple(map(float, active_ans4)) if active_ans4 is not None else (0., 0., 0., 0.)
@@ -1282,13 +1492,14 @@ class BioFrameBroadcaster:
                     step_dt,
                     stage=emit_stage,
                     target_world_m=self._attention_world,
-                    head_quat_xyzw=quats[0],
+                    head_quat_xyzw=l1_body["Head"],
                     arousal=arousal,
                     restraint=restraint,
                     discourse_cues=cues,
                     affect=self._plan.get("affect") if self._plan else None,
                     speech_time_s=self._pre_gaze_cursor if emit_stage == "pre_speech" else audio_time_s,
                     speech_active=self._gaze_speech_active,
+                    reaction=reaction if emit_stage in ("speaking","post_speech") else None,
                     speech_blink_scale=self._plan.get("speech_blink_scale", 1.) if self._plan else 1.,
                     gaze_seed=self._plan.get("gaze_seed", 23) if self._plan else 23,
                     jaw_open=float(l2_face[_JAW_OPEN_IDX]),
@@ -1413,11 +1624,21 @@ class BioFrameBroadcaster:
             self._clients.discard(q)
             self._client_pacing.pop(q, None)
 
-    def start_recording(self, token, frames):
+    def _take_input(self, performance_session, dialogue_profile=None, seed=23):
+        self.interrupt()
+        self._claim_stage(performance_session, dialogue_profile, seed)
+        if self._turns is not None:
+            # During an input outage never revive the last vowel or a queued pose.
+            # Continuity is applied once, after the spatial attention wrapper.
+            self._idle_base_motion = self._neutral_frame.copy()
+            self._current_motion = self._neutral_frame.copy()
+            self._listening_motion = None
+
+    def start_recording(self, token, frames, *, performance_session=None, dialogue_profile=None):
         if not frames:
             raise ValueError("Recording has no frames")
         with self._lock:
-            self.interrupt()
+            self._take_input(performance_session, dialogue_profile)
             self._recording = (token, frames, time.perf_counter())
 
     def stop_recording(self, token):
@@ -1425,10 +1646,30 @@ class BioFrameBroadcaster:
             if self._recording is not None and self._recording[0] == token:
                 self._recording = None
 
-    def open_listener(self, token):
+    def open_listener(self, token, *, performance_session=None, dialogue_profile=None, seed=23):
         with self._lock:
-            self.interrupt()
+            self._take_input(performance_session, dialogue_profile, seed)
             self._recording = (token, LiveFrameBuffer(), time.perf_counter())
+
+    def awaiting_playout(self, token, utterance_id):
+        """The browser may still be preparing the request or buffering its first word."""
+        with self._lock:
+            if self._recording is not None:
+                return self._recording[0] == token and self._utterance_id is None
+            clock = self._audio_playout
+            return (self._utterance_id == utterance_id and clock is not None
+                    and not clock.started and not clock.finished)
+
+    def resume_listener(self, token, utterance_id, *, performance_session, dialogue_profile, seed):
+        """A late playout acknowledgement must never interrupt a different performance."""
+        with self._lock:
+            if (self._turns is None or self._turns.session != performance_session
+                    or self._utterance_id not in (None, utterance_id)
+                    or (self._recording is not None and self._recording[0] != token)):
+                return False
+            self.open_listener(token, performance_session=performance_session,
+                               dialogue_profile=dialogue_profile, seed=seed)
+            return True
 
     def append_listener(self, token, frames):
         with self._lock:
@@ -1460,7 +1701,92 @@ class BioFrameBroadcaster:
             self._seq += 1
             return frame
 
+    def _listener_organs(self, frame, dt, now):
+        # The microphone mixer can run ahead of the published frame. Keep one
+        # blink and respiratory clock through live listening, waiting and speech.
+        a = frame.l0_affect
+        breath = self._respiration.step(dt, 0., 0., a.breath_hz)
+        body = frame.l1_body.copy()
+        baseline = a.breath_volume if a.breath_volume is not None else .5
+        for name, offset in thoracic_offsets(breath.volume, baseline).items():
+            body[name] = _compose_joint_rotvec(np.asarray(body[name]), offset[0]).tolist()
+        # Live microphone frames bypass wrapped_step_frame. Respect direct
+        # controller commands as well as broadcaster.set_attention(), including
+        # their expiry. Labels are caller-supplied and confer no priority.
+        ctrl = getattr(self, "_attention_controller", None)
+        target, head = self._attention_world, DEFAULT_HEAD_WORLD_M
+        dialogue = self._turns.dialogue
+        manual = self._external_target
+        if dialogue and dialogue.contextual:
+            if ctrl is not None:
+                state = ctrl.get_state(now)
+                target, head = state["target_world"], state["head_pos_world"]
+                manual = state["mode"] not in ("interlocutor", "preempted")
+                if not manual:
+                    target = ctrl.portrait_partner()
+            elif self._attention_expires_at is not None and now >= self._attention_expires_at:
+                self._attention_world = target = list(DEFAULT_GAZE_TARGET_WORLD_M)
+                self._attention_expires_at = None
+                self._attention_label = "camera"
+                self._external_target = manual = False
+        if dialogue:
+            point = frame.listener_focus_mm if dialogue.contextual and not manual else None
+            observation = frame.listener_observation if dialogue.contextual and not manual else None
+            body = dialogue.prepare_body(body, dt, "listening", focus=point, observation=observation)
+            if point is not None:
+                target = partner_feature_world(target, head, point)
+        eye_head = body["Head"]
+        if dialogue and dialogue.contextual and manual and ctrl is not None:
+            pose = ctrl.step(dt, stage="listening", head_base_quat_xyzw=eye_head,
+                             spine2_base_quat_xyzw=body["Spine2"], now=now)
+            body["Head"], body["Spine2"] = pose["head_quat_xyzw"], pose["spine2_quat_xyzw"]
+            target, eye_head = pose["target_world"], pose["head_world_quat_xyzw"]
+        eye = self.ocular.step_stage(dt, stage="listening", arousal=a.arousal, restraint=a.restraint,
+                                     head_pos_world_m=head, head_quat_xyzw=eye_head, target_world_m=target)
+        organs = replace(frame.l3_organs, **{k: v for k, v in eye.items()
+                         if hasattr(frame.l3_organs, k)})
+        affect = replace(a, breath_phase=breath.phase, breath_volume=breath.volume,
+                         nasal_inhale=breath.nasal, tear_wetness=eye["meniscus_wetness"])
+        return replace(frame, l1_body=body, l0_affect=affect, l3_organs=organs,
+                       listener_focus_mm=None if manual else frame.listener_focus_mm)
+
+    def emit_tick(self, dt, now):
+        """Select and publish under one ownership lock. Queue arrival never moves the tail."""
+        with self._lock:
+            frame = self.playback_frame(now)
+            playback = frame is not None
+            if not playback:
+                frame = self.step_frame(dt, timestamp_now=now)
+            turns = self._turns
+            if turns is not None:
+                live = playback and isinstance(self._recording[1], LiveFrameBuffer)
+                if live:
+                    frame = self._listener_organs(frame, min(.25, max(.0001, dt)), now)
+                observed = frame
+                frame = turns.compose(frame, (self._source_generation, playback))
+                articulation = None
+                # Recorded packets already contain their own eye and body solution.
+                if turns.dialogue is not None and (live or not playback):
+                    if frame.clock.stage == "listening":
+                        articulation = frame
+                    frame = turns.dialogue.compose(frame)
+            self.publish_frame(frame)
+            if turns is not None:
+                turns.commit(frame, observed=observed, articulation=articulation)
+                if turns.dialogue is not None:
+                    turns.dialogue.commit(frame, observed, live=live, recorded=playback and not live)
+            return frame
+
     async def _run_loop(self) -> None:
+        timer = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bioframe-clock") if _COARSE_CLOCK else None
+        try:
+            await self._tick_loop(timer)
+        finally:
+            if timer is not None:
+                timer.shutdown(wait=False, cancel_futures=True)
+
+    async def _tick_loop(self, timer) -> None:
+        loop = asyncio.get_running_loop()
         prev_t = time.perf_counter()
         next_t = prev_t
         while self._running:
@@ -1469,8 +1795,7 @@ class BioFrameBroadcaster:
             actual_dt = max(1e-4, now_t - prev_t) if self._seq > 0 else period
             prev_t = now_t
             try:
-                frame = self.playback_frame(now_t) or self.step_frame(actual_dt, timestamp_now=now_t)
-                self.publish_frame(frame)
+                self.emit_tick(actual_dt, now_t)
             except asyncio.CancelledError:
                 raise
             except Exception:
@@ -1480,7 +1805,9 @@ class BioFrameBroadcaster:
                 _LOGGER.exception("BioFrame tick/publish failed (count=%d)", err_count)
             next_t += period
             delay = next_t - time.perf_counter()
-            if delay > 0.0:
+            if delay > 0.0 and timer is not None:
+                await loop.run_in_executor(timer, _wait_for_display, next_t)
+            elif delay > 0.0:
                 await asyncio.sleep(delay)
             else:
                 if delay < -0.25:

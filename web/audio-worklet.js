@@ -7,6 +7,15 @@ class SpeechClock extends AudioWorkletProcessor {
     this.synchronized=Boolean(options?.processorOptions?.synchronized)
     this.armedAt=null;this.hold=false;this.speaker=null;this.nextReport=0
     const accept=({data})=>{
+      if(this.finished)return
+      // Disconnecting a node does not retire a source that keeps returning
+      // true. On interruption forget the stream without a "played" receipt.
+      if(data.stop){
+        this.finished=true;this.running=false;this.armedAt=null
+        this.chunks.length=0;this.queued=0
+        if(this.speaker){this.speaker.onmessage=null;this.speaker.close();this.speaker=null}
+        return
+      }
       if(data.streamPort){this.speaker=data.streamPort;this.speaker.onmessage=accept;return}
       if(data.end){this.eof=true;return}
       this.rate=data.rate

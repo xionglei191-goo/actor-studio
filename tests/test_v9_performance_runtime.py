@@ -151,6 +151,30 @@ class TestReleasedPerformance(unittest.TestCase):
         )
         self.assertGreater(asym_arkit, 0.15)
 
+    def test_reply_voice_and_end_packet_follow_actual_direction(self):
+        voice = _FakeVoiceObj()
+        note = '放慢一点，声音压低。'
+        for history, direction, expected in [('航班取消了。', None, 'loss'),
+                                             ('航班恢复了。', None, 'relief'),
+                                             ('航班恢复了。', note, None)]:
+            req = dict(text='嗯，我知道了。', history=history, model=V10_MODEL_NAME, seed=23,
+                       expression_profile='coordinated', dialogue_profile='generic',
+                       performance_session='paired', delivery_note=direction)
+            packets = []
+            with patch.object(serve, 'voice', voice), patch.object(voice, 'stream', wraps=voice.stream) as stream:
+                serve.perform(req, threading.Event(), packets.append, broadcaster=BioFrameBroadcaster(udp_enabled=False))
+            self.assertEqual(packets[-1]['type'], 'end', str(packets[-1])[:200])
+            plan = packets[0]['plan']
+            self.assertEqual(packets[-1]['plan'], plan)
+            self.assertEqual(stream.call_args.kwargs['instruct_override'], plan['tts_instruct'])
+            if expected:
+                self.assertEqual(plan['reply_source'], 'dialogue')
+                self.assertEqual(plan['archetype'], expected)
+                self.assertIn(plan['objective'], plan['tts_instruct'])
+            else:
+                self.assertNotIn('reply_source', plan)
+                self.assertEqual(plan['tts_instruct'], note)
+
     def test_serve_perform_v10_emits_muscles_and_bioframe_v1(self):
         packets: list[dict] = []
         bc = BioFrameBroadcaster(udp_enabled=False)

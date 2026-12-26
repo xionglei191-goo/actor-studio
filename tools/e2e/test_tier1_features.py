@@ -567,86 +567,40 @@ console.log(JSON.stringify(out));
             self.assertNotEqual(f1["l0_affect"]["breath_phase"], f2["l0_affect"]["breath_phase"])
 
 
-class Tier1F6BlindEvalTests(unittest.TestCase):
-    @e2e_test("T1_F6_01", 1, "F6", "GET /api/blind/status Scoped by rater_id")
-    def test_T1_F6_01_blind_status_scoped_by_rater_id(self):
-        rid = f"test_e2e_fresh_{int(time.time() * 1000)}"
-        resp = require_http_json("/api/blind/status", "GET", params={"rater_id": rid}, desc="Blind status API")
-        self.assertEqual(resp.status_code, 200)
-        data = resp.json()
-        self.assertEqual(data["rater_id"], rid)
-        self.assertEqual(data["total_pairs"], 24)
-        self.assertEqual(data["completed_count"], 0)
-        self.assertEqual(data["completed_pairs"], [])
-        self.assertIn("version", data)
-        self.assertIn("votes_summary", data)
+class Tier1F6ConversationTests(unittest.TestCase):
+    @e2e_test("T1_F6_01", 1, "F6", "Current conversation chain is installed")
+    def test_local_models(self):
+        from runtime.local_reply import LocalReply
+        from runtime.reaction_words import speech_recognizer
+        server, model = LocalReply.paths()
+        self.assertTrue(Path(server).is_file())
+        self.assertTrue(Path(model).is_file())
+        self.assertIsNotNone(speech_recognizer("zh", True, 2))
 
-    @e2e_test("T1_F6_02", 1, "F6", "POST /api/blind/vote Atomic Persistence & Key Privacy")
-    def test_T1_F6_02_blind_vote_atomic_persistence_and_key_privacy(self):
-        rid = f"test_e2e_vote_{int(time.time() * 1000)}"
-        key_data = json.loads((EVIDENCE_DIR / "blind-key.json").read_text(encoding="utf8"))
-        secret_models = set(key_data["pairs"][0]["models"])
-        payload = {
-            "pair_id": "01",
-            "choice": "first",
-            "model_a": "blind_a",
-            "model_b": "blind_b",
-            "rater_id": rid,
-            "notes": "e2e_test_t1_f6_02",
-        }
-        resp = require_http_json("/api/blind/vote", "POST", payload=payload, desc="Blind vote API")
-        self.assertEqual(resp.status_code, 200)
-        body_text = resp.text
-        for m in secret_models:
-            self.assertNotIn(m, body_text, f"POST /api/blind/vote leaked ground-truth model {m}")
-        st = require_http_json("/api/blind/status", "GET", params={"rater_id": rid}, desc="Blind status API").json()
-        self.assertEqual(st["completed_count"], 1)
-        self.assertIn("01", st["completed_pairs"])
+    @e2e_test("T1_F6_02", 1, "F6", "Release weights, script and all voice takes agree")
+    def test_current_release(self):
+        from tools.validate_release import verify_release
+        self.assertGreater(verify_release()["audio_turns"], 0)
 
-    @e2e_test("T1_F6_03", 1, "F6", "GET /api/blind/export Aggregation & Filter")
-    def test_T1_F6_03_blind_export_aggregation_and_filter(self):
-        rid = f"test_e2e_exp_{int(time.time() * 1000)}"
-        require_http_json(
-            "/api/blind/vote",
-            "POST",
-            payload={"pair_id": "02", "choice": "tie", "model_a": "a", "model_b": "b", "rater_id": rid},
-            desc="Blind vote API",
-        )
-        r_filt = require_http_json("/api/blind/export", "GET", params={"rater_id": rid}, desc="Blind export filtered")
-        r_all = require_http_json("/api/blind/export", "GET", desc="Blind export all")
-        self.assertEqual(r_filt.status_code, 200)
-        self.assertEqual(r_all.status_code, 200)
-        d_filt = r_filt.json()
-        d_all = r_all.json()
-        self.assertIsInstance(d_filt, dict)
-        self.assertIsInstance(d_all, dict)
-        # Ensure filtered export contains our rater vote
-        self.assertIn(rid, json.dumps(d_filt, ensure_ascii=False))
+    @e2e_test("T1_F6_03", 1, "F6", "Actual studio PCM crosses the Mandarin endpoint")
+    def test_installed_audio(self):
+        from runtime.conversation import Endpoint
+        from runtime.listener_response import recognize
+        from tools.check_layered_affect import PCM
+        speech = PCM(EVIDENCE_DIR / "response-20261219/audio/00.wav")
+        from scipy.signal import resample_poly
+        x = np.pad(resample_poly(speech.pcm, 2, 3), 16000)
+        segments = [s for s in Endpoint().feed(x, False) if s != "start"]
+        self.assertTrue(segments[-1].final)
+        self.assertTrue(any(c.isalnum() for c in recognize(segments[0].pcm)))
 
-    @e2e_test("T1_F6_04", 1, "F6", "Clean-v2 Blind Manifest Generation (review.py)")
-    def test_T1_F6_04_clean_v2_blind_manifest_generation(self):
-        review_src = (TRAINING_DIR / "review.py").read_text(encoding="utf8")
-        clean_path = (
-            WEB_DIR / "blind" / "index-v2.json"
-            if (WEB_DIR / "blind" / "index-v2.json").is_file()
-            else WEB_DIR / "blind" / "clean-v2" / "index.json"
-        )
-        has_v2_logic = ("clean" in review_src.lower() or "v2" in review_src.lower()) and "H-w128-s23" in review_src
-        if is_dry_run():
-            if not (clean_path.is_file() or has_v2_logic):
-                pending_or_fail("M2 clean-v2 blind manifest support not yet implemented in training/review.py")
-        elif not clean_path.is_file():
-            pending_or_fail("M2 clean-v2 blind manifest file (web/blind/index-v2.json or clean-v2/index.json) missing")
-        # Check manifest excludes garbled CER>0.3 legacy pairs 11/16 texts
-        idx_v1 = json.loads((WEB_DIR / "blind" / "index.json").read_text(encoding="utf8"))
-        self.assertEqual(len(idx_v1["pairs"]), 24)
-        if clean_path.is_file():
-            idx_v2 = json.loads(clean_path.read_text(encoding="utf8"))
-            self.assertNotEqual(idx_v2["version"], idx_v1["version"])
-            self.assertGreater(len(idx_v2.get("pairs", [])), 0)
-            texts = [p["text"] for p in idx_v2["pairs"]]
-            self.assertNotIn("只实你经说好短几年，真的啊。", texts)
-            self.assertNotIn("这种年收我当喜烟，真的啊。", texts)
+    @e2e_test("T1_F6_04", 1, "F6", "Current turn, voice and facial expression agree")
+    def test_spoken_intent(self):
+        from runtime.dialogue_intent import response_targets
+        for partner, kind, tone in (("真的没赶上。", 4, "关切"), ("问题解决了。", 1, "放松")):
+            targets, instruction = response_targets(None, "我知道了。", partner)
+            self.assertEqual(int(np.argmax(targets[0][1][:8])), kind)
+            self.assertIn(tone, instruction)
 
 
 class Tier1F7UE5PluginTests(unittest.TestCase):

@@ -4,8 +4,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 import zipfile
 from collections import Counter
@@ -39,8 +37,6 @@ def studio_route(file):
     """The public mounts and named GLBs served by runtime/serve.py."""
     if file.startswith(('reference/', 'assets/detail/', 'assets/detail-graph/', 'web/')):
         return '/' + file
-    if file == 'evidence/detail-demo.mp4':
-        return '/samples/detail-demo.mp4'
     if file in {'assets/' + name for name in ('portrait-bust.glb', 'reference-actor.glb', 'detailed-actor.glb', 'studio-plate.jpg')}:
         return '/' + file
     return None
@@ -92,40 +88,6 @@ def save_json(path, value):
     tmp = path.with_suffix(f'.{os.getpid()}.part')
     tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf8')
     tmp.replace(path)
-
-
-def playback_sample(playback, register, out):
-    video = ROOT / 'evidence/detail-demo.mp4'
-    receipt = out / 'playback-sample.json'
-    if not video.exists() or not playback:
-        return None
-    key = digest(video)
-    sources = {name: entry['sha256'] for name, entry in playback['resources'].items()}
-    if register:
-        ffmpeg = Path(os.getenv('ACTOR_FFMPEG', 'F:/LLM/Qwen3-TTS/runtime/audio/ffmpeg.exe'))
-        probe = os.getenv('ACTOR_FFPROBE') or shutil.which('ffprobe') or str(ffmpeg.with_name('ffprobe' + ffmpeg.suffix))
-        media = json.loads(subprocess.check_output([probe, '-v', 'error', '-show_entries',
-                           'format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate,sample_rate',
-                           '-of', 'json', str(video)], encoding='utf8'))
-        for file in ('detail-player', 'detail-live'):
-            check = read(ROOT / ('evidence/' + file + '.json'))
-            if not check['passed'] or check['playback']['detailGraph']['assetSha256'] != sources['geometry']:
-                raise ValueError(f'{file} did not pass on the asset attributed to this export')
-        save_json(receipt, dict(source='browser_audio_render', file=relative(video), sha256=key, bytes=video.stat().st_size,
-                  export_command='node tools/export-video.mjs --detail', runtime_sha256=sources, media=media,
-                  input_sha256={file: digest(ROOT / file) for file in ['web/sample.json','evidence/voice-stream.wav']},
-                  provenance='Registered after final export with matching browser check receipts. Media fields read by ffprobe.'))
-    if not receipt.exists():
-        return None
-    recorded = read(receipt)
-    if key != recorded['sha256']:
-        return dict(id='render/detail-demo', source='browser_audio_render', identity='reference-model', group='reference-model',
-                    file=relative(video), sha256=key, bytes=video.stat().st_size, registered_export=False,
-                    labels={'observations':'rendered_pixels', 'asset_version':'unobserved'})
-    return dict(id='render/detail-demo', source='browser_audio_render', identity='reference-model', group='reference-model',
-                file=relative(video), sha256=key, bytes=recorded['bytes'], export_manifest=relative(receipt),
-                registered_export=True, matches_current_runtime=recorded['runtime_sha256'] == sources,
-                labels={'observations':'rendered_pixels', 'time_aligned_reference_audio':'asset_exact'})
 
 
 def image_measures(xy):
@@ -347,7 +309,6 @@ def capture_split_audit(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=DATA)
-    parser.add_argument('--register-demo', action='store_true', help='Register the just-exported browser sample and its checked renderer inputs')
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -384,9 +345,6 @@ def main():
                 continue  # Each GLB already has its own geometry record.
             rows.append(dict(id='runtime/' + role, source='playback_component', group='reference-model',
                              identity='reference-model', role=role, training_supervision=False, **resource))
-        demo = playback_sample(playback, args.register_demo, out)
-        if demo:
-            rows.append(demo)
     rows.extend(real_captures(table))
     rows.extend(h3_captures(table))
     for record in rows:

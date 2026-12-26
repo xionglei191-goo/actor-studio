@@ -48,7 +48,6 @@ OUT = SCAN / "v6/face"
 RIG = ROOT / "assets/rig.json"
 DONOR = ROOT / "assets/detailed-actor.glb"
 GRAPH = ROOT / "assets/detail/graph-source.npz"
-SAMPLE = ROOT / "web/sample.json"
 SHA = "845dc7dda76ec8f8419c1a0c85800cae345a9ebf64fdbf2f2e5b6baf18e1fb92"
 
 TONGUE_MODES = [

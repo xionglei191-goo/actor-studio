@@ -330,84 +330,42 @@ class Tier2F4BoundariesTests(unittest.TestCase):
 
 
 class Tier2F6BoundariesTests(unittest.TestCase):
-    @e2e_test("T2_F6_01", 2, "F6", "Invalid choice / Unknown pair_id / Empty rater_id")
-    def test_T2_F6_01_invalid_vote_payload_rejection(self):
-        # Probe endpoint existence first with valid status call
-        require_http_json("/api/blind/status", "GET", params={"rater_id": "test_e2e_probe"}, desc="Blind API")
-        bad_votes = [
-            {"pair_id": "01", "choice": "third", "model_a": "a", "model_b": "b", "rater_id": "test_e2e_bad"},
-            {"pair_id": "99", "choice": "first", "model_a": "a", "model_b": "b", "rater_id": "test_e2e_bad"},
-            {"pair_id": "01", "choice": "first", "model_a": "a", "model_b": "b", "rater_id": ""},
-        ]
-        for payload in bad_votes:
-            resp = require_http_json("/api/blind/vote", "POST", payload=payload, desc="Blind vote validation")
-            self.assertIn(resp.status_code, (400, 422), f"Expected 400/422 for {payload}, got {resp.status_code}")
+    @e2e_test("T2_F6_01", 2, "F6", "A different site cannot open the local microphone session")
+    def test_origin(self):
+        from runtime.conversation import private_origin
+        from types import SimpleNamespace
+        ws = SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"),
+                             headers={"host":"127.0.0.1:8764","origin":"http://127.0.0.1:8080"})
+        self.assertFalse(private_origin(ws))
 
-    @e2e_test("T2_F6_02", 2, "F6", "Missing rater_id Query Param on /api/blind/status")
-    def test_T2_F6_02_missing_rater_id_param(self):
-        resp = require_http_json("/api/blind/status", "GET", desc="Blind status without rater_id")
-        self.assertIn(resp.status_code, (200, 400, 422))
-        if resp.status_code == 200:
-            data = resp.json()
-            self.assertIn("total_pairs", data)
-            self.assertEqual(data["completed_count"], 0)
+    @e2e_test("T2_F6_02", 2, "F6", "The model cannot supply synthesis markup")
+    def test_model_text(self):
+        from runtime.local_reply import spoken_line
+        with self.assertRaises(ValueError):
+            spoken_line("<voice>不应该朗读</voice>")
 
-    @e2e_test("T2_F6_03", 2, "F6", "Concurrent Multi-Thread POST /api/blind/vote")
-    def test_T2_F6_03_concurrent_blind_votes_atomic(self):
-        require_http_json("/api/blind/status", "GET", params={"rater_id": "test_e2e_c0"}, desc="Blind API")
-        ts = int(time.time() * 1000)
+    @e2e_test("T2_F6_03", 2, "F6", "An abandoned reply cannot be acknowledged on the next turn")
+    def test_late_ack(self):
+        from runtime.conversation import Exchange
+        turn = Exchange()
+        old = turn.propose("那件事呢？")
+        self.assertTrue(turn.finish(old["utterance_id"], played=False))
+        current = turn.propose("接着说。")
+        self.assertFalse(turn.finish(old["utterance_id"], played=True))
+        self.assertEqual(current, turn.proposal)
+        self.assertEqual(turn.memory[-1][1], "")
 
-        def _post(i: int):
-            rid = f"test_e2e_conc_{ts}_{i}"
-            r = require_http_json(
-                "/api/blind/vote",
-                "POST",
-                payload={"pair_id": f"{(i % 24) + 1:02d}", "choice": "first", "model_a": "a", "model_b": "b", "rater_id": rid},
-                desc="Concurrent blind vote",
-            )
-            return rid, r.status_code
+    @e2e_test("T2_F6_04", 2, "F6", "Ambiguous times do not become confident assertions")
+    def test_ambiguous_recall(self):
+        from runtime.local_reply import recall
+        self.assertEqual(recall("刚才说几点来着？", [("六点下班，八点去公园。","好。")]), "")
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-            results = list(pool.map(_post, range(10)))
-        for rid, code in results:
-            self.assertEqual(code, 200, f"Concurrent vote failed for {rid}: HTTP {code}")
-        votes_file = EVIDENCE_DIR / "blind-votes.json"
-        if votes_file.is_file():
-            parsed = json.loads(votes_file.read_text(encoding="utf8"))
-            self.assertIsInstance(parsed, dict)
-
-    @e2e_test("T2_F6_04", 2, "F6", "Duplicate Vote Update Semantics (pair_id Re-Vote)")
-    def test_T2_F6_04_duplicate_vote_idempotent_upsert(self):
-        rid = f"test_e2e_dup_{int(time.time() * 1000)}"
-        r1 = require_http_json(
-            "/api/blind/vote",
-            "POST",
-            payload={"pair_id": "03", "choice": "first", "model_a": "a", "model_b": "b", "rater_id": rid},
-            desc="Blind vote 1",
-        )
-        self.assertEqual(r1.status_code, 200)
-        r2 = require_http_json(
-            "/api/blind/vote",
-            "POST",
-            payload={"pair_id": "03", "choice": "second", "model_a": "a", "model_b": "b", "rater_id": rid},
-            desc="Blind vote 2",
-        )
-        self.assertEqual(r2.status_code, 200)
-        st = require_http_json("/api/blind/status", "GET", params={"rater_id": rid}, desc="Blind status").json()
-        self.assertEqual(st["completed_count"], 1)
-
-    @e2e_test("T2_F6_05", 2, "F6", "Legacy 4fa88527e4e18a12 vs Clean-v2 Version Isolation")
-    def test_T2_F6_05_legacy_vs_clean_v2_version_isolation(self):
-        idx_v1 = json.loads((WEB_DIR / "blind" / "index.json").read_text(encoding="utf8"))
-        self.assertEqual(idx_v1["version"], "4fa88527e4e18a12")
-        self.assertEqual(len(idx_v1["pairs"]), 24)
-        rid = f"test_e2e_ver_{int(time.time() * 1000)}"
-        st = require_http_json("/api/blind/status", "GET", params={"rater_id": rid}, desc="Blind status").json()
-        self.assertIn("version", st)
-        # Ensure legacy pairs 11 and 16 still exist in v1 index
-        ids = {p["id"] for p in idx_v1["pairs"]}
-        self.assertIn("11", ids)
-        self.assertIn("16", ids)
+    @e2e_test("T2_F6_05", 2, "F6", "The model never speaks from an unfinished segment")
+    def test_partial(self):
+        from runtime.conversation import Exchange, Segment
+        turn = Exchange()
+        turn.recognized("我的意思是", Segment(16000, np.zeros(10, "f"), False))
+        self.assertFalse(turn.ready)
 
 
 class Tier2F7BoundariesTests(unittest.TestCase):

@@ -38,6 +38,15 @@ DEFAULT_GAZE_TARGET_WORLD_M = (0.0, 1.407577, 1.04512)
 _UNSET = object()
 
 
+def partner_feature_world(center, head, feature_mm):
+    """One level face plane for both directions of a conversation."""
+    dx, dz = center[0] - head[0], center[2] - head[2]
+    horizontal = math.hypot(dx, dz)
+    right_x, right_z = (dz/horizontal, -dx/horizontal) if horizontal > 1e-8 else (1., 0.)
+    x, y = feature_mm
+    return [center[0] + .001*x*right_x, center[1] + .001*y, center[2] + .001*x*right_z]
+
+
 def _clamp(x: float, lo: float, hi: float) -> float:
     return lo if x < lo else min(x, hi)
 
@@ -236,6 +245,14 @@ def _seconds_until_blink(rng: Mulberry32) -> float:
     return 1.05 - 0.98 * math.log(max(1e-10, (1.0 - rng()) * (1.0 - rng()) * (1.0 - rng())))
 
 
+def _idle_blink_rate(age: float) -> float:
+    # The product of three uniforms in _seconds_until_blink gives a shifted
+    # Erlang(3) interval. Use its hazard so listening and speech can consume
+    # the same random waiting budget without resampling at each boundary.
+    x = max(0., (age - 1.05) / .98)
+    return x*x / (.98 * (x*x + 2.*x + 2.))
+
+
 def speaking_blink_rate(age: float, voiced: bool, phase_seconds: float, previous_blink: bool) -> float:
     """Instantaneous blink starts per second, given elapsed time and observed voice activity."""
     if previous_blink:
@@ -281,6 +298,7 @@ class OcularPhysiology:
         self.mag = _finite(options.get("entrance_magnification", options.get("entranceMagnification")), 1.118)
         self.fixation_enabled = options.get("fixation", True) is not False
         self.blinks_enabled = options.get("spontaneous_blinks", options.get("spontaneousBlinks", True)) is not False
+        self.pace_dialogue = False
         self.hippus_gain = max(0.0, _finite(options.get("hippus_amplitude", options.get("hippusAmplitude")), 0.035))
         self.delay_ticks = max(1, round(_clamp(_finite(options.get("pupil_latency", options.get("pupilLatency")), 0.20), 0.04, 0.8) * HZ))
         self.arousal_delay_ticks = max(1, round(_clamp(_finite(options.get("arousal_latency", options.get("arousalLatency")), 0.32), 0.05, 1.2) * HZ))
@@ -315,6 +333,8 @@ class OcularPhysiology:
         self._rng_pupil = Mulberry32(self.seed, 4)
         self._rng_cog = Mulberry32(self.seed, 5)
         self._rng_speech_blink = Mulberry32(self.seed, 6)
+        self.dialogue_blink_started = False
+        self._speech_shape = self._rng_blink
         self.speech_active: bool | None = None
         self.speech_blink_scale = 1.
         self.speech_phase_since = 0.
@@ -560,10 +580,11 @@ class OcularPhysiology:
         min_interval = .20 if kind == "speaking" else 1.05
         if self.natural_blink is not None or (self.t - self.last_blink) < min_interval or self.blink_manual is not None:
             return
-        partial = self._rng_blink() < 0.21
-        peak = (0.50 + 0.37 * self._rng_blink()) if partial else 1.0
+        rng = self._speech_shape if kind == "speaking" else self._rng_blink
+        partial = rng() < 0.21
+        peak = (0.50 + 0.37 * rng()) if partial else 1.0
         if kind == "speaking":
-            close, hold, opening = _speaking_blink_phases(self._rng_blink, partial)
+            close, hold, opening = _speaking_blink_phases(rng, partial)
         else:
             close = 0.053 + 0.031 * self._rng_blink()
             hold = 0.006 if partial else (0.012 + 0.021 * self._rng_blink())
@@ -581,6 +602,8 @@ class OcularPhysiology:
 
     def _advance_lid(self) -> None:
         previous_count = self.blink_count
+        age = self.t - self.last_blink if self.blink_count else self.t
+        recovering = self.pace_dialogue and self.blink_count and age < .82
         if self.blinks_enabled and self.blink_inhibit > 0.35 and self.natural_blink is None:
             self.next_blink = max(self.next_blink, self.t + 0.16 * self.blink_inhibit)
         # One release of emotional inhibition can produce one rebound. Consume the
@@ -593,6 +616,7 @@ class OcularPhysiology:
         if (
             self.blinks_enabled
             and rebound_onset
+            and not recovering
             and self.natural_blink is None
             and (self.t - self.last_blink) >= 0.45
             and self.blink_manual is None
@@ -611,19 +635,29 @@ class OcularPhysiology:
         if self.blinks_enabled and self.t >= self.linked_at:
             self.linked_at = math.inf
             self._start_blink("gaze-shift")
-        if self.blinks_enabled and self.t >= self.next_blink:
+        shared = self.pace_dialogue and self.dialogue_blink_started
+        if self.blinks_enabled and not shared and self.t >= self.next_blink and not recovering:
             self.next_blink = self.t + _seconds_until_blink(self._rng_blink)
             if self.speech_active is None:
                 self._start_blink("spontaneous")
-        if (self.blinks_enabled and self.speech_active is not None and self.natural_blink is None
+        if (self.blinks_enabled and (self.speech_active is not None or shared) and self.natural_blink is None
                 and self.blink_manual is None and self.blink_inhibit <= .35):
-            age = self.t - self.last_blink if self.blink_count else self.t
-            rate = speaking_blink_rate(age, self.speech_active, self.t - self.speech_phase_since, self.blink_count > 0)
+            speaking = self.speech_active is not None
+            rate = (speaking_blink_rate(age, self.speech_active, self.t - self.speech_phase_since, self.blink_count > 0)
+                    if speaking else _idle_blink_rate(age))
+            if self.pace_dialogue and speaking:
+                # Defer automatic blinks rather than queuing them during closure.
+                # Keep director overrides, saccades and emotional releases intact.
+                if self.blink_count:
+                    rate *= _clamp((age - .82) / .86, 0., 1.)
+                rate += .15 * min(4., max(0., age - 5.))
             self.speech_blink_wait -= H * rate * self.speech_blink_scale
-            if self.speech_blink_wait <= 0.:
-                self._start_blink("speaking")
+            if self.speech_blink_wait <= 0. and not recovering:
+                self._start_blink("speaking" if speaking else "spontaneous")
         if self.blink_count != previous_count:
             self.speech_blink_wait = -math.log1p(-self._rng_speech_blink())
+            if self.pace_dialogue:
+                self.next_blink = max(self.next_blink, self.t + 1.25)
 
         auto = 0.0
         self.blink_phase = "open"
@@ -966,6 +1000,18 @@ class BinocularOcularSystem:
         self.right.reset()
         self.speaking_gaze.reset()
 
+    def prepare_speech(self, seed: int) -> None:
+        """Vary future speech blinks together. Do not restart a blink or disturb the idle stream."""
+        for eye in (self.left, self.right):
+            # Reusing the voice seed for short consecutive lines used to reset
+            # the waiting time before it could expire. Draw once per session.
+            if eye.pace_dialogue and eye.dialogue_blink_started:
+                continue
+            eye.dialogue_blink_started = eye.pace_dialogue
+            eye._rng_speech_blink = Mulberry32(seed, 6)
+            eye._speech_shape = Mulberry32(seed, 7)
+            eye.speech_blink_wait = -math.log1p(-eye._rng_speech_blink())
+
     @staticmethod
     def map_stage_to_cognitive(
         stage: str,
@@ -1012,6 +1058,7 @@ class BinocularOcularSystem:
         speech_active: bool | None = None,
         speech_blink_scale: float = 1.,
         gaze_seed: int = 23,
+        reaction: Sequence[float] | None = None,
         blink_override: float | None | object = _UNSET,
         pupil_override: float | None | object = _UNSET,
         pupil_delta_mm: float = 0.0,
@@ -1059,7 +1106,9 @@ class BinocularOcularSystem:
                      and (cues.get('gaze_recall') or cues.get('hesitation') or cues.get('gaze_orient'))
                      and not cues.get('gaze_reassure'))
         planned = affect is not None and (stage == "speaking" or preparing)
+        lid_tension = 0.
         if planned:
+            partner = gaze_mm.copy()
             cursor = speech_time_s if speech_time_s is not None else (self.speaking_gaze.last or 0.) + dt
             yaw, pitch = self.speaking_gaze.sample(cursor, affect, cues, jaw_open, gaze_seed,
                                                    speech_active=speech_active)
@@ -1067,12 +1116,7 @@ class BinocularOcularSystem:
             outside_event = self.speaking_gaze.target == 'orient' and cues.get('gaze_orient')
             if feature is not None:
                 # The partner's eye line stays level in world space as the speaker turns or tilts.
-                dx, dz = gaze_world[0] - head_pos[0], gaze_world[2] - head_pos[2]
-                horizontal = math.hypot(dx, dz)
-                right_x, right_z = (dz/horizontal, -dx/horizontal) if horizontal > 1e-8 else (1., 0.)
-                x, y = feature
-                gaze_world = [gaze_world[0] + .001*x*right_x, gaze_world[1] + .001*y,
-                              gaze_world[2] + .001*x*right_z]
+                gaze_world = partner_feature_world(gaze_world, head_pos, feature)
                 gaze_mm = world_m_to_head_mm(gaze_world, head_pos, head_quat_xyzw)
             elif outside_event and self.speaking_gaze.orient_world is not None:
                 gaze_world = list(self.speaking_gaze.orient_world)
@@ -1086,8 +1130,25 @@ class BinocularOcularSystem:
                     # A single external event can be checked again after looking at the partner.
                     # Cache its first location in the room so a turn of the head cannot move it.
                     self.speaking_gaze.orient_world = tuple(gaze_world)
+            if reaction is not None and stage == 'speaking':
+                focus, horizontal, vertical, lid_tension, rebound = map(float, reaction)
+                if focus > 0 and not outside_event:
+                    # Bias the fixation target, leaving saccades, vergence and
+                    # head compensation to the existing binocular solver.
+                    depth = max(1.,partner[2])
+                    for i,angle in enumerate((horizontal,vertical)):
+                        aim = partner[i] + depth*math.tan(math.radians(angle))
+                        gaze_mm[i] += focus*(aim-gaze_mm[i])
+                    gaze_world = head_mm_to_world_m(gaze_mm,head_pos,head_quat_xyzw)
+                blink_rebound = max(blink_rebound,rebound)
         else:
             self.speaking_gaze.reset()
+            if reaction is not None and stage == 'post_speech':
+                focus, horizontal, vertical, lid_tension, _ = map(float, reaction)
+                depth = max(1.,gaze_mm[2])
+                for i,angle in enumerate((horizontal,vertical)):
+                    gaze_mm[i] += focus*depth*math.tan(math.radians(angle))
+                gaze_world = head_mm_to_world_m(gaze_mm,head_pos,head_quat_xyzw)
         b_ovr = self.blink_override if blink_override is _UNSET else blink_override
         p_ovr = self.pupil_override if pupil_override is _UNSET else pupil_override
 
@@ -1112,6 +1173,9 @@ class BinocularOcularSystem:
         pupil_mm = _clamp(0.5 * (left_state["pupilDiameter"] + right_state["pupilDiameter"]), 1.8, 8.5)
         upper_lid_l, lower_lid_l = compute_eyelid_aperture(left_state["blink"], left_state["pitch"])
         upper_lid_r, lower_lid_r = compute_eyelid_aperture(right_state["blink"], right_state["pitch"])
+        if lid_tension > 0. and b_ovr is None:
+            upper_lid_l += (1.-upper_lid_l)*lid_tension
+            upper_lid_r += (1.-upper_lid_r)*lid_tension
         blink_pulse = max(left_state["blinkPulse"], right_state["blinkPulse"])
         tear_film = _clamp(0.5 * (left_state["tearFilm"] + right_state["tearFilm"]), 0.0, 1.0)
         meniscus_wetness = _clamp(0.5 * (left_state["meniscusWetness"] + right_state["meniscusWetness"]), 0.0, 1.0)

@@ -6,7 +6,7 @@ import {
   createMonitoredPage,
   fileExists,
   launchBrowser,
-  makeTestRaterId,
+  checkConversationStart,
   probeHttpJson,
   readProjectFile,
   setSlider,
@@ -342,68 +342,11 @@ export const TIER1_WEB_TESTS = [
     id: 'T1_F6_05',
     tier: 1,
     feature: 'F6',
-    name: 'Browser /?review=1 E2E persistence & fresh-session 0 isolation with POST /api/blind/vote',
+    name: 'Conversation requires an explicit start',
     async run(ctx) {
-      if (!ctx.probe.blindApiOk) {
-        throw new PendingMilestoneError('/api/blind/status or /api/blind/export not yet deployed on :8764', 'F6')
-      }
-      const browser = await launchBrowser({ angle: 'swiftshader' })
+      const browser = await launchBrowser()
       try {
-        // Session A (use isolated test_* rater_id so E2E never pollutes human ratings)
-        const f605RaterId = makeTestRaterId('f605')
-        const mA = await createMonitoredPage(browser, { viewport: { width: 1280, height: 820 } })
-        try {
-          await mA.page.goto(`${ctx.baseUrl}/?review=1&rater_id=${encodeURIComponent(f605RaterId)}`, { waitUntil: 'networkidle', timeout: 30000 })
-          await mA.page.waitForFunction(() => window.actorStudio?.stats?.state === 'ready', {}, { timeout: 30000 })
-          await mA.page.locator('#first').waitFor({ timeout: 15000 })
-          const initialStatus = await mA.page.locator('#reviewstatus').innerText()
-          if (!initialStatus.includes('0')) {
-            throw new Error(`Fresh /?review=1 must start at 0, got: ${initialStatus}`)
-          }
-
-          await mA.page.locator('#first').click()
-          await mA.page.waitForFunction(() => window.actorStudio.stats.state === 'done', {}, { timeout: 60000 })
-          await mA.page.locator('#second').click()
-          await mA.page.waitForFunction(() => window.actorStudio.stats.state === 'done', {}, { timeout: 60000 })
-          await mA.page.waitForFunction(() => document.querySelector('[data-vote="0"]').disabled === false)
-
-          const voteReqPromise = mA.page.waitForResponse(
-            res => res.url().includes('/api/blind/vote') && res.request().method() === 'POST',
-            { timeout: 10000 },
-          )
-          await mA.page.locator('[data-vote="0"]').click()
-          const voteRes = await voteReqPromise
-          if (voteRes.status() !== 200) {
-            throw new Error(`POST /api/blind/vote returned HTTP ${voteRes.status()}`)
-          }
-          const sentBody = voteRes.request().postDataJSON?.()
-          if (sentBody?.rater_id !== f605RaterId) {
-            throw new Error(`Expected POST /api/blind/vote rater_id=${f605RaterId}, got ${sentBody?.rater_id}`)
-          }
-          const postStatus = await mA.page.locator('#reviewstatus').innerText()
-          if (!postStatus.includes('1')) {
-            throw new Error(`Expected #reviewstatus to increment to 1 after vote, got: ${postStatus}`)
-          }
-          assertNoBrowserErrors(mA)
-        } finally {
-          await mA.dispose()
-        }
-
-        // Session B (completely fresh browser context must still start at 0)
-        const mB = await createMonitoredPage(browser, { viewport: { width: 1280, height: 820 } })
-        try {
-          await mB.page.goto(`${ctx.baseUrl}/?review=1`, { waitUntil: 'networkidle', timeout: 30000 })
-          await mB.page.waitForFunction(() => window.actorStudio?.stats?.state === 'ready', {}, { timeout: 30000 })
-          await mB.page.locator('#reviewstatus').waitFor({ timeout: 15000 })
-          const freshStatus = await mB.page.locator('#reviewstatus').innerText()
-          if (!freshStatus.includes('0')) {
-            throw new Error(`Fresh session B polluted! Expected '0' in #reviewstatus, got: ${freshStatus}`)
-          }
-          assertNoBrowserErrors(mB)
-          return 'POST /api/blind/vote persisted (0 -> 1) and fresh session B stayed isolated at 0'
-        } finally {
-          await mB.dispose()
-        }
+        return await checkConversationStart(browser, ctx.baseUrl, 'idle')
       } finally {
         await browser.close()
       }

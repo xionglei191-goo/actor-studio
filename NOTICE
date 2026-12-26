@@ -1,10 +1,26 @@
 MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.
 
-The Mandarin voice uses the Qwen team's Qwen3-TTS-12Hz-1.7B-CustomVoice
-and Qwen3-TTS-Tokenizer-12Hz, converted to GGUF by Serveurperso. Both
-weight files are licensed under Apache 2.0 (licenses/Qwen3-TTS-Apache-2.0.txt).
-The studio voice libraries link qwentts.cpp and ggml under the MIT license
-(licenses/qwentts-ggml.txt). Revisions and file checksums are in source-manifest.json.
+Current components and source hashes are listed in source-manifest.json.
+References to earlier comparison media, pilot runs and experiments below
+preserve attribution for the underlying training work. Those outputs are no
+longer distributed with this workspace.
+
+The default Mandarin voice loads Qwen3-TTS-12Hz-1.7B-CustomVoice and its
+tokenizer from a local installation using faster-qwen3-tts under the MIT
+license (licenses/faster-qwen3-tts.txt). The Qwen weights
+use Apache 2.0 (licenses/Qwen3-TTS-Apache-2.0.txt). The optional native GGUF
+backend uses conversions by Serveurperso and qwentts.cpp and ggml under the
+MIT license (licenses/qwentts-ggml.txt). The optional Azure Neural voice
+requires the operator's own service credentials.
+
+Local conversation uses Qwen2.5-1.5B-Instruct-GGUF by Qwen
+(licenses/Qwen2.5-1.5B-Instruct.txt). llama.cpp is a separately installed
+local server. Speech recognition uses the SenseVoice package from
+https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17
+with its original license reference at ../speech-performance/models/asr/LICENSE.
+The sherpa-onnx and webrtcvad-wheels notices are installed with their
+respective Python distributions. The MediaPipe blendshape notices are
+retained in licenses/MediaPipe-Face-Blendshapes.txt.
 
 Historical variants B and C used H3-generated performances. Variant C also used H3 hidden features as training targets. The agreement is included in licenses/MiniMax-H3.txt.
 
@@ -35,15 +51,13 @@ The clock-aligned calibration includes the content-addressed
 assets/spoken-lip-clock-*.npz companion. Original Chinese-LiPS pictures in the
 current comparison are shown at their measured offset from the original speech.
 The Oxford SyncNet model of Joon Son Chung and Andrew Zisserman was used for
-offline reference timing. Source selection, clock estimates and credits are in
-the historical study described in 优化过程记录.md. SyncNet implementation and weights:
+offline reference timing. For the SyncNet implementation and weights see
 https://github.com/joonson/syncnet_python
 https://www.robots.ox.ac.uk/~vgg/software/lipsync/
 
 The streaming bilabial calibration in assets/labial-timing.json was fitted to
-Chinese-LiPS speech and visible lip contact. The original speakers and
-recordings, archive checksums, measured source clocks, and the local comparison
-film and still are documented in the historical study described in 优化过程记录.md.
+Chinese-LiPS speech and visible lip contact. The historical comparison synchronized each
+source video and its audio at its measured offset.
 The Chinese-LiPS-derived calibration and comparison media use CC BY-NC-SA 4.0.
 https://huggingface.co/datasets/BAAI/Chinese-LiPS
 https://creativecommons.org/licenses/by-nc-sa/4.0/
@@ -68,21 +82,26 @@ https://doi.org/10.5281/zenodo.17506802
 https://doi.org/10.1038/s41597-026-07237-9
 https://creativecommons.org/licenses/by/4.0/
 
+The acoustic readout in assets/lip-support.npz was fitted to 714 SAIT-EMA
+recordings from six speakers. It uses normalized vertical displacement of the
+lower lip relative to the mandible and its change over time. The fitting
+procedure, recording split and processing steps are in training/fit_lip_support.py.
+The source attribution and CC BY 4.0 terms above apply to these recordings.
+
 The two speech-driven lip depth controls in assets/mandarin-lip-projection.npz
 were fitted to synchronized speech and head-corrected upper and lower lip
 measurements from SAIT-EMA. The accompanying rig coefficients were fitted to
-593 studio poses. Recording IDs, archive members, calibration geometry and
-measurements are in the historical study described in 优化过程记录.md. The side-view section
+593 studio poses. The side-view section
 of the comparison uses trimmed original SAIT-EMA audio and measurements with
 new studio renders. Attribution and CC BY 4.0 terms are given above.
 
 The frontal section of the same film uses cropped Chinese-LiPS videos and
 their original voices, shown with new studio renders. The comparison film is
-provided under CC BY-NC-SA 4.0. The recording IDs are listed in the report.
+provided under CC BY-NC-SA 4.0.
 https://huggingface.co/datasets/BAAI/Chinese-LiPS
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-The calibration and six Mandarin excerpts in the historical study described in 优化过程记录.md
+The calibration and six Mandarin excerpts in the historical comparison
 use Chinese-LiPS by Jinghua Zhao, Yuhang Jia, Shiyao Wang, Jiaming Zhou, Hui
 Wang and Yong Qin. The excerpts retain the original voices. Videos and stills
 crop and synchronize the original pictures and compare them with studio renders.
@@ -133,13 +152,25 @@ to check the underlying measurements.
 https://doi.org/10.1016/j.wocn.2026.101492
 https://creativecommons.org/licenses/by/4.0/
 
-Listening training used InterAct. The small-timing runtime pairs small.pt with its
+Listening training used InterAct. The optional continuous conversation mode
+uses assets/reactions/models/listening-coordination.npz, a local fit of
+paired InterAct facial and upper body motion and eyebrow release statistics.
+The split, fit and measurements are in training/listening_coordination.py
+and evidence/response-20261219. The source use restrictions still apply.
+The small-timing runtime pairs small.pt with its
 hash-bound timing fit. The regression audio zh-01 and zh-04 comes from the
 MagicData Mandarin multi-stream conversation corpus, revision
 156a68949f65c084ea04710825d21dbdb4ae6519. The source manifest records the retained
 track IDs and hashes. The source collection specifies internal academic research.
 https://huggingface.co/datasets/leohocs/interact
 https://huggingface.co/datasets/MagicDataTech/multi-stream-spontaneous-conversation-training-datasets_chinese
+
+The Mandarin intent readout in assets/mandarin-intent.npz was trained on
+the transcript labels of EmotionTalk by Beijing Academy of Artificial
+Intelligence. The readout and the resulting evaluation tables are provided
+under CC BY-NC-SA 4.0.
+https://huggingface.co/datasets/BAAI/Emotiontalk
+https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 The acoustic smile calibration in assets/speaking-smile-prosody.json and the
 reference portraits in evidence/emotional-speech-review/speaking-smile-holdout.jpg
@@ -169,3 +200,132 @@ the source videos. These films and the accompanying comparative measurements
 in speaking-head-shoulders.json are provided under CC BY-NC-SA 4.0.
 https://huggingface.co/datasets/BAAI/Chinese-LiPS/tree/db96948538811029011eee44602438a26710ecd9
 https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Lip coverage and 60 Hz playback, 2026-12-12
+The UE rig calibration and measurements in evidence/lip-coverage-20261212
+use Chinese-LiPS by Jinghua Zhao, Yuhang Jia, Shiyao Wang, Jiaming Zhou, Hui
+Wang and Yong Qin. Development recordings are 005_29_F_LY_021, 043_19_F_KJ_153
+and 010_26_M_ZX_110. The left column of lips.mp4 uses moving, cropped
+excerpts from 081_24_F_JKYS_152, 019_24_F_LY_144, 187_20_F_QC_056 and
+147_19_F_TY_163. The comparison also measures 129_27_F_TY_012, 165_29_F_TY_063
+and 034_22_F_RWLS_060. Both sides of review.mp4 are original UE recordings
+with the speech of 081 and 147 from the above excerpts and two fixed local
+Qwen3-TTS utterances. The studio aligned, cropped and resampled the sources.
+The Chinese-LiPS derivatives are provided under CC BY-NC-SA 4.0.
+https://huggingface.co/datasets/BAAI/Chinese-LiPS/tree/db96948538811029011eee44602438a26710ecd9
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Lower lip movement, 2026-12-18
+assets/lower-lip.npz and evidence/speech-organs-20261218/lower-lip.json
+use speech and derived facial landmark tracks from Chinese-LiPS by Jinghua
+Zhao, Yuhang Jia, Shiyao Wang, Jiaming Zhou, Hui Wang and Yong Qin. The studio
+fit a new model for lower lip motion relative to the chin and the inner and
+outer lip contours. These derivatives are provided under CC BY-NC-SA 4.0.
+The review clips reuse the synthetic studio narration and original character
+from the continuous expression study. No dataset video or voice is in these clips.
+https://huggingface.co/datasets/BAAI/Chinese-LiPS/tree/db96948538811029011eee44602438a26710ecd9
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Visible speech, 2026-12-12
+assets/visible-speech.npz and the measurements in evidence/visible-speech-20261212
+use audio and face trajectories from Chinese-LiPS by Jinghua Zhao, Yuhang
+Jia, Shiyao Wang, Jiaming Zhou, Hui Wang and Yong Qin. The study fits changes
+of lip position to acoustic features. The cropped original footage in the
+left column of lips.mp4 is from 081_24_F_JKYS_152, 019_24_F_LY_144,
+187_20_F_QC_056 and 147_19_F_TY_163. The crops are aligned to the source
+audio and paired with the studio's Unreal character. review.mp4 uses the
+first and last of those recordings and two utterances synthesized locally
+with Qwen3-TTS. Speech was downmixed and resampled. The Chinese-LiPS
+derivatives are provided under CC BY-NC-SA 4.0.
+https://huggingface.co/datasets/BAAI/Chinese-LiPS/tree/db96948538811029011eee44602438a26710ecd9
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Continuous expression, 2026-12-12
+The derived motion model assets/expression-dynamics.npz and its measurements
+use calibrated audio and facial trajectories from Chinese-LiPS by Jinghua
+Zhao, Yuhang Jia, Shiyao Wang, Jiaming Zhou, Hui Wang and Yong Qin.
+evidence/continuous-expression-20261212/review.mp4 uses the speech from
+081_24_F_JKYS_152 and 147_19_F_TY_163. angles.mp4 uses the former.
+The same two excerpts are used in evidence/articulation-and-intent-20261212/review.mp4.
+The measurements in this directory also use 019_24_F_LY_144, 129_27_F_TY_012
+and 165_29_F_TY_063. Audio
+was downmixed and resampled, then paired with newly rendered UE imagery.
+The other two utterances were synthesized locally with Qwen3-TTS. The
+Chinese-LiPS derivatives are provided under CC BY-NC-SA 4.0.
+https://huggingface.co/datasets/BAAI/Chinese-LiPS/tree/db96948538811029011eee44602438a26710ecd9
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The six-phase curves in assets/acting-phases.json and the phase-fit report
+in evidence/acting-20261217 are derived from RAVDESS audio by Steven R.
+Livingstone and Frank A. Russo and facial tracking by Riley Swanson,
+Livingstone and Russo. Emotional recordings were aligned to speech and paired
+with the same actor's neutral reading, then aggregated across actors.
+https://zenodo.org/records/1188976
+https://zenodo.org/records/3255102
+
+The comparison recordings and measurements in evidence/acting-20261217 use
+Chinese-LiPS by Jinghua Zhao, Yuhang Jia, Shiyao Wang, Jiaming Zhou, Hui Wang
+and Yong Qin. Source utterances for the films were 147_19_F_TY_163,
+081_24_F_JKYS_152, 131_29_F_LY_053, and 015_51_F_JKYS_066. Speech was mixed
+to mono, resampled and aligned. The 147 reference footage is cropped, aligned,
+re-encoded and partially repeated at half speed. The remaining dialogue was
+synthesized locally with Qwen3-TTS. The RAVDESS and Chinese-LiPS derivatives
+in this update are provided under CC BY-NC-SA 4.0.
+https://huggingface.co/datasets/BAAI/Chinese-LiPS/tree/db96948538811029011eee44602438a26710ecd9
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The English transfer study under evidence/transfer-20261217 uses RAVDESS by
+Steven R. Livingstone and Frank A. Russo, and RAVDESS Facial Landmark Tracking
+by Riley Swanson, Steven R. Livingstone and Frank A. Russo. Actor 12's six
+recordings were time-aligned, cropped, re-encoded and replayed with a shared
+neutral recording per statement. Facial tracks were combined with local
+landmarks and retargeted to the project portrait. Two research regressors were
+fit on a speaker split. The RAVDESS-derived comparison clips, measurements
+and research weights are provided under CC BY-NC-SA 4.0. The Chinese A/B
+comparison reuses local speech from the acting study.
+https://zenodo.org/records/1188976
+https://zenodo.org/records/3255102
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The experiment in evidence/youtube-style-20261217 uses “WIKITONGUES: Ying
+speaking Henan Chinese” by Wikitongues and Ying Li, published 2017-11-07.
+An eight-second excerpt was time-aligned, cropped, resampled and re-encoded
+for comparison. Audio and measured facial and head movements informed a
+separate motion profile. The Wikitongues-derived excerpt, measurements and
+profile are shared under CC BY-SA 4.0. Existing models, software, portrait
+assets and the separate Mandarin recordings retain their respective terms.
+SyncNet by Joon Son Chung and Andrew Zisserman was used for offline timing
+checks. No endorsement by the speaker or the creators is implied.
+https://www.youtube.com/watch?v=LZoRgfFdXXQ
+https://commons.wikimedia.org/wiki/File:WIKITONGUES-_Ying_speaking_Henan_Chinese.webm
+https://creativecommons.org/licenses/by-sa/4.0/
+https://github.com/joonson/syncnet_python
+
+The optional model assets/expression-state.npz and the study in
+evidence/expression-state-20261218 reuse the motion and acoustic features of
+the three training recordings credited below, with the same separate validation
+and test recordings. They model changes in facial controls, local head motion
+and timing during speech and pauses. The demonstrations use the studio's own
+portrait, script and synthesized voice.
+
+The long motion study in evidence/long-style-20261217 measures five Mandarin
+livestreams by Jack Chang Live. YouTube lists each recording under the Creative
+Commons Attribution license (reuse allowed). Video descriptions, authorship
+and full titles are identified by the links and tests/fixtures/motion/sources.json.
+The recordings were resampled, checked for synchronization, screened for
+occlusions and converted into motion statistics for a separate speech and
+pause profile. Three recordings were used for training and one each for
+validation and testing. The demonstration uses original dialogue, existing
+studio speech synthesis and the project portrait. The speaker did not
+endorse this work. Existing models and assets retain their original terms.
+https://www.youtube.com/watch?v=WBPsmqkgY6M
+https://www.youtube.com/watch?v=wd9t7Sq8Wlg
+https://www.youtube.com/watch?v=mX1aoY16qAg
+https://www.youtube.com/watch?v=HpfpF5SjQIE
+https://www.youtube.com/watch?v=QCYtGumUkr8
+https://support.google.com/youtube/answer/2797468
+https://creativecommons.org/licenses/by/4.0/
+Offline analysis used SyncNet by Joon Son Chung and Andrew Zisserman, the
+MediaPipe face landmarker and the OpenCV Zoo MediaPipe palm detector.
+https://github.com/joonson/syncnet_python
+https://github.com/opencv/opencv_zoo/tree/main/models/palm_detection_mediapipe

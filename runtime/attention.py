@@ -13,7 +13,8 @@ import math
 import threading
 import time
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from functools import wraps
+from typing import Any
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Request
@@ -26,10 +27,10 @@ from runtime.ocular_physiology import (
 )
 from runtime.rig import FACE, ROOT
 
-if TYPE_CHECKING:
-    from runtime.bioframe_stream import AudioPlayoutClock
-
 DEFAULT_INTERLOCUTOR_WORLD_M: tuple[float, float, float] = (0.0, 1.55, 0.92)
+# Matched by a four-height render at the 85 mm portrait camera. The general
+# spatial scene uses a taller partner. Never translate user-placed targets.
+PORTRAIT_INTERLOCUTOR_M = (0., 1.48, .92)
 VALID_SPACES: frozenset[str] = frozenset({"world", "head_mm"})
 VALID_STAGES: frozenset[str] = frozenset({"listening", "pre_speech", "speaking", "post_speech"})
 
@@ -426,6 +427,12 @@ class SpatialAttentionController:
             self._head_lag_remaining_s = 0.0
             self._current_head_world_quat = self._neutral_head_quat.copy()
 
+    def portrait_partner(self):
+        if (tuple(self.interlocutor_world_m) == DEFAULT_INTERLOCUTOR_WORLD_M
+                and tuple(self.head_pos_world_m) == DEFAULT_HEAD_WORLD_M):
+            return PORTRAIT_INTERLOCUTOR_M
+        return self.interlocutor_world_m
+
     def step(
         self,
         dt: float,
@@ -442,9 +449,11 @@ class SpatialAttentionController:
         now: float | None = None,
         speech_time_s: float | None = None,
         speech_active: bool | None = None,
+        reaction: Sequence[float] | None = None,
         pupil_delta_mm: float = 0.,
         blink_inhibit: float = 0.,
         blink_rebound: float = 0.,
+        portrait_dialogue: bool = False,
     ) -> dict[str, Any]:
         dt_f = _require_finite_float("dt", dt, lo=0.0)
         step_dt = 0.0 if dt_f == 0.0 else float(np.clip(dt_f, 1e-4, 0.25))
@@ -482,6 +491,9 @@ class SpatialAttentionController:
                     self._head_yaw_goal = 0.0
                     self._head_pitch_goal = 0.0
                     self._head_lag_remaining_s = 0.0
+                    # A short command may expire before its delayed head turn.
+                    # Cancel the wall-clock deadline as well as the dt timer.
+                    self._head_turn_ready_at = 0.0
                     self._mode = "returning"
                     self._express_saccade_pending = True
 
@@ -572,10 +584,11 @@ class SpatialAttentionController:
                         if eye.flight is None:
                             eye.fire_at = min(eye.fire_at, eye.t + self.express_saccade_onset_s)
 
+                partner = portrait_dialogue and self._mode in ("interlocutor", "preempted")
                 oc_state = ocular.step_stage(
                     step_dt,
                     stage=self._stage,
-                    target_world_m=self._target_world,
+                    target_world_m=self.portrait_partner() if partner else self._target_world,
                     head_pos_world_m=self.head_pos_world_m,
                     head_quat_xyzw=q_head_world,
                     arousal=eff_arousal,
@@ -585,6 +598,7 @@ class SpatialAttentionController:
                     gaze_seed=gaze_seed,
                     speech_time_s=speech_time_s,
                     speech_active=speech_active,
+                    reaction=reaction,
                     speech_blink_scale=blink_scale,
                     pupil_delta_mm=pupil_delta_mm,
                     blink_inhibit=blink_inhibit,
@@ -701,24 +715,13 @@ class SpatialAttentionController:
                 _sync_broadcaster_fields()
                 return res
 
-        def wrapped_start_utterance(
-            utterance_id: str | None,
-            plan: Any,
-            *,
-            sample_rate: int = 24000,
-            pre_duration_s: float = 0.30,
-            post_duration_s: float = 0.60,
-            audio_playout: AudioPlayoutClock | None = None,
-        ) -> str:
+        @wraps(orig_start_utterance)
+        def wrapped_start_utterance(*args, **kwargs) -> str:
+            # Keep validation and all performance options on the original bound method.
             with broadcaster._lock:
-                utt_id = orig_start_utterance(
-                    utterance_id,
-                    plan,
-                    sample_rate=sample_rate,
-                    pre_duration_s=pre_duration_s,
-                    post_duration_s=post_duration_s,
-                    audio_playout=audio_playout,
-                )
+                utt_id = orig_start_utterance(*args, **kwargs)
+                if broadcaster._utterance_id != utt_id:
+                    return utt_id
                 self.on_stage_change("pre_speech", plan=broadcaster._plan)
                 _sync_broadcaster_fields()
                 return utt_id
@@ -760,8 +763,10 @@ class SpatialAttentionController:
                             broadcaster.ocular.step_stage = orig_ocular_step_stage
 
                     gate, pupil, inhibit, rebound = getattr(broadcaster, '_frame_autonomic', (0., 0., 0., 0.))
+                    dialogue = getattr(getattr(broadcaster, "_turns", None), "dialogue", None)
                     step_res = self.step(
                         step_dt,
+                        portrait_dialogue=bool(dialogue and dialogue.contextual),
                         stage=frame.clock.stage,
                         plan=broadcaster._plan,
                         head_base_quat_xyzw=frame.l1_body["Head"],
@@ -771,6 +776,7 @@ class SpatialAttentionController:
                         speech_time_s=(getattr(broadcaster, '_pre_gaze_cursor', None)
                                        if frame.clock.stage == 'pre_speech' else frame.clock.audio_time_s),
                         speech_active=getattr(broadcaster, '_gaze_speech_active', None),
+                        reaction=getattr(broadcaster, '_expression_reaction', None),
                         pupil_delta_mm=pupil,
                         blink_inhibit=inhibit,
                         blink_rebound=rebound,

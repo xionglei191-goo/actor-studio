@@ -35,6 +35,8 @@ class SpeakingPosture:
     def apply_track(self, track, audio, restraint, *, arousal=.40):
         result = track.copy()
         quats = result[:, 51:].reshape(len(result), len(JOINTS) + 1, 4)
+        mask = np.broadcast_to(restraint, (len(quats),))
+        drive = np.broadcast_to(arousal, (len(quats),))
         for i, row in enumerate(quats):
-            row[:] = self.apply(row, audio[i], restraint, arousal=arousal)
+            row[:] = self.apply(row, audio[i], float(mask[i]), arousal=float(drive[i]))
         return result

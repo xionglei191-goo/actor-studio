@@ -1,0 +1,58 @@
+{
+  "turn": [
+    {
+      "start": 0,
+      "stop": 9,
+      "kind": "concern",
+      "strength": 0.7
+    },
+    {
+      "start": 9,
+      "stop": 21,
+      "kind": "relief",
+      "strength": 0.94
+    }
+  ],
+  "rising": [
+    {
+      "start": 0,
+      "stop": 7,
+      "kind": "joy",
+      "strength": 0.85
+    },
+    {
+      "start": 7,
+      "stop": 23,
+      "kind": "loss",
+      "strength": 0.97
+    }
+  ],
+  "aside": [
+    {
+      "start": 14,
+      "stop": 27,
+      "kind": "aside",
+      "strength": 0.97
+    }
+  ],
+  "147": [
+    {
+      "start": 22,
+      "stop": 28,
+      "kind": "aside",
+      "strength": 0.87
+    },
+    {
+      "start": 28,
+      "stop": 31,
+      "kind": "concern",
+      "strength": 0.32
+    },
+    {
+      "start": 31,
+      "stop": 37,
+      "kind": "joy",
+      "strength": 0.98
+    }
+  ]
+}

@@ -22,6 +22,46 @@ _BODY_GAIN = .24
 _BODY_PROGRESS = ((1. - (1. - _BODY_GAIN) ** (np.arange(1, _BODY_PERIOD + 1) / _BODY_PERIOD)) / _BODY_GAIN).astype("f")
 
 
+class ListeningEvidence:
+    """Accumulate support for quiet attention, independently of full acting beats.
+
+    Scores arrive every four acoustic hops. A small score should have to
+    persist through several voiced observations, not clear a lower per-frame
+    threshold. Samples overlap, so this is a bounded score, not a probability.
+    """
+    def __init__(self):
+        self.recent = deque(maxlen=12)
+        self.support = deque(maxlen=4)
+        self.strength = 0.
+        self.accepted = np.zeros(2, dtype=int)
+
+    def observe(self, acoustic, voice):
+        level, pitch, harmonic = acoustic[64:67]
+        voiced = voice[0] and not voice[1] and harmonic > .32 and level > -.75
+        self.recent.append((float(level), float(pitch)) if voiced else None)
+        valid = [p for p in self.recent if p is not None]
+        if voice[1] or len(valid) < 5 or not any(list(self.recent)[-4:]):
+            self.support.clear()
+            self.strength = 0.
+            return
+        energy, tone = np.ptp(valid, axis=0)
+        variation = max(energy, .65 * tone)
+        self.strength = float(np.clip((variation - .075) / .65, 0., 1.))
+        if not self.strength:
+            self.support.clear()
+
+    def select(self, scores):
+        if not self.strength:
+            return np.zeros(2)
+        self.support.append(np.clip(scores[:2], 0., 1.))
+        if len(self.support) < 2:
+            return np.zeros(2)
+        score = 1. - np.prod(1. - np.asarray(self.support), axis=0)
+        gain = np.clip((score - (.33, .37)) / (.21, .34), 0., 1.)
+        self.accepted += gain > 0.
+        return gain * (.35 + .65 * self.strength)
+
+
 @lru_cache(maxsize=4)
 def load_decoder(size, device="cpu"):
     if size not in ("small","large"):
@@ -56,6 +96,7 @@ class ReactionController:
         self.updates = np.zeros(3, dtype=int)
         self.phase = np.zeros(3,"f")
         self.recruitment = np.zeros(3,"f")
+        self.evidence = None
         self.strong_hold = 0
         self.strong_age = 0
         self.micro_cooldown = 0
@@ -75,6 +116,9 @@ class ReactionController:
         self.apply_proposal(mean, prob, seconds, sigma)
 
     def apply_proposal(self, mean, prob, seconds, sigma):
+        listening = self.evidence is not None and not self.appraisal.self_speaking
+        if listening:
+            gain = self.evidence.select(prob)
         for j, group in enumerate(GROUPS):
             # Event duration and spread are learned. Sample once at event onset to avoid frame noise.
             if j == 2:
@@ -83,6 +127,16 @@ class ReactionController:
                 if (self.appraisal.self_speaking or not self.received or self.hold[j] > 0
                         or self.micro_cooldown or self.rng.random() >= prob[j]):
                     continue
+            elif listening:
+                # Use the learned joint directions. Sound without a known attitude
+                # may recruit the brows and cheeks but cannot prescribe a smile.
+                pose = mean[group].copy()
+                if j == 1:
+                    pose[11:] = 0.
+                cap = .16 if j == 0 else .14
+                self.target[group] = np.clip(pose * gain[j] * (.35 if j == 0 else .24),
+                                              -cap if j == 0 else 0., cap)
+                continue
             elif prob[j] < (0.33,0.37)[j]:
                 continue
             if self.hold[j] <= 0:
@@ -132,6 +186,11 @@ class ReactionController:
                 recruit = (max(0.4,recruit[0]),max(0.5,recruit[1]),0.0)
         else:
             recruit = (0.0,0.0,0.0)
+        if self.evidence is not None and not self.appraisal.self_speaking:
+            if self.evidence.strength:
+                recruit = (max(.72, recruit[0]), max(.75, recruit[1]), recruit[2])
+            else:
+                self.target[:BODY_DIM+FACE_DIM] *= .78
         self.recruitment += (0.32 if active or self.strong_hold else 0.13)*(np.asarray(recruit)-self.recruitment)
         self.hold = np.maximum(0,self.hold-1)
         self.micro_cooldown = max(0,self.micro_cooldown-1)
@@ -200,6 +259,8 @@ class TimedReactionController(ReactionController):
     def observe(self, other, own, partner_words=None, own_words=None, *, voice=None):
         if voice is None:
             raise ValueError("Timed reactions require synchronized voice activity for both roles")
+        if self.evidence is not None:
+            self.evidence.observe(other, voice)
         hop = self.ticks
         count = self.micro_events
         # The original decoder must receive the exact acoustic convention it was trained on.

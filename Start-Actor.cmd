@@ -6,5 +6,5 @@ if not exist ".env\Scripts\python.exe" (
   pause
   exit /b 1
 )
-".env\Scripts\python.exe" runtime\launch.py
+".env\Scripts\python.exe" -B -X utf8 runtime\launch.py %*
 if errorlevel 1 pause

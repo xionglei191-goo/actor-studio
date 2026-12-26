@@ -219,7 +219,7 @@ console.log('NODE_OCULAR_CONTRACT_OK');
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _FakeSemantics),
-            patch.object(serve, "Voice", _FakeVoice),
+            patch.object(serve, "configured_voice", _FakeVoice),
             patch.object(serve, "encoder", _FakeSemantics()),
             patch.object(serve, "voice", _FakeVoice()),
             patch.object(serve, "director", fake_director),

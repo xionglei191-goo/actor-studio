@@ -9,13 +9,43 @@ from pathlib import Path
 import argparse
 import json
 import sys
+import subprocess
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from style_reference_hair import load_strands, smooth, stage_geometry
+
+def smooth(a, b, v):
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def load_strands(path):
+    with path.open("rb") as f:
+        magic, n, k = np.fromfile(f, "<i4", 3)
+        strands = np.fromfile(f, "<i4", 3 * n).reshape(n, 3)
+        points = np.fromfile(f, "<f4", 4 * k).reshape(k, 4)
+        if magic != 0x31434853 or strands[:, 0].sum() != k or f.read(1):
+            raise ValueError("Invalid studio strand description")
+    return strands, points
+
+
+def stage_geometry(out, name, strands, points):
+    """Verify the final groom before publishing. Intermediate curves stay private."""
+    writer = Path(__file__).resolve().parents[1] / "ue5/ActorStudioUE/Staging/BioHumanGroom/Sources/groom_alembic.exe"
+    with TemporaryDirectory(dir=out, prefix=".author-") as temp:
+        path = Path(temp) / "input.curves"
+        with path.open("wb") as f:
+            np.array([0x31434853, len(strands), len(points)], dtype="<i4").tofile(f)
+            strands.astype("<i4", copy=False).tofile(f)
+            points.astype("<f4", copy=False).tofile(f)
+        abc = Path(temp) / "groom.abc"
+        subprocess.run([str(writer), str(path), str(abc)], check=True)
+        summary = subprocess.check_output([str(writer), "--inspect", str(abc)], text=True).strip()
+        abc.replace(out / f"GA_{name}.abc")
+    return summary
 
 
 def triangle_weights(points, tris):

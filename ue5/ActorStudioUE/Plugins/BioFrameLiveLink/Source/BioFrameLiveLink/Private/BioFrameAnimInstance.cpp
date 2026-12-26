@@ -1,5 +1,8 @@
 #include "BioFrameAnimInstance.h"
 #include "BioFrameCoordConvert.h"
+#include "BioFrameRoundedSpeech.h"
+#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Animation/AnimInstanceProxy.h"
 #include "Animation/AnimNodeBase.h"
 #include "BonePose.h"
@@ -299,6 +302,13 @@ void FBioFrameTongueClearance::FitSpeechHeight(const FBioFrameTongue& Tongue, fl
     Rig.Add(TEXT("CTRL_expressions_tongueDown"), Drop + LowerOpening*FMath::Min(Depress / DropTravel, FloorRoom));
 }
 
+namespace
+{
+    TAutoConsoleVariable<int32> CVarIncisorEdge(
+        TEXT("a.BioFrame.IncisorEdge"), 1,
+        TEXT("Reserve space for the side edges of the calibrated lower incisors during tongue retraction."));
+}
+
 void FBioFrameTongueClearance::SupportLowerIncisors(float Jaw, float Forward, float Lateral, TMap<FName, float>& Rig) const
 {
     if (!bEnabled || LowerIncisorReserveMm <= 0.f)
@@ -314,7 +324,14 @@ void FBioFrameTongueClearance::SupportLowerIncisors(float Jaw, float Forward, fl
     const float Clearance = .45f + 5.91f*Tip + BladeTravelMm*Blade + 14.43f*Press
         - 1.18f*Rig.FindRef(TEXT("CTRL_expressions_tongueIn")) - 1.57f*Rig.FindRef(TEXT("CTRL_expressions_tongueDown"))
         + .55f*Rig.FindRef(TEXT("CTRL_expressions_tongueThin")) - 1.82f*Rig.FindRef(TEXT("CTRL_expressions_tongueThick"));
-    const float Need = LowerIncisorReserveMm - Clearance;
+    // The inward-facing probes miss the nearly sideways crown edges. On this rig,
+    // deep retraction can still catch those edges with positive inner clearance.
+    // Blend an extra margin into the existing blade solve. The roof limit below
+    // stays authoritative and there is no extra lift for a tongue at rest.
+    const float Edge = CVarIncisorEdge.GetValueOnAnyThread() ?
+        BioFrameRoundedSpeech::EdgeMargin(Rig.FindRef(TEXT("CTRL_expressions_tongueIn")),
+            Rig.FindRef(TEXT("CTRL_expressions_tongueThin"))) : 0.f;
+    const float Need = LowerIncisorReserveMm + Edge - Clearance;
     if (Need <= 0.f)
     {
         return;
@@ -332,16 +349,27 @@ void UBioFrameAnimInstance::NativeInitializeAnimation()
     Super::NativeInitializeAnimation();
     PortraitMotion = FBioFramePortraitMotion();
     BoneAngularVelocities.Reset();
+    bUsePortraitEyeSpace = false;
+    EyeSpace = FQuat::Identity;
     RestingEyeRelax = 0.0f;
     RestingLowerLidUp = 0.0f;
     GazeEyeRelaxPerDegree = 0.0f;
     GazeLowerLidUpPerDegree = 0.0f;
-    const USkeletalMeshComponent* MeshComponent = GetSkelMeshComponent();
+    UnbindLipPose();
+    USkeletalMeshComponent* MeshComponent = GetSkelMeshComponent();
     const USkeletalMesh* Mesh = MeshComponent ? MeshComponent->GetSkeletalMeshAsset() : nullptr;
     TongueClearance.Load(Mesh ? Mesh->GetPathName() : FString());
+    if (TongueClearance.bEnabled && MeshComponent && GetWorld() && GetWorld()->IsGameWorld()
+        && MeshComponent->GetBoneIndex(TEXT("FACIAL_C_LipUpper")) != INDEX_NONE
+        && MeshComponent->GetBoneIndex(TEXT("FACIAL_C_LipLower")) != INDEX_NONE)
+    {
+        LipPoseHandle = MeshComponent->RegisterOnBoneTransformsFinalizedDelegate(
+            FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this, &UBioFrameAnimInstance::UpdateOralLight));
+    }
     if (GConfig && Mesh)
     {
         const FString Section = TEXT("BioFrame.PortraitEyes ") + Mesh->GetPathName();
+        GConfig->GetBool(*Section, TEXT("FollowStabilizedHead"), bUsePortraitEyeSpace, GGameIni);
         GConfig->GetFloat(*Section, TEXT("RestingEyeRelax"), RestingEyeRelax, GGameIni);
         GConfig->GetFloat(*Section, TEXT("RestingLowerLidUp"), RestingLowerLidUp, GGameIni);
         GConfig->GetFloat(*Section, TEXT("GazeEyeRelaxPerDegree"), GazeEyeRelaxPerDegree, GGameIni);
@@ -349,6 +377,121 @@ void UBioFrameAnimInstance::NativeInitializeAnimation()
     }
     SanitizedArkitFace.Init(0.0f, FBioFramePacketParser::ExpectedFaceCount);
     EnsureRetargetingTablesLoaded();
+}
+
+namespace
+{
+    TAutoConsoleVariable<int32> CVarPortraitGaze(
+        TEXT("a.BioFrame.PortraitGaze"), 1,
+        TEXT("Transport both eye rays through the rendered head pose on calibrated portraits."));
+    TAutoConsoleVariable<int32> CVarRoundedSpeech(
+        TEXT("a.BioFrame.RoundedSpeech"), 1,
+        TEXT("Balance lower incisor coverage and aperture during rounded speech on calibrated faces."));
+    TAutoConsoleVariable<int32> CVarRoundedLight(
+        TEXT("a.BioFrame.RoundedLight"), 1,
+        TEXT("Use the finalized rounded lip aperture for oral light attenuation."));
+}
+
+void UBioFrameAnimInstance::RestoreOralFalloff()
+{
+    if (UMaterialInstanceDynamic* Material = OralMaterial.Get())
+    {
+        if (FMath::IsNearlyEqual(Material->K2_GetScalarParameterValue(TEXT("OralLightFalloff")), AppliedFalloff))
+        {
+            Material->SetScalarParameterValue(TEXT("OralLightFalloff"), BaseFalloff);
+        }
+    }
+    OralMaterial.Reset();
+}
+
+void UBioFrameAnimInstance::UpdateOralFalloff(USkeletalMeshComponent* Mesh, float Width, float Height)
+{
+    const float Round = FMath::Max(CachedMorphCurves.FindRef(TEXT("mouthPucker")),
+                                   CachedMorphCurves.FindRef(TEXT("mouthFunnel")));
+    if (Round <= .18f || !bRoundedSpeechStage || !bDriveFaceCurves || !CVarRoundedLight.GetValueOnGameThread())
+    {
+        RestoreOralFalloff();
+        return;
+    }
+    static const FName Slot(TEXT("teeth_shader_shader")), Param(TEXT("OralLightFalloff"));
+    // Updating the vector parameters above has already instanced the active material.
+    UMaterialInstanceDynamic* Material = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterialByName(Slot));
+    if (Material != OralMaterial.Get())
+    {
+        RestoreOralFalloff();
+    }
+    if (!Material)
+    {
+        return;
+    }
+
+    // Do not feed last frame's gain back into itself. Respect live artist edits,
+    // including a disabled (zero) material, and release the override at rest.
+    const float Current = Material->K2_GetScalarParameterValue(Param);
+    if (!OralMaterial.IsValid() || !FMath::IsNearlyEqual(Current, AppliedFalloff))
+    {
+        OralMaterial = Material;
+        BaseFalloff = Current;
+    }
+    AppliedFalloff = BioFrameRoundedSpeech::Falloff(BaseFalloff, Round, Width, Height);
+    if (!FMath::IsNearlyEqual(Current, AppliedFalloff))
+    {
+        Material->SetScalarParameterValue(Param, AppliedFalloff);
+    }
+}
+
+void UBioFrameAnimInstance::UnbindLipPose()
+{
+    RestoreOralFalloff();
+    bRoundedSpeechStage = false;
+    if (LipPoseHandle.IsValid())
+    {
+        if (USkeletalMeshComponent* Mesh = GetSkelMeshComponent())
+        {
+            Mesh->UnregisterOnBoneTransformsFinalizedDelegate(LipPoseHandle);
+        }
+        LipPoseHandle.Reset();
+    }
+}
+
+void UBioFrameAnimInstance::NativeUninitializeAnimation()
+{
+    UnbindLipPose();
+    Super::NativeUninitializeAnimation();
+}
+
+void UBioFrameAnimInstance::UpdateOralLight()
+{
+    // The finalized lip joints include RigLogic, pucker and lip projection.
+    // Both positions and shader surface points are in world centimetres.
+    if (USkeletalMeshComponent* Mesh = GetSkelMeshComponent())
+    {
+        static const FName Upper(TEXT("FACIAL_C_LipUpper")), Lower(TEXT("FACIAL_C_LipLower"));
+        static const FName UpperParam(TEXT("OralUpperCenter")), LowerParam(TEXT("OralLowerCenter"));
+        const FVector U = Mesh->GetSocketLocation(Upper), D = Mesh->GetSocketLocation(Lower);
+        Mesh->SetVectorParameterValueOnMaterials(UpperParam, U);
+        Mesh->SetVectorParameterValueOnMaterials(LowerParam, D);
+        // The mouth aperture and mandibular depth must use the same finalized pose.
+        static const FName Left(TEXT("FACIAL_L_LipCorner")), Right(TEXT("FACIAL_R_LipCorner"));
+        static const FName Arch(TEXT("FACIAL_C_TeethLower"));
+        static const FName LeftParam(TEXT("OralLeftCorner")), RightParam(TEXT("OralRightCorner"));
+        static const FName ArchParam(TEXT("OralLowerArch"));
+        if (Mesh->GetBoneIndex(Left) != INDEX_NONE && Mesh->GetBoneIndex(Right) != INDEX_NONE
+            && Mesh->GetBoneIndex(Arch) != INDEX_NONE)
+        {
+            const FVector L = Mesh->GetSocketLocation(Left), R = Mesh->GetSocketLocation(Right);
+            Mesh->SetVectorParameterValueOnMaterials(LeftParam, L);
+            Mesh->SetVectorParameterValueOnMaterials(RightParam, R);
+            Mesh->SetVectorParameterValueOnMaterials(ArchParam, Mesh->GetSocketLocation(Arch));
+            const FTransform& Frame = Mesh->GetComponentTransform();
+            UpdateOralFalloff(Mesh, static_cast<float>(Frame.InverseTransformVector(L - R).Size()),
+                static_cast<float>(Frame.InverseTransformVector(U - D).Size()));
+        }
+        else
+        {
+            RestoreOralFalloff();
+        }
+    }
 }
 
 void UBioFrameAnimInstance::ConstrainTongueAndBilabial(
@@ -384,6 +527,43 @@ void UBioFrameAnimInstance::ConstrainTongueAndBilabial(
     }
 }
 
+FQuat UBioFrameAnimInstance::PortraitEyeSpace() const
+{
+    if (!bUsePortraitEyeSpace || bDriveBodyBones || !bDriveFaceCurves || !bPortraitBodyStabilization
+        || !IsInGameThread() || !CVarPortraitGaze.GetValueOnGameThread())
+    {
+        return FQuat::Identity;
+    }
+    // Only the calibrated child face copies this pose. A detached face,
+    // standalone skeleton or stream without a head keeps its own directions.
+    const USkeletalMeshComponent* Face = GetSkelMeshComponent();
+    const USkeletalMeshComponent* Body = Face ? Cast<USkeletalMeshComponent>(Face->GetAttachParent()) : nullptr;
+    const UBioFrameAnimInstance* Driver = Body ? Cast<UBioFrameAnimInstance>(Body->GetAnimInstance()) : nullptr;
+    const USkeletalMesh* Mesh = Body ? Body->GetSkeletalMeshAsset() : nullptr;
+    const FQuat* Input = LatestL1BodyGltf.Find(TEXT("Head"));
+    if (!Mesh || !Input || !Driver || !Driver->bDriveBodyBones || !Driver->bPortraitBodyStabilization)
+    {
+        return FQuat::Identity;
+    }
+    const FReferenceSkeleton& Skeleton = Mesh->GetRefSkeleton();
+    static const FName Head(TEXT("head"));
+    const int32 Bone = Skeleton.FindBoneIndex(Head);
+    if (Bone == INDEX_NONE || !Body->GetComponentSpaceTransforms().IsValidIndex(Bone))
+    {
+        return FQuat::Identity;
+    }
+    const TArray<FTransform>& Bind = Skeleton.GetRefBonePose();
+    FQuat Rest = FQuat::Identity;
+    for (int32 Index = Bone; Index != INDEX_NONE; Index = Skeleton.GetParentIndex(Index))
+    {
+        Rest = Bind[Index].GetRotation() * Rest;
+    }
+    const FQuat* Neutral = Driver->NeutralPoseGltf.Find(TEXT("Head"));
+    const FQuat Delta = FBioFrameCoordConvert::ComputeNeutralDeltaGltf(*Input, Neutral ? *Neutral : FQuat::Identity);
+    return FBioFramePortraitMotion::EyeSpaceDelta(Delta, Rest.GetNormalized(),
+        Body->GetComponentSpaceTransforms()[Bone].GetRotation(), Driver->bMeshFacesPlusY);
+}
+
 void UBioFrameAnimInstance::ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutBoneLocalRots, TMap<FName, float>& OutMorphCurves) const
 {
     OutBoneLocalRots.Reset();
@@ -407,8 +587,20 @@ void UBioFrameAnimInstance::ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutB
             OutMorphCurves.Add(TEXT("eyeBlinkLeft"), BlinkL);
             OutMorphCurves.Add(TEXT("eyeBlinkRight"), BlinkR);
 
-            const float SquintL = FMath::Clamp(FMath::Max((SanitizedArkitFace.IsValidIndex(18) ? SanitizedArkitFace[18] : 0.0f) * 0.55f, L3Organs.LowerLidL * 0.35f), 0.0f, 0.65f);
-            const float SquintR = FMath::Clamp(FMath::Max((SanitizedArkitFace.IsValidIndex(19) ? SanitizedArkitFace[19] : 0.0f) * 0.55f, L3Organs.LowerLidR * 0.35f), 0.0f, 0.65f);
+            // Cheek lift supports the lower lid. Avoid narrowing a widening or closing eye twice.
+            auto Squint = [&](int32 Side, float Blink, float Lower)
+            {
+                if (!SanitizedArkitFace.IsValidIndex(20 + Side))
+                {
+                    return FMath::Clamp(Lower * .35f, 0.f, .65f);
+                }
+                const float Cheek = SanitizedArkitFace[6 + Side];
+                const float Room = (1.f - Blink) * (1.f - SanitizedArkitFace[20 + Side]);
+                const float Active = Room * (.74f * SanitizedArkitFace[18 + Side] + .21f * Cheek);
+                return FMath::Clamp(FMath::Max(Active, Lower * .35f), 0.f, .65f);
+            };
+            const float SquintL = Squint(0, BlinkL, L3Organs.LowerLidL);
+            const float SquintR = Squint(1, BlinkR, L3Organs.LowerLidR);
             OutMorphCurves.Add(TEXT("eyeSquintLeft"), SquintL);
             OutMorphCurves.Add(TEXT("eyeSquintRight"), SquintR);
         }
@@ -438,8 +630,8 @@ void UBioFrameAnimInstance::ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutB
             }
             return PitchDeg;
         };
-        const float LeftPitchDeg = ApplyEyeGazeCurves(L3Organs.LeftEyeDir, true);
-        const float RightPitchDeg = ApplyEyeGazeCurves(L3Organs.RightEyeDir, false);
+        const float LeftPitchDeg = ApplyEyeGazeCurves(EyeSpace.RotateVector(L3Organs.LeftEyeDir), true);
+        const float RightPitchDeg = ApplyEyeGazeCurves(EyeSpace.RotateVector(L3Organs.RightEyeDir), false);
 
         // Pupil dilation morphs (DetailedActor supports pupilDilateLeft/Right in [0, 1])
         const float PupilDilate = FMath::Clamp((L3Organs.PupilMm - 2.2f) / 3.4f, 0.0f, 1.0f);
@@ -483,7 +675,13 @@ void UBioFrameAnimInstance::ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutB
                     float& RelaxCurve = RigCurves.FindOrAdd(Relax);
                     RelaxCurve = FMath::Lerp(RelaxCurve, 1.0f, Weight * FMath::Clamp(RestingEyeRelax + Pitch * GazeEyeRelaxPerDegree, 0.0f, 1.0f));
                     float& LowerCurve = RigCurves.FindOrAdd(LowerUp);
-                    LowerCurve = FMath::Lerp(LowerCurve, 1.0f, Weight * FMath::Clamp(RestingLowerLidUp + Pitch * GazeLowerLidUpPerDegree, 0.0f, 1.0f));
+                    // The pose map only sends eyeSquint to the inner canthus. Let the lower
+                    // lid follow the recruited cheek, with full priority for blinks and widening.
+                    const bool bLeft = Blink == TEXT("eyeBlinkLeft");
+                    const float Effort = OutMorphCurves.FindRef(bLeft ? TEXT("eyeSquintLeft") : TEXT("eyeSquintRight"));
+                    const float Support = .42f * FMath::Max(0.f, Effort - .055f);
+                    LowerCurve = FMath::Lerp(LowerCurve, 1.0f, Weight *
+                        FMath::Clamp(RestingLowerLidUp + Pitch * GazeLowerLidUpPerDegree + Support, 0.0f, 1.0f));
                 };
                 FitRestingLid(LeftPitchDeg, TEXT("eyeBlinkLeft"), TEXT("eyeWideLeft"), TEXT("CTRL_expressions_eyeRelaxL"), TEXT("CTRL_expressions_eyeLowerLidUpL"));
                 FitRestingLid(RightPitchDeg, TEXT("eyeBlinkRight"), TEXT("eyeWideRight"), TEXT("CTRL_expressions_eyeRelaxR"), TEXT("CTRL_expressions_eyeLowerLidUpR"));
@@ -494,6 +692,13 @@ void UBioFrameAnimInstance::ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutB
             const float CloseRaw = OutMorphCurves.FindRef(TEXT("mouthClose"));
             const float RoundRaw = FMath::Max(OutMorphCurves.FindRef(TEXT("mouthFunnel")), OutMorphCurves.FindRef(TEXT("mouthPucker")));
             const float LateralDamp = 1.0f - 0.68f * FMath::Clamp(RoundRaw, 0.0f, 1.0f);
+            // The portrait map transfers 16% of mouthUpperUp. Restore excursion only in
+            // open vowels. Leave contact, pressure and round/pursed vowels to the oral solver.
+            const float LipPress = FMath::Max(OutMorphCurves.FindRef(TEXT("mouthPressLeft")),
+                                              OutMorphCurves.FindRef(TEXT("mouthPressRight")));
+            const float OpenRoom = FMath::SmoothStep(.055f, .22f, JawRaw - CloseRaw) *
+                (1.f - FMath::SmoothStep(.02f, .26f, FMath::Max(BilabialSeal, LipPress))) *
+                (1.f - FMath::SmoothStep(.08f, .50f, RoundRaw));
             for (const TCHAR* LatName : {
                 TEXT("CTRL_expressions_mouthStretchL"),
                 TEXT("CTRL_expressions_mouthStretchR"),
@@ -504,7 +709,17 @@ void UBioFrameAnimInstance::ComputeCurrentPoseAndCurves(TMap<FName, FQuat>& OutB
             {
                 if (float* ValPtr = RigCurves.Find(LatName))
                 {
-                    *ValPtr *= LateralDamp;
+                    // Vertical lift is less constrained by a rounded vowel than horizontal stretch.
+                    const bool bLift = FCString::Strstr(LatName, TEXT("UpperLipRaise")) != nullptr;
+                    if (bLift)
+                    {
+                        *ValPtr *= 1.f - .34f * RoundRaw;
+                        *ValPtr += OpenRoom * FMath::Clamp(1.45f * *ValPtr, 0.f, .135f);
+                    }
+                    else
+                    {
+                        *ValPtr *= LateralDamp;
+                    }
                 }
             }
 
@@ -744,8 +959,10 @@ void UBioFrameAnimInstance::StepSmoothing(float DeltaSeconds, bool bAdvanceBody)
 {
     const float Dt = FMath::Clamp(DeltaSeconds, 1.0f / 240.0f, 0.1f);
     const float BoneAlpha = 1.0f - FMath::Exp(-Dt * 13.0f);
-    const float CurveAlpha = 1.0f - FMath::Exp(-Dt * 20.0f);
-    const float BlinkAlpha = 1.0f - FMath::Exp(-Dt * 38.0f);
+    // Portrait curves advance only on the animation clock, including during packet bursts.
+    const bool bPortrait = bPortraitBodyStabilization || MetaHumanRigLogicPoseMap.Num() > 0;
+    const float CurveAlpha = 1.0f - FMath::Exp(-Dt * (bPortrait ? 40.f : 20.f));
+    const float BlinkAlpha = 1.0f - FMath::Exp(-Dt * (bPortrait ? 76.f : 38.f));
 
     if (TargetBoneLocalRots.Num() == 0)
     {
@@ -829,9 +1046,15 @@ void UBioFrameAnimInstance::ApplyBioFramePacket(const FBioFramePacket& Packet)
     ConstrainTongueAndBilabial(Tongue4Dof, BilabialSeal, JawOpen, MouthClose);
     SanitizedArkitFace[24] = JawOpen;
     SanitizedArkitFace[26] = MouthClose;
-    EffectiveJawOpen = JawOpen;
-    EffectiveMouthClose = MouthClose;
+    bRoundedSpeechStage = Packet.Clock.Stage == EBioFrameStage::Speaking;
+    if (bDriveFaceCurves && LipPoseHandle.IsValid() && CVarRoundedSpeech.GetValueOnGameThread())
+    {
+        BioFrameRoundedSpeech::Shape(SanitizedArkitFace, L3Organs, Packet.Clock.Stage);
+    }
+    EffectiveJawOpen = SanitizedArkitFace[24];
+    EffectiveMouthClose = SanitizedArkitFace[26];
 
+    EyeSpace = PortraitEyeSpace();
     ComputeCurrentPoseAndCurves(TargetBoneLocalRots, TargetMorphCurves);
     if (bWasFirstPacket)
     {
@@ -842,7 +1065,10 @@ void UBioFrameAnimInstance::ApplyBioFramePacket(const FBioFramePacket& Packet)
     {
         // The portrait bones integrate velocity on the animation clock. The bridge can
         // deliver the same packet on several ticks, or several packets between ticks.
-        StepSmoothing(1.0f / 60.0f, !bPortraitBodyStabilization);
+        if (!bPortraitBodyStabilization && MetaHumanRigLogicPoseMap.IsEmpty())
+        {
+            StepSmoothing(1.f / 60.f);
+        }
     }
 
     // Belt-and-suspenders direct morph target update so glTF Interchange morphs (aliased via DetailedActorMorphMap.json) always deform immediately
@@ -889,8 +1115,13 @@ void UBioFrameAnimInstance::ApplyBioFramePacket(const FBioFramePacket& Packet)
             UKismetMaterialLibrary::SetScalarParameterValue(World, AffectMpc, TEXT("TearWetness"), L0Affect.TearWetness);
 
             const float WrinkleBrowDown = FMath::Clamp(FMath::Max(SanitizedArkitFace[0], SanitizedArkitFace[1]), 0.0f, 1.0f);
-            const float WrinkleBrowInnerUp = FMath::Clamp(SanitizedArkitFace[2], 0.0f, 1.0f);
-            const float WrinkleCheekSquint = FMath::Clamp(FMath::Max(SanitizedArkitFace[6], SanitizedArkitFace[7]), 0.0f, 1.0f);
+            // Include local compression from outer-brow lift and lid/cheek co-activation.
+            const float OuterLift = .5f * (SanitizedArkitFace[3] + SanitizedArkitFace[4]);
+            const float WrinkleBrowInnerUp = FMath::Clamp(SanitizedArkitFace[2] +
+                .32f * OuterLift * (1.f - SanitizedArkitFace[2]), 0.f, 1.f);
+            const float Cheek = FMath::Max(SanitizedArkitFace[6], SanitizedArkitFace[7]);
+            const float Squint = FMath::Max(SanitizedArkitFace[18], SanitizedArkitFace[19]);
+            const float WrinkleCheekSquint = FMath::Clamp(Cheek + .3f * Squint * (1.f - Cheek), 0.f, 1.f);
             const float WrinkleMouthSmile = FMath::Clamp(FMath::Max(SanitizedArkitFace[43], SanitizedArkitFace[44]), 0.0f, 1.0f);
             const float WrinkleNoseSneer = FMath::Clamp(FMath::Max(SanitizedArkitFace[49], SanitizedArkitFace[50]), 0.0f, 1.0f);
             UKismetMaterialLibrary::SetScalarParameterValue(World, AffectMpc, TEXT("WrinkleBrowDown"), WrinkleBrowDown);
@@ -913,8 +1144,8 @@ void UBioFrameAnimInstance::ApplyBioFramePacket(const FBioFramePacket& Packet)
             UKismetMaterialLibrary::SetScalarParameterValue(World, OcularMpc, TEXT("MeniscusWetness"), FMath::Clamp(L3Organs.TearFilm * 0.65f + L0Affect.TearWetness * 0.35f, 0.0f, 1.0f));
             UKismetMaterialLibrary::SetScalarParameterValue(World, OcularMpc, TEXT("Closure"), Closure);
             UKismetMaterialLibrary::SetScalarParameterValue(World, OcularMpc, TEXT("ScleraVasodilation"), ScleraVasodilation);
-            const FVector GazeDirLUe = FBioFrameCoordConvert::GltfDirToUe5(L3Organs.LeftEyeDir);
-            const FVector GazeDirRUe = FBioFrameCoordConvert::GltfDirToUe5(L3Organs.RightEyeDir);
+            const FVector GazeDirLUe = FBioFrameCoordConvert::GltfDirToUe5(EyeSpace.RotateVector(L3Organs.LeftEyeDir));
+            const FVector GazeDirRUe = FBioFrameCoordConvert::GltfDirToUe5(EyeSpace.RotateVector(L3Organs.RightEyeDir));
             UKismetMaterialLibrary::SetVectorParameterValue(World, OcularMpc, TEXT("GazeDirL"), FLinearColor(GazeDirLUe.X, GazeDirLUe.Y, GazeDirLUe.Z, 1.0f));
             UKismetMaterialLibrary::SetVectorParameterValue(World, OcularMpc, TEXT("GazeDirR"), FLinearColor(GazeDirRUe.X, GazeDirRUe.Y, GazeDirRUe.Z, 1.0f));
         }
@@ -928,6 +1159,17 @@ void UBioFrameAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     // If bridge actor pushes packets, advance smooth interpolation toward latest target every render frame.
     if (bHasPacket)
     {
+        // During a held packet the body can still be settling. Refresh from
+        // the original rays, without feeding a prior correction back into them.
+        if (bUsePortraitEyeSpace)
+        {
+            const FQuat Current = PortraitEyeSpace();
+            if (!Current.Equals(EyeSpace, 1.e-6))
+            {
+                EyeSpace = Current;
+                ComputeCurrentPoseAndCurves(TargetBoneLocalRots, TargetMorphCurves);
+            }
+        }
         StepSmoothing(DeltaSeconds);
         return;
     }

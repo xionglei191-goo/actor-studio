@@ -52,6 +52,7 @@ _ORAL_DISPLAY = np.array([
 class SpeakingExpression:
     """Supply missing cues, retain asymmetry, and let the oral driver own consonants."""
     def __init__(self, affect, *, prepared=False):
+        self.curve = None
         self.recruitment = np.zeros(len(_RISE))
         self.oral_level = np.zeros(4)
         self.corner_tension = 0.
@@ -95,6 +96,8 @@ class SpeakingExpression:
         levels = np.empty((len(activity), 4))
         tension = np.empty(len(activity))
         for i, voiced in enumerate(activity):
+            if self.curve is not None:
+                self.set_affect(self.curve[i])
             # The vowel gesture supplies the fast opening and closing movement.
             self.oral_level += (self.oral_target - self.oral_level) * np.where(
                 self.oral_target > self.oral_level, .18, .12)
@@ -110,12 +113,28 @@ class SpeakingExpression:
         self._compose(face, (_PREPARED_LEVEL * self.targets)[None])
         return face[0]
 
+    def silent_response(self, affect, *, preparing=False):
+        """The same portrait calibration while hearing a cue or formulating an answer."""
+        from runtime.speaking_intent import affect_arousal
+        from runtime.speaking_smile import SpeakingSmile
+
+        face = self.anticipate(np.zeros(len(FACE)))
+        SpeakingSmile.prepare_listener(face, self.warmth, affect_arousal(affect), affect[11],
+                                       recruitment=_PREPARED_LEVEL if preparing else .5)
+        return face
+
     def apply(self, face, windows, corner_room=None, release_room=None):
         audio = windows.reshape(-1, len(OFFSETS), AUDIO_DIM)
         sound = audio[:, CENTER_POS, 64]
         levels = np.empty((len(face), len(self.targets)))
         brow_levels = np.empty((len(face), 3))
+        allowances = np.empty(len(face))
+        postures = np.empty((len(face), len(self.mouth_rest)))
         for i, energy in enumerate(sound):
+            if self.curve is not None:
+                self.set_affect(self.curve[i])
+            allowances[i] = self.corner_allowance
+            postures[i] = self.mouth_rest
             drive = .25 + .75 * float(np.clip((energy + .9) / 1.65, 0., 1.))
             delta = self.targets * drive - self.recruitment
             self.recruitment += delta * np.where(delta > 0., _RISE, _FALL)
@@ -131,7 +150,7 @@ class SpeakingExpression:
             engaging = brow_delta * self.brow_target > 0.
             self.brow_level += brow_delta * np.where(engaging, _RISE[:3], _FALL[:3])
             brow_levels[i] = self.brow_level
-        self._compose(face, levels)
+        self._compose(face, levels, allowances)
         # Move the bilateral component only. The actor's left-right difference
         # and the remaining travel at each side constrain the shared adjustment.
         for slots, amount in zip(_CUES[:3], brow_levels.T):
@@ -147,13 +166,15 @@ class SpeakingExpression:
             release_room = release_room * (distance / (future.shape[1]-1))
         quiet = self.pause.apply(face, active, corner_room, release_room)
         if release_room is not None and np.any(quiet):
-            release_mouth(face, face, self.mouth_rest, quiet, room=release_room)
+            release_mouth(face, face, postures, quiet, room=release_room)
 
-    def _compose(self, face, levels):
+    def _compose(self, face, levels, allowances=None):
+        if allowances is None:
+            allowances = self.corner_allowance
         if np.any(levels[:, -1]):
             # Release shared smile tension before recruiting any independent cheek lift.
             removal = np.minimum(1., 1.9 * np.sqrt(levels[:, -1]))
-            for slots, weight, allowance in ((_SMILE, 1., self.corner_allowance), (_CHEEK, .67, 0.)):
+            for slots, weight, allowance in ((_SMILE, 1., allowances), (_CHEEK, .67, 0.)):
                 base = face[:, slots]
                 shared = np.maximum(0., base.min(axis=1) - allowance)
                 face[:, slots] = base - (weight * removal * shared)[:, None]

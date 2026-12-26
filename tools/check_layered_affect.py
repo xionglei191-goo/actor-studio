@@ -38,6 +38,19 @@ class Recording:
             yield self.pcm[offset:offset + 4800], self.rate
 
 
+class PCM(Recording):
+    """Play a local reference through the same 24 kHz motion interface as the voice."""
+    def __init__(self, path):
+        import math
+        import soundfile as sf
+        from scipy.signal import resample_poly
+
+        data, rate = sf.read(path, dtype="float32", always_2d=True)
+        divisor = math.gcd(rate, 24000)
+        self.pcm = resample_poly(data.mean(1), 24000 // divisor, rate // divisor).astype("f")
+        self.rate = 24000
+
+
 def take(model, text, target):
     broadcaster = BioFrameBroadcaster(fps=60, udp_enabled=False)
     packets = []

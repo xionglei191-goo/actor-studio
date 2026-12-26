@@ -33,26 +33,40 @@ function pauseObserver(){
   }
 }
 onmessage=({data})=>{
-  if(data.stop){socket?.close();return}
+  if(data.stop){
+    if(socket){
+      socket.onopen=socket.onmessage=socket.onerror=null
+      socket.onclose=()=>self.close()
+      socket.close(1000,'interrupted')
+    }else self.close()
+    return
+  }
   if(data.timing&&!data.request){timing=data.timing;return}
   if(data.playbackFinished){finishPlayback?.();return}
   const speaker=data.speaker
   const synchronized=data.request.playback_clock==='browser-audio'
   const estimatedSeconds=synchronized?Array.from(data.request.text).length*.30+.6:0
+  const automatic=synchronized&&data.request.auto_reply===true
+  const shortReply=automatic&&estimatedSeconds<=7.2
   const observePauses=pauseObserver()
   let durationLimit=0
   timing=data.timing
   let rateHz=24000,reportedEnd=false
   let expectedFrame=0,expectedSample=0,ended=false,firstArrival=null,bufferDebtMs=0,adaptiveBuffer=1.30
   const arrivals=[]
+  let slowPair=0
   socket=new WebSocket(data.url)
   if(synchronized){
+    // The short-lived synthesis slowdown must not reclassify a 30 Hz stage.
+    const beforeRequest=timing?.stageLeadMs??0
     const report=clock=>{
       if(socket.readyState!==WebSocket.OPEN||reportedEnd)return
       const sent=performance.now(),now=performance.timeOrigin+sent
       const deviceTime=timing.audioEpoch+1000*clock.renderTime
       const lead=clock.moving?timing.videoLeadMs+(now-deviceTime):0
       socket.send(JSON.stringify({type:'playout',sample:clock.sample,buffered:expectedSample,rate:rateHz,
+        synthesis_lead_ms:timing.synthesisLeadMs??0,
+        stage_lead_ms:Math.min(beforeRequest,timing.stageLeadMs??0),
         moving:clock.moving,finished:clock.finished,sent_ms:sent,lead_ms:Math.max(-1200,Math.min(1200,lead))}))
       reportedEnd=clock.finished
     }
@@ -84,13 +98,29 @@ onmessage=({data})=>{
         const arrival=performance.now()
         firstArrival??=arrival
         const elapsed=arrival-firstArrival
-        bufferDebtMs=Math.max(bufferDebtMs,elapsed-sample*1000/rate)
-        arrivals.push([Math.round(elapsed),sample,samples])
+        // The first packet may be shorter because the articulation model
+        // retains a lookahead. Its samples were already here when timing
+        // began. Measure only PCM delivered since then, including this chunk.
+        const delivered=arrivals.length?expectedSample-arrivals[0][1]:0
+        bufferDebtMs=Math.max(bufferDebtMs,elapsed-delivered*1000/rate)
+        arrivals.push([Math.round(elapsed),samples])
         if(sample){
-          const generationRatio=elapsed/(sample*1000/rate)
+          const generationRatio=elapsed/(delivered*1000/rate)
           const debtSec=bufferDebtMs/1000
           if(generationRatio<.57&&debtSec<.15){
             startBuffer=.38
+          }else if(shortReply&&arrivals.length>=3&&generationRatio<=1&&debtSec<.10&&!measuredPauses){
+            // Two full delivery intervals give a usable pace. Keep enough audio
+            // for the longest interval plus jitter. The worklet still grants
+            // the same 360 ms of visual lead before consuming the first sample.
+            const recent=arrivals.slice(-4)
+            const longest=Math.max(...recent.slice(1).map(([t],i)=>(t-recent[i][0])/1000))
+            // Early packets can be fast even when the tail falls behind.
+            // Budget a 20% slowdown on the remaining estimate and one
+            // late delivery, spending half the worklet lead on that reserve.
+            const remaining=Math.max(0,estimatedSeconds-expectedSample/rate)
+            const reserve=longest+.20*remaining-.18
+            startBuffer=Math.min(adaptiveBuffer,Math.max(.78,longest+.36+debtSec,reserve))
           }else if(generationRatio>1.03||debtSec>.20){
             const scaled=1.40+Math.max(Math.max(0,generationRatio-1.0)*1.8,Math.max(0,debtSec)*1.4)
             adaptiveBuffer=Math.min(2.40,Math.max(adaptiveBuffer,1.40,scaled))
@@ -107,10 +137,10 @@ onmessage=({data})=>{
             const recent=[]
             let deliveryReserve=.48
             for(let i=Math.max(1,arrivals.length-5);i<arrivals.length;i++){
-              const [lastTime,lastSample]=arrivals[i-1], [time,sampleIndex]=arrivals[i]
-              if(sampleIndex>lastSample){
+              const [lastTime]=arrivals[i-1], [time,deliveredSamples]=arrivals[i]
+              if(deliveredSamples){
                 const interval=(time-lastTime)/1000
-                recent.push(interval*rate/(sampleIndex-lastSample))
+                recent.push(interval*rate/deliveredSamples)
                 // Playback consumes one second of queued audio per second between deliveries.
                 deliveryReserve=Math.max(deliveryReserve,interval)
               }
@@ -118,13 +148,43 @@ onmessage=({data})=>{
             recent.sort((a,b)=>a-b)
             const upperQuartile=recent.length>=3?recent[Math.floor(.75*(recent.length-1))]:generationRatio
             const pace=generationRatio+Math.max(0,upperQuartile-generationRatio)/3
-            const expectedDuration=measuredPauses?durationLimit:estimatedSeconds
+            // Short utterances can still contain substantial pauses. When the
+            // provider falls behind, reserve extra time instead of extrapolating
+            // from the number of characters alone.
+            const stretched=shortReply&&generationRatio>1.15&&durationLimit>estimatedSeconds
+            const expectedDuration=measuredPauses?durationLimit:
+              stretched?Math.min(durationLimit,estimatedSeconds*1.5):estimatedSeconds
             const mayRunLong=durationLimit>estimatedSeconds
             const reserve=expectedDuration*(1-1/pace)+(mayRunLong?deliveryReserve:.48)
             // When the voice advertises a longer possible reading, keep the current packet
             // in reserve across a late or partial delivery. Other voices use the text estimate.
             const covered=mayRunLong?sample:expectedSample
             hold=covered/rate<reserve
+            // During moderately slow automatic replies, count the PCM in hand.
+            // The worklet already waits 360 ms before consuming any of it.
+            // Spend at most half of that lead, retaining the rest for jitter.
+            // Long gaps, slow synthesis and manual readings keep the full reserve.
+            if(shortReply&&mayRunLong&&!measuredPauses&&arrivals.length>=5&&pace<=1.60&&deliveryReserve<=.80){
+              const needed=reserve-.18
+              startBuffer=Math.min(adaptiveBuffer,Math.max(1.60,needed))
+              hold=expectedSample/rate<needed
+            }
+          }
+          // The local aligner works in pairs. Measure delivered audio, not
+          // packet counts, and keep the worst pair through a quick catch-up.
+          // For a long line or a pair over 15% behind real time, budget
+          // another 25% slowdown and one pair of jitter. This guard only
+          // adds to the existing buffer and never delays a completed line.
+          if(automatic&&arrivals.length>=3){
+            const i=arrivals.length-1
+            const span=(samples+arrivals[i-1][1])/rate
+            const delay=(elapsed-arrivals[i-2][0])/1000
+            slowPair=Math.max(slowPair,delay/span)
+            if(!shortReply||slowPair>1.15){
+              const pace=1.25*Math.max(generationRatio,slowPair)
+              const needed=Math.max(0,estimatedSeconds-expectedSample/rate)*Math.max(0,pace-1)+slowPair*span
+              hold ||= expectedSample/rate<needed
+            }
           }
         }
       }

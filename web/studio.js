@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import {initReactions,reactionClock,reactionDisconnected,stopReaction} from './reaction-replay.js'
-import {audioOutputEpoch,audibleSeconds,observeStageDelay} from './speech-playout.js'
+import {initReactions,reactionClock,reactionDisconnected,stopReaction,sessionOptions,resetSession} from './reaction-replay.js'
+import {audioOutputEpoch,audibleSeconds,observeStageTiming} from './speech-playout.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
@@ -13,7 +13,12 @@ import {createLidSheetCandidate} from './ocular/lid-sheet-v5.js'
 const el=id=>document.getElementById(id)
 const stage=el('stage')
 let canvas=el('canvas')
-const stageDelay=observeStageDelay(el('ps2-video'))
+const stageTiming=observeStageTiming(el('ps2-video'))
+function playoutTiming(audioEpoch){
+  const {videoLeadMs,synthesisLeadMs,stageLeadMs}=stageTiming()
+  const realtime=renderMode==='ue5-ps2'
+  return {audioEpoch,videoLeadMs,synthesisLeadMs:realtime?synthesisLeadMs:0,stageLeadMs:realtime?stageLeadMs:0}
+}
 const scene=new THREE.Scene()
 let renderer=null,backdrop=null,localRendererName=null,dirty=true
 const hemisphere=new THREE.HemisphereLight(0xffefe1,0xb4c5df,2.2);scene.add(hemisphere)
@@ -414,16 +419,26 @@ function displayTime(seconds){
   const m=Math.floor(seconds/60),s=(seconds%60).toFixed(1).padStart(4,'0')
   el('clock').textContent=String(m).padStart(2,'0')+':'+s
 }
-function stop(message='已停止',playedOut=false){
-  stopReaction()
+let autoReplyId=null
+function stop(message='已停止',playedOut=false,keepMic=false){
+  autoReplyId=null
+  if(!keepMic)stopReaction()
   take++
   if(live){
     clearTimeout(live.finishTimer)
     if(live.worker){
       if(playedOut)live.worker.postMessage({playbackFinished:true})
-      else live.worker.terminate()
+      else{
+        const worker=live.worker
+        worker.postMessage({stop:true})
+        setTimeout(()=>worker.terminate(),1000)
+      }
     }
-    if(live.node){live.node.port.onmessage=null;live.node.disconnect()}
+    if(live.node){
+      live.node.port.onmessage=null
+      if(!playedOut)live.node.port.postMessage({stop:true})
+      live.node.disconnect()
+    }
   }
   live=null;stats.state='idle';el('play').disabled=false;el('stop').disabled=true
   calibration.fill(0);el('detail-blink').value=0;el('detail-jaw').value=0
@@ -435,22 +450,26 @@ function stop(message='已停止',playedOut=false){
   el('status').textContent=message;pose(null)
 }
 function problem(err){stop('表演中断');el('feedback').textContent=err.message||String(err)}
-async function play(){
+async function prepareOutput(){
+  if(!audioContext)audioContext=new AudioContext()
+  audioModule??=audioContext.audioWorklet.addModule('/web/audio-worklet.js?v=20261220-clock').catch(err=>{audioModule=null;throw err})
+  await Promise.all([audioModule,audioContext.resume()])
+}
+async function play(reply=null,played=null){
   if(!meta)return
-  if(!el('line').value.trim()){el('line').focus();return}
-  stop();const id=take,start=performance.now()
+  if(!reply&&!el('line').value.trim()){el('line').focus();return}
+  stop('已停止',false,!!reply)
+  autoReplyId=reply?.utterance_id??null
+  const id=take,start=performance.now()
   el('feedback').textContent='';el('stop').disabled=false;el('play').disabled=true
   el('status').textContent='正在合成语音'
   displayTime(0);el('progress').value=0
   Object.assign(stats,{state:'starting',frames:0,painted:0,samples:0,seconds:0,underruns:0,firstAudioMs:null,stream:null,gaps:[]})
-  if(!audioContext)audioContext=new AudioContext()
-  audioModule??=audioContext.audioWorklet.addModule('/web/audio-worklet.js?v=av-sync-20261128').catch(err=>{audioModule=null;throw err})
-  await audioModule
-  await audioContext.resume()
+  await prepareOutput()
   if(id!==take)return
   const node=new AudioWorkletNode(audioContext,'speech-clock',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1],processorOptions:{synchronized:true}})
   node.connect(audioContext.destination)
-  const run=live={node,utterance:crypto.randomUUID(),worker:null,frames:[],faces60:[],tongues:[],tongues60:[],bioframes:[],clock:0,samples:0,rate:24000,ended:false,history:[],nextTiming:0}
+  const run=live={node,utterance:autoReplyId??crypto.randomUUID(),worker:null,frames:[],faces60:[],tongues:[],tongues60:[],bioframes:[],clock:0,samples:0,rate:24000,ended:false,history:[],nextTiming:0}
   el('detail-blink').disabled=true;el('detail-jaw').disabled=true
   el('detail-gaze-x').disabled=true;el('detail-gaze-y').disabled=true;el('detail-pupil').disabled=true
   node.port.onmessage=({data})=>{
@@ -465,7 +484,8 @@ async function play(){
       run.finishTimer=setTimeout(()=>{
         if(id!==take)return
         displayTime(data.seconds);el('progress').value=1
-        const ms=stats.firstAudioMs;stop('播放完成',true);stats.state='done'
+        const ms=stats.firstAudioMs;stop('播放完成',true,!!reply);stats.state='done'
+        played?.()
         el('feedback').textContent='播放 '+data.seconds.toFixed(1)+' 秒'+(ms===null?'':' · 首次出声 '+(ms/1000).toFixed(2)+' 秒')
       },Math.max(0,untilAudible))
     }
@@ -475,7 +495,14 @@ async function play(){
     if(p.type==='error'){problem(Error(p.message));return}
     if(p.type==='plan'&&p.plan){
       run.plan=p.plan;stats.plan=p.plan
-      if(p.plan.objective)el('feedback').textContent='行动目标：'+p.plan.objective
+      if(p.plan.affect_keys?.length>1){
+        const choices=Object.values(meta.primary_affects)
+        const labels=p.plan.affect_keys.map(([,a])=>{
+          const peak=Math.max(...a.slice(0,8)), i=a.indexOf(peak)
+          return peak===0?'中性':choices.find(c=>c.affect[i]>0)?.label??'过渡'
+        })
+        el('feedback').textContent=labels.filter((v,i)=>v!==labels[i-1]).join(' → ')
+      }else if(p.plan.objective)el('feedback').textContent='行动目标 · '+p.plan.objective
       return
     }
     if(p.type==='chunk'){
@@ -512,7 +539,7 @@ async function play(){
   }
   const channel=new MessageChannel()
   node.port.postMessage({streamPort:channel.port1},[channel.port1])
-  const worker=run.worker=new Worker('/web/speech-worker.js?v=20261129-contact')
+  const worker=run.worker=new Worker('/web/speech-worker.js?v=20261220-clock')
   worker.onmessage=e=>onPacket(e.data)
   worker.onerror=()=>{if(id===take)problem(Error('语音接收线程发生异常'))}
   const style=el('expression-style').value
@@ -520,8 +547,15 @@ async function play(){
   // Unreal receives the same performance on its audio-clocked BioFrame stream.
   const mirrorFrames=renderMode==='threejs'||!bioframeStats.connected
   worker.postMessage({speaker:channel.port2,url:(location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/perform',
-    timing:{audioEpoch:audioOutputEpoch(audioContext),videoLeadMs:stageDelay()},
-    request:{...(choice ? {affect:choice.affect} : {expression_style:style}),text:el('line').value,history:el('history').value,model:el('model').value,seed:Number(el('seed').value),utterance_id:run.utterance,include_bioframe:mirrorFrames,playback_clock:'browser-audio'}},[channel.port2])
+    timing:playoutTiming(audioOutputEpoch(audioContext)),
+    request:{...(choice ? {affect:choice.affect} : {expression_style:style}),
+      ...(reply?.session??sessionOptions()),
+      ...(reply?{auto_reply:true}:{}),
+      expression_profile:reply?'coordinated':meta.continuous_expression && el('continuous-expression').checked
+        ? (el('coordinated-expression').checked?'coordinated':'continuous') : 'classic',
+      expressivity:el('expressivity').value,text:reply?.text??el('line').value,history:reply?.history??el('history').value,
+      model:el('model').value,seed:reply?.seed??Number(el('seed').value),utterance_id:run.utterance,
+      include_bioframe:mirrorFrames,playback_clock:'browser-audio'}},[channel.port2])
 }
 function draw(){
   const ocularNow=performance.now(),ocularDt=Math.min(.1,(ocularNow-ocularClock)/1000||1/60);ocularClock=ocularNow
@@ -530,7 +564,7 @@ function draw(){
     const epoch=audioOutputEpoch(audioContext)
     sec=audibleSeconds(live.history,(performance.timeOrigin+ocularNow-epoch)/1000)
     if(live.worker&&ocularNow>=live.nextTiming){
-      live.worker.postMessage({timing:{audioEpoch:epoch,videoLeadMs:stageDelay()}})
+      live.worker.postMessage({timing:playoutTiming(epoch)})
       live.nextTiming=ocularNow+160
     }
   }
@@ -680,6 +714,9 @@ async function switchRenderMode(nextMode,useLocalIfOffline=false){
       container:stage,
       videoEl,
       signallingUrl:'ws://127.0.0.1:8888',
+      // The studio's Epic input channel expects a binary message id.
+      // Attention already travels over HTTP. Do not send a raw JSON '{' as id 123.
+      jsonDataChannel:false,
       onAttentionClick(info){
         if(token!==ps2Token||renderMode!=='ue5-ps2')return
         if(info?.attentionPosted)return
@@ -734,9 +771,27 @@ el('render-mode').onchange=e=>{
 }
 async function init(){
   meta=await (await fetch('/api/meta')).json()
+  el('speech-notice').hidden=!meta.cloud_speech
+  el('expression-option').hidden=!meta.continuous_expression
+  const options=new URLSearchParams(location.search)
+  const dialogueName=options.get('dialogue')??(options.get('conversation')==='1'?'generic':null)
+  const dialogue=meta.continuous_expression && meta.response_profiles?.includes(dialogueName)
+  const profile=options.get('expression') ?? (dialogue?'coordinated':null)
+  el('continuous-expression').checked=Boolean(meta.continuous_expression) && ['continuous','coordinated'].includes(profile)
+  el('coordinated-expression').checked=profile==='coordinated'
+  const syncOptions=()=>{el('smile-option').hidden=!meta.continuous_expression||!el('continuous-expression').checked}
+  el('continuous-expression').onchange=syncOptions
+  syncOptions()
+  const carry=el('carry-performance')
+  if (meta.continuous_expression && dialogueName!=='off') carry.dataset.dialogue=dialogue?dialogueName:'generic'
+  carry.checked=options.get('carry')==='1'||(dialogue&&!options.has('carry'))
+  el('carry-performance').onchange=resetSession
   for(const [key,choice] of Object.entries(meta.primary_affects??{}))
     el('primary-affects').append(new Option(choice.label,'affect:'+key))
-  await initReactions(()=>stop()).catch(err=>{el('reaction-status').textContent=err.message})
+  await initReactions(()=>stop(),{
+    prime:prepareOutput,play,
+    interrupt:id=>{if(autoReplyId===id)stop('已停下',false,true)}
+  }).catch(err=>{el('reaction-status').textContent=err.message})
   const neutralResult=await fetch('/web/neutral.json');if(neutralResult.ok)neutral=await neutralResult.json()
   for(const key of meta.models){
     const label=key==='V10-DualPath-60Hz'?'H-dialogue 身体 + V10 面部 · 60 Hz':'H-dialogue · 分层说话';

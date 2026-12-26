@@ -1,4 +1,4 @@
-"""Fetch the frozen text encoder and the paired Mandarin facial dataset from immutable revisions."""
+"""Fetch selected public assets from immutable revisions, with SHA-256 verification."""
 import argparse
 import hashlib
 import json
@@ -10,6 +10,9 @@ ROOT=Path(__file__).resolve().parents[1]
 BGE="7999e1d3359715c523056ef9478215996d62a620"
 CAVFA="c1f6d1008b4f119dafff2e29b57c751396e3151e"
 CAVFA_HASH="6b07b348e102d48e10aabb814a6e9c1bbd9c31afb724b913bb516653f19b4d6f"
+DIALOGUE_REVISION = "91cad51170dc346986eccefdc2dd33a9da36ead9"
+DIALOGUE_FILE = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+DIALOGUE_SHA = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
 
 
 def digest(file):
@@ -36,7 +39,17 @@ def download(url,path,sha):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--with-captures",action="store_true");a=p.parse_args()
+    p = argparse.ArgumentParser()
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--with-captures", action="store_true")
+    mode.add_argument("--dialogue-only", action="store_true", help="Get just the optional local reply model")
+    a = p.parse_args()
+    if a.dialogue_only:
+        url = f"https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/{DIALOGUE_REVISION}/"
+        download(url + "LICENSE", ROOT / "licenses/Qwen2.5-1.5B-Instruct.txt",
+                 "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e")
+        download(url + DIALOGUE_FILE, ROOT / ".cache/dialogue" / DIALOGUE_FILE, DIALOGUE_SHA)
+        return
     from huggingface_hub import snapshot_download
     folder=ROOT/".cache/bge-small-zh"
     snapshot_download("BAAI/bge-small-zh-v1.5",revision=BGE,local_dir=folder,

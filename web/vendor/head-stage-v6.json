@@ -1,5 +1,5 @@
 {
-  "sha256": "85dab58fee8a7d6eae8c79e13dc251069531afdefefbc1a17e740302d6ea3263",
+  "sha256": "127e631f39f34608f7a32e9ccdf4080277bae15f2095c67ca696b30d867ed8d6",
   "modules": [
     "head-stage-v6.js",
     "ocular/iris-maps.js",

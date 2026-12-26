@@ -158,7 +158,7 @@ SUBTEXT_WARM_ANCHORS = [
 SURFACE_CALM_RE = re.compile(r"(没事|没关系|先忙|不用管|我知道了|好吧|算了|你回来了|行吧|都行)")
 QUESTION_RE = re.compile(r"[?？]|(真的啊|吗|呢|怎么|为什么|难道|确定)")
 EXCLAMATION_RE = re.compile(r"[!！]|(太好了|真的吗|立刻|马上|必须|绝对|千万)")
-HESITATION_RE = re.compile(r"(\.\.\.|……|——|、|唔|嗯……|其实|只是|还是)")
+HESITATION_RE = re.compile(r"(\.\.\.|……|——|唔|嗯……|其实|只是|还是(?=[，。…]|算了|先别|让我想))")
 ADVERSATIVE_RE = re.compile(r"(但是|不过|可是|明明|偏偏|却|不是这样|搞清楚)")
 WARM_LEX_RE = re.compile(r"(平安|安心|高兴|好消息|惊喜|旅行|融洽|安慰|期待已久|放心|温暖|重逢|久别|终于见到|欢迎|开心|团聚|想念)")
 TENSE_LEX_RE = re.compile(r"(争执|吵架|失望|委屈|爽约|难过|不可信|不太可信|怀疑|冤枉|冲突|冷落|隐瞒)")
@@ -196,6 +196,8 @@ class ActionPlan:
     affect_source: str = "text"
     gaze_seed: int = 23
     speech_blink_scale: float = 1.0
+    affect_keys: tuple = ()
+    expressivity: str = "balanced"
 
     def __getitem__(self, key: str) -> Any:
         return getattr(self, key)
@@ -640,7 +642,9 @@ def generate_post_speech_frames(
         pose = last[51:][None, :] * (1.0 - pose_blend[:, None]) + neutral[51:][None, :] * pose_blend[:, None]
 
     # Release the conversational head gesture as breathing continues independently.
-    turn_yield_nod = -0.008 * np.sin(np.pi * h) * (1.0 - 0.4 * restraint)
+    cues = plan.get("discourse_cues", {}) if plan is not None else {}
+    yielding = cues.get("yield_nod", False) and not cues.get("question", False)
+    turn_yield_nod = (-0.008 if yielding else 0.) * np.sin(np.pi * h) * (1.0 - 0.4 * restraint)
     offsets = {
         "Head": np.column_stack([turn_yield_nod, np.zeros(m), np.zeros(m)]).astype(np.float32),
     }

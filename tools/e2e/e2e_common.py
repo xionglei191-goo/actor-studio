@@ -625,17 +625,9 @@ def run_dry_run_self_checks() -> dict[str, Any]:
         "canonical_joints": len(rig["canonical_joints"]),
     }
 
-    # 2. Blind manifest baseline
-    blind_idx_path = WEB_DIR / "blind" / "index.json"
-    blind_idx = json.loads(blind_idx_path.read_text(encoding="utf8"))
-    pairs = blind_idx.get("pairs", [])
-    if len(pairs) != 24:
-        raise AssertionError(f"Expected 24 pairs in web/blind/index.json, got {len(pairs)}")
-    checks["blind_manifest"] = {
-        "ok": True,
-        "version": blind_idx.get("version"),
-        "pairs": len(pairs),
-    }
+    # 2. Current release and its registered checksums. No server or microphone required.
+    from tools.validate_release import verify_release
+    checks["release"] = verify_release()
 
     # 3. Positive & negative synthetic BioFrame v1 validator checks
     for st in VALID_STAGES:
@@ -702,7 +694,7 @@ def run_dry_run_self_checks() -> dict[str, Any]:
         "runtime/bioframe.py": (RUNTIME_DIR / "bioframe.py").is_file(),
         "runtime/bioframe_stream.py": (RUNTIME_DIR / "bioframe_stream.py").is_file(),
         "runtime/ocular_physiology.py": (RUNTIME_DIR / "ocular_physiology.py").is_file(),
-        "runtime/blind_api.py": (RUNTIME_DIR / "blind_api.py").is_file(),
+        "runtime/conversation.py": (RUNTIME_DIR / "conversation.py").is_file(),
         "runtime/attention.py": (RUNTIME_DIR / "attention.py").is_file(),
         "ue5/ActorStudioUE/ActorStudio.uproject": (UE5_DIR / "ActorStudio.uproject").is_file(),
         "ue5/ActorStudioUE/Shaders/BioOcularEye.ush": (UE5_DIR / "Shaders" / "BioOcularEye.ush").is_file(),

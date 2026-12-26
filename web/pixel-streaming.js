@@ -80,6 +80,7 @@ export function mountPixelStreamingViewport({
   onStatus,
   attentionEndpoint = '/api/attention',
   forwardHttp = true,
+  jsonDataChannel = true,
 } = {}) {
   if (!videoEl) {
     throw new Error('mountPixelStreamingViewport requires a videoEl element');
@@ -94,6 +95,7 @@ export function mountPixelStreamingViewport({
   let subscribedStreamerId = null;
   let pendingRemoteCandidates = [];
   let pingTimer = null;
+  let discoveryTimer = null;
   let iceGraceTimer = null;
   let iceCheckingTimer = null;
   let dcFallbackTimer = null;
@@ -111,6 +113,10 @@ export function mountPixelStreamingViewport({
   }
 
   function clearTimers() {
+    if (discoveryTimer !== null) {
+      clearTimeout(discoveryTimer);
+      discoveryTimer = null;
+    }
     if (pingTimer !== null) {
       clearInterval(pingTimer);
       pingTimer = null;
@@ -205,6 +211,7 @@ export function mountPixelStreamingViewport({
   }
 
   function sendDcJson(payload) {
+    if (!jsonDataChannel) return false;
     if (dc && dc.readyState === 'open') {
       try {
         dc.send(JSON.stringify(payload));
@@ -217,6 +224,7 @@ export function mountPixelStreamingViewport({
   }
 
   function emitViewportResize() {
+    if (!jsonDataChannel) return;
     const target = container || videoEl;
     if (!target || !dc || dc.readyState !== 'open') return;
     const rect = target.getBoundingClientRect();
@@ -497,12 +505,23 @@ export function mountPixelStreamingViewport({
         break;
       }
       case 'streamerList': {
+        if (discoveryTimer !== null) {
+          clearTimeout(discoveryTimer);
+          discoveryTimer = null;
+        }
         const ids = Array.isArray(msg.ids) ? msg.ids.filter(Boolean) : [];
         if (ids.length > 0 && !subscribedStreamerId) {
           subscribedStreamerId = ids[0];
           sendWsJson({ type: 'subscribe', streamerId: subscribedStreamerId });
           emitStatus('subscribing', `Subscribing to ${subscribedStreamerId}`);
-        } else if (ids.length === 0) {
+        } else if (ids.length === 0 && !subscribedStreamerId) {
+          // The relay may accept players before UE has registered. Some relay
+          // versions only return snapshots in response to an explicit query.
+          discoveryTimer = setTimeout(() => {
+            discoveryTimer = null;
+            if (session !== activeSession || destroyed || subscribedStreamerId) return;
+            sendWsJson({ type: 'listStreamers' });
+          }, 1500);
           emitStatus('waiting', 'Waiting for UE5 streamer');
         }
         break;
@@ -589,7 +608,7 @@ export function mountPixelStreamingViewport({
     teardownConnection();
     const session = activeSession;
     emitStatus('connecting', `Connecting to ${signallingUrl}`);
-    startResizeObserver();
+    if (jsonDataChannel) startResizeObserver();
 
     let socket;
     try {

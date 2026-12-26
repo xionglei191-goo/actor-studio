@@ -107,7 +107,8 @@ CONFIG = {
     "lr_vol_adapter": 8.5e-4,
     "lr_limbic": 2.5e-4,
     "weight_decay": 1e-4,
-    "delta_loss_weight": 1.35,
+    "velocity_weight": 1.35,
+    "acceleration_weight": .55,
     "reg_vol_weight": 0.018,
     "reg_lim_weight": 0.035,
     "seed": 8173,
@@ -148,6 +149,24 @@ def estimate_teacher_neutral_rest_51(teacher: nn.Module, projector: nn.Module, s
     return np.concatenate(preds, axis=0).mean(axis=0).astype(np.float32)
 
 
+def temporal_face_loss(pred, target, channel_weights, frames_per_clip, valid_step):
+    """Position and two finite differences, on uninterrupted runs only."""
+    residual = (pred - target).reshape(-1, frames_per_clip, pred.shape[-1])
+    valid = valid_step.reshape(-1, frames_per_clip)
+    def penalty(x):
+        return (F.smooth_l1_loss(x, torch.zeros_like(x), beta=.04,
+                                 reduction="none") * channel_weights).mean(-1)
+    loss = penalty(residual)
+    velocity = residual.diff(dim=1)
+    if frames_per_clip >= 2:
+        loss = loss + CONFIG["velocity_weight"] * F.pad(penalty(velocity)*valid[:, 1:], (1,0))
+    if frames_per_clip >= 3:
+        accel = velocity.diff(dim=1)
+        loss = loss + CONFIG["acceleration_weight"] * F.pad(
+            penalty(accel)*valid[:, 2:]*valid[:, 1:-1], (2,0))
+    return loss.flatten()
+
+
 class ContiguousHybridCorpus:
     """Compact contiguous RAM/GPU store for EmotionTalk + H3 calibrated tracks."""
 
@@ -172,9 +191,9 @@ class ContiguousHybridCorpus:
         *,
         seed: int | None = None,
         epoch: int = 0,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor, ...]:
         vecs = affect_vectors()
-        b_audio, b_delta, b_affect, b_weights = [], [], [], []
+        b_audio, b_delta, b_affect, b_weights, steps = [], [], [], [], []
         offsets = np.arange(-32, 1, dtype=np.int64)
         for r in batch_records:
             valid = r["valid_global"]
@@ -183,7 +202,15 @@ class ContiguousHybridCorpus:
             else:
                 key = int.from_bytes(hashlib.sha256(f"{seed}/{epoch}/{r['uid_draw']}".encode()).digest()[:8], "little")
                 rng = np.random.default_rng(key)
-                chosen = rng.choice(valid, windows_per_clip, replace=len(valid) < windows_per_clip)
+                # Preserve time order. Sparse speaker masks can contain silent holes.
+                size = len(valid) - windows_per_clip + 1
+                if size > 0:
+                    starts = np.flatnonzero(valid[windows_per_clip-1:] - valid[:size] == windows_per_clip-1)
+                    start = int(rng.choice(starts)) if len(starts) else int(rng.integers(size))
+                    chosen = valid[start:start + windows_per_clip]
+                else:
+                    chosen = np.sort(rng.choice(valid, windows_per_clip, replace=True))
+            steps.append(np.diff(chosen, prepend=chosen[0]) == 1)
             # Clamp lookback strictly inside this clip's [start_idx, stop_idx)
             win_ix = np.maximum(r["start_idx"], chosen[:, None] + offsets[None, :])
             b_audio.append(self.audio_cat[win_ix].astype(np.float32))
@@ -196,6 +223,7 @@ class ContiguousHybridCorpus:
             torch.from_numpy(np.concatenate(b_delta, axis=0)).to(device),
             torch.from_numpy(np.concatenate(b_affect, axis=0)).to(device),
             torch.from_numpy(np.concatenate(b_weights, axis=0)).to(device),
+            torch.from_numpy(np.concatenate(steps)).to(device),
         )
 
 
@@ -430,7 +458,7 @@ def evaluate_split(
 
     for first in range(0, len(rows), 8):
         rs = rows[first : first + 8]
-        audio, d19, affect, _ = corpus.sample_batch(rs, n_win, device, seed=None)
+        audio, d19, affect, _, _ = corpus.sample_batch(rs, n_win, device, seed=None)
         preds, targets = [], []
         for s0 in range(0, len(audio), 64):
             sl = slice(s0, s0 + 64)
@@ -658,7 +686,7 @@ def train_hybrid_corpus(
         steps_ep = 0
         for i0 in range(0, len(perm), batch_clips):
             batch_recs = [epoch_pool[idx] for idx in perm[i0 : i0 + batch_clips]]
-            audio, d19, affect, s_wt = corpus.sample_batch(
+            audio, d19, affect, s_wt, valid_step = corpus.sample_batch(
                 batch_recs, w_per_clip, device, seed=CONFIG["seed"], epoch=epoch
             )
             lbl_wt = torch.tensor(
@@ -678,10 +706,7 @@ def train_hybrid_corpus(
             out = net.forward_decomposed(audio, affect)
             pred = projector(out["m_total"][:, -3:].float(), out["tmj"][:, -3:].float())
 
-            # 1. Channel-weighted rig-calibrated face loss + direct delta loss vs neutral speech
-            err_abs = F.smooth_l1_loss(pred, tgt, beta=0.04, reduction="none") * ch_weights[None, :]
-            err_delta = F.smooth_l1_loss(pred - f_neu, tgt - f_neu, beta=0.04, reduction="none") * ch_weights[None, :]
-            face_loss = err_abs.mean(dim=1) + CONFIG["delta_loss_weight"] * err_delta.mean(dim=1)
+            face_loss = temporal_face_loss(pred, tgt, ch_weights, w_per_clip, valid_step)
 
             # 2. Gentle regularization on voluntary & limbic muscle excursions
             d_vol = (out["m_vol"][:, -3:, fit.MUSCLES] - t_cond["m_vol"][:, -3:, fit.MUSCLES]).square().mean(dim=(1, 2))

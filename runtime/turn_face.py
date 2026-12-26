@@ -158,8 +158,8 @@ class PauseFace:
 
 
 class TurnOnset:
-    """Prepare available speech motion only once the client knows when sound will start."""
-    def __init__(self, origin, expression):
+    """Let a resolved reply show through before the audio clock arms articulation."""
+    def __init__(self, origin, expression, *, response=None, attack=1.):
         self.origin = np.asarray(origin)[SLOTS].copy()
         self.expression = expression
         self.sum = np.zeros(len(FACE))
@@ -167,6 +167,13 @@ class TurnOnset:
         self.target = None
         self.lead = None
         self.last = self.origin.copy()
+        self.reaction = None
+        self.elapsed = 0.
+        if response is not None and max(response[:8]) >= .28:
+            # Never anticipate an actual phoneme, gaze change or lid opening.
+            self.reaction = expression.silent_response(response, preparing=True)[SLOTS]
+            self.reaction[_WIDE] = 0.
+            self.rise = np.where(_CORNERS, .46, .31) * attack
 
     def observe(self, track, fps):
         # Read at most the first quarter-second; a later audio packet cannot move an armed target.
@@ -182,13 +189,24 @@ class TurnOnset:
             self.target = self.expression.anticipate(self.sum/self.observed_s)[SLOTS]
 
     def prepare(self, face, seconds_left, duration, dt):
+        base = self.origin
+        if self.reaction is not None:
+            self.elapsed += dt
+            # Start from the intended response, not a prediction of the first audio
+            # packet. Let it subside if synthesis stalls. No retrigger on packet arrival.
+            u = np.minimum(1., self.elapsed / self.rise)
+            envelope = u*u*(3.-2.*u) * (1. - ease((self.elapsed - .85) / 2.2))
+            base = np.maximum(base, envelope * self.reaction)
         if self.target is None or not np.isfinite(seconds_left):
-            return
-        if self.lead is None:
-            self.lead = max(1./60, min(duration, seconds_left))
-        progress = ease(1. - seconds_left/self.lead)
-        amount = progress * retention('before', max(0., seconds_left))
-        desired = self.origin + (self.target-self.origin)*amount
+            if self.reaction is None:
+                return
+            desired = base
+        else:
+            if self.lead is None:
+                self.lead = max(1./60, min(duration, seconds_left))
+            progress = ease(1. - seconds_left/self.lead)
+            amount = progress * retention('before', max(0., seconds_left))
+            desired = base + (self.target-base)*amount
         # A late packet or skipped display tick must not turn a gain into a one-frame pose switch.
         self.last += np.clip(desired-self.last, -4.5*dt, 4.5*dt)
         face[SLOTS] = self.last

@@ -1,6 +1,5 @@
 """Train an actor-specific multiscale skin decoder against a synthetic elastic geometry target."""
 import argparse
-import base64
 import hashlib
 import json
 import os
@@ -313,10 +312,39 @@ def plot_motion(path, graph, face, peak_delta, frame, fps, lip_controls, lip_res
         plt.close(fig)
 
 
+def release_speech(path, channel_count):
+    """Read one spoken turn from a measured 60 Hz studio session at training cadence."""
+    if not path:
+        raise ValueError("Set ACTOR_CONTROL_TRACK to reactive/frames.json from the current session check")
+    track = json.loads(Path(path).read_bytes())
+    spoken = []
+    for frame in track:
+        clock = frame["clock"]
+        if clock["stage"] != "speaking":
+            if spoken:
+                break
+            continue
+        if not spoken:
+            start, utterance = frame["seq"], clock["utterance_id"]
+        i = len(spoken)
+        if (frame["seq"] != start + i or clock["utterance_id"] != utterance
+                or clock["sample_index"] != 400*i or clock["sample_rate"] != 24000):
+            raise ValueError("Discontinuous BioFrame speech sample")
+        spoken.append(frame["l2_face"])
+    rows = np.asarray(spoken, dtype="f")
+    if (len(rows) < 6 or rows.shape != (len(spoken), channel_count)
+            or not np.isfinite(rows).all() or rows.min() < 0 or rows.max() > 1):
+        raise ValueError("Missing or invalid face controls")
+    return rows[::2].copy(), utterance
+
+
 def run(options):
     started = time.perf_counter()
     face = json.loads((ROOT / "assets/rig.json").read_text(encoding="utf8"))["face"]
     torch.set_num_threads(options.threads)
+    controls = os.getenv("ACTOR_CONTROL_TRACK")
+    rows, utterance = release_speech(controls, len(face))
+    fps = 30.
     source_sha, sha = file_sha(options.source), file_sha(options.asset)
     graph = build_graph(options.source, face, options.nodes)
     if graph.signature != verified_source_signature(options, face):
@@ -408,23 +436,14 @@ def run(options):
                 diff = on_curve(u[:,1:], interpolation_map(u[:,0], xs)) - on_curve(l[:,1:], interpolation_map(l[:,0], xs))
                 report["fullClosure"][name][label+"ContinuousRimMaxGapMm"] = float(np.linalg.norm(diff,axis=1).max()*1000)
                 report["fullClosure"][name][label+"ContinuousRimMinVerticalMm"] = float(diff[:,0].min()*1000)
-    sample = json.loads((ROOT / "web/sample.json").read_text(encoding="utf8"))
-    if "packets" in sample:
-        chunks = [np.frombuffer(base64.b64decode(part["motion"]), dtype="<f4").reshape(part["count"], -1)[:, :len(face)]
-                  for part in sample["packets"] if part.get("count")]
-        rows = np.concatenate(chunks).clip(0, 1)
-    elif isinstance(sample.get("frames"), list) and isinstance(sample["frames"][0], list):
-        rows = np.asarray(sample["frames"], dtype="f")[:, :len(face)]
-    else:
-        rows = np.asarray(sample["face"], dtype="f").reshape(-1, len(face))
-    fps = float(sample.get("fps", 30))
     prev = np.r_[rows[:1], rows[:-1]]
     with torch.inference_mode():
         ys = model(torch.from_numpy(rows), torch.from_numpy(prev), torch.full((len(rows), 1), 1/fps)).numpy() * .001
     sample_result = project_contacts(graph, rows, ys)
     displ = np.linalg.norm(sample_result, axis=2) * 1000
     sample_index = int(np.argmax(displ.max(1)))
-    report["speechPlayback"] = dict(source="web/sample.json", frames=len(rows), fps=fps, peakFrame=sample_index,
+    report["speechPlayback"] = dict(source="BioFrame", controlSHA256=file_sha(Path(controls)), utterance=utterance,
+                                    frames=len(rows), fps=fps, peakFrame=sample_index,
                                     rmsMm=float(np.sqrt((displ ** 2).mean())), p95Mm=float(np.percentile(displ, 95)),
                                     peakMm=float(displ.max()), rawLearnedRmsMm=float(np.sqrt((ys ** 2).sum(2).mean()) * 1000),
                                     nodesAbove005mmAtPeak=int((displ[sample_index] > .05).sum()),

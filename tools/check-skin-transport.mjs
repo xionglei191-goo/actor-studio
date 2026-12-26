@@ -2,9 +2,12 @@ import {chromium} from 'playwright-core'
 import {mkdir,writeFile} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {requireWritableEyelidOutput} from './eyelid-archive.mjs'
-const dir=path.resolve(process.argv[2]||'.cache/skin-transport')
-requireWritableEyelidOutput(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),dir)
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
+const dir=path.resolve(process.argv[2]||path.join(root,'.cache','skin-transport'))
+const relative=path.relative(path.join(root,'evidence'),dir)
+if (!relative || (!relative.startsWith('..'+path.sep) && relative!=='..' && !path.isAbsolute(relative))) {
+  throw Error('Use a scratch directory for material checks')
+}
 await mkdir(dir,{recursive:true})
 const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--use-angle=d3d11']})
 const page=await browser.newPage({viewport:{width:1280,height:840}}),errors=[]

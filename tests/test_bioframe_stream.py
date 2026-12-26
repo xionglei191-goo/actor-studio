@@ -1,6 +1,6 @@
 """Integration tests for BioFrameBroadcaster, WS /api/bioframe, UDP broadcast, and backward-compatible /api/perform.
 
-CRITICAL VRAM RULE: All tests patch runtime.serve.warm, Voice, and Semantics with lightweight CPU stubs
+CRITICAL VRAM RULE: All tests patch runtime.serve.warm, configured_voice, and Semantics with lightweight CPU stubs
 so zero Qwen3-TTS / HuggingFace GPU weights are loaded onto RTX 4070.
 """
 from __future__ import annotations
@@ -132,7 +132,7 @@ class TestBioFrameStream(unittest.TestCase):
             with (
                 patch.object(serve, "warm", lambda: None),
                 patch.object(serve, "Semantics", _StubSemantics),
-                patch.object(serve, "Voice", _StubVoice),
+                patch.object(serve, "configured_voice", _StubVoice),
                 TestClient(serve.app) as client,
             ):
                 ws_frames = []
@@ -162,6 +162,36 @@ class TestBioFrameStream(unittest.TestCase):
         finally:
             udp_rx.close()
 
+    def test_direct_perform_waits_for_a_motion_reserve_but_releases_short_lines(self) -> None:
+        for fps in (30, 60):
+            for complete in (False, True):
+                with self.subTest(fps=fps, complete=complete):
+                    bc = BioFrameBroadcaster(fps=60, udp_enabled=False)
+                    first = threading.Event()
+                    def push(start, n):
+                        bc.push_speech_chunk("direct", np.tile(_NEUTRAL_FRAME_219, (n, 1)),
+                                             np.zeros((n, 4)), None, sample_start=start*24000//fps,
+                                             pcm_samples=n*24000//fps, sample_rate=24000, fps_in=fps)
+
+                    def begin(request, cancelled, publish):
+                        bc.start_utterance("direct", {"arousal": .3, "valence": .1, "restraint": .2})
+                        push(0, 4)
+                        first.set()
+
+                    bc.launch_perform(begin, {})
+                    self.assertTrue(first.wait(2))
+                    for _ in range(24):
+                        f = bc.step_frame(1. / 60.)
+                        self.assertEqual(f.clock.stage, "pre_speech")
+                        self.assertEqual(f.clock.sample_index, 0)
+                    if complete:
+                        bc.finish_utterance("direct")
+                    else:
+                        push(4, fps // 5 - 4)
+                    frames = [bc.step_frame(1. / 60.) for _ in range(3)]
+                    self.assertEqual([f.clock.stage for f in frames], ["pre_speech", "speaking", "speaking"])
+                    self.assertEqual([f.clock.sample_index for f in frames], [0, 0, 400])
+
     def test_perform_4stage_lifecycle_audio_sync_and_commands(self) -> None:
         udp_rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         udp_rx.bind(("127.0.0.1", 0))
@@ -171,7 +201,7 @@ class TestBioFrameStream(unittest.TestCase):
             with (
                 patch.object(serve, "warm", lambda: None),
                 patch.object(serve, "Semantics", _StubSemantics),
-                patch.object(serve, "Voice", _StubVoice),
+                patch.object(serve, "configured_voice", _StubVoice),
                 TestClient(serve.app) as client,
             ):
                 default_model = client.get("/api/meta").json()["default"]
@@ -236,7 +266,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoiceInterruptible),
+            patch.object(serve, "configured_voice", _StubVoiceInterruptible),
             TestClient(serve.app) as client,
         ):
             default_model = client.get("/api/meta").json()["default"]
@@ -273,7 +303,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             meta_resp = client.get("/api/meta")
@@ -438,7 +468,7 @@ class TestBioFrameStream(unittest.TestCase):
                 first_chunk.set()
                 release_first.wait()
 
-        with patch.object(serve, "Semantics", _StubSemantics), patch.object(serve, "Voice", _StubVoice):
+        with patch.object(serve, "Semantics", _StubSemantics), patch.object(serve, "configured_voice", _StubVoice):
             old, first_packets = launch("第一句话正在说话。", "race_utt1", 11, hold_first_chunk)
             try:
                 self.assertTrue(first_chunk.wait(15.0), "first utterance did not produce playable motion")
@@ -489,7 +519,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             default_model = client.get("/api/meta").json()["default"]
@@ -586,7 +616,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             default_model = client.get("/api/meta").json()["default"]
@@ -622,12 +652,15 @@ class TestBioFrameStream(unittest.TestCase):
             # Inject a transient step_frame error to confirm _run_loop survives per-frame errors
             orig_step = serve.bioframe_broadcaster.step_frame
             calls = {"n": 0}
+            recovered = threading.Event()
 
             def _flaky_step(*args, **kwargs):
                 calls["n"] += 1
                 if calls["n"] == 1:
                     raise RuntimeError("transient serialization fault")
-                return orig_step(*args, **kwargs)
+                result = orig_step(*args, **kwargs)
+                recovered.set()
+                return result
 
             with serve.bioframe_broadcaster._lock:
                 err_before = serve.bioframe_broadcaster._frame_error_count
@@ -635,7 +668,7 @@ class TestBioFrameStream(unittest.TestCase):
                 self.assertLogs("runtime.bioframe_stream", level="ERROR") as logs,
                 patch.object(serve.bioframe_broadcaster, "step_frame", side_effect=_flaky_step),
             ):
-                time.sleep(0.08)
+                self.assertTrue(recovered.wait(3.), "No successful frame after a transient failure")
             self.assertGreaterEqual(len(logs.output), 1)
             with serve.bioframe_broadcaster._lock:
                 err_after = serve.bioframe_broadcaster._frame_error_count
@@ -648,7 +681,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             default_model = client.get("/api/meta").json()["default"]
@@ -791,7 +824,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
             client.websocket_connect("/api/bioframe?fps=60") as ws,
         ):
@@ -823,7 +856,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             with client.websocket_connect("/api/bioframe?fps=60") as ws:
@@ -920,7 +953,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoiceInterruptible),
+            patch.object(serve, "configured_voice", _StubVoiceInterruptible),
             TestClient(serve.app) as client,
         ):
             default_model = client.get("/api/meta").json()["default"]
@@ -957,6 +990,7 @@ class TestBioFrameStream(unittest.TestCase):
     def test_ws_supersede_before_l2_owns_survives_l1_disconnect(self) -> None:
         serve.bioframe_broadcaster.configure_udp(host="127.0.0.1", port=0, enabled=False)
         l1_can_exit = threading.Event()
+        l1_holds_voice = threading.Event()
         calls: list[str] = []
 
         class _SupersedeHoldVoice:
@@ -967,6 +1001,7 @@ class TestBioFrameStream(unittest.TestCase):
                 if "第一句" in text:
                     calls.append("L1")
                     yield pcm, rate
+                    l1_holds_voice.set()
                     l1_can_exit.wait(timeout=4.0)
                     yield pcm, rate
                 else:
@@ -978,7 +1013,7 @@ class TestBioFrameStream(unittest.TestCase):
             with (
                 patch.object(serve, "warm", lambda: None),
                 patch.object(serve, "Semantics", _StubSemantics),
-                patch.object(serve, "Voice", _SupersedeHoldVoice),
+                patch.object(serve, "configured_voice", _SupersedeHoldVoice),
                 TestClient(serve.app) as client,
             ):
                 default_model = client.get("/api/meta").json()["default"]
@@ -1003,7 +1038,9 @@ class TestBioFrameStream(unittest.TestCase):
                                 break
                         self.assertTrue(saw_l1)
 
-                        # Launch L2 while L1 still holds voice_lock and owns _owner_launch_id
+                        # Pre-speech can be published before the voice generator starts.
+                        # Synchronize at the actual lock hold before superseding the launch.
+                        self.assertTrue(l1_holds_voice.wait(8.), "L1 never entered voice synthesis")
                         ws_b.send_json(
                             {
                                 "type": "perform",
@@ -1071,6 +1108,45 @@ class TestBioFrameStream(unittest.TestCase):
         delayed.update(dict(cursor, sample=768, lead_ms=0, buffered=24000, sent_ms=2032), now=50.09)
         self.assertAlmostEqual(delayed.position(50.09), .09, places=6)
 
+    def test_shared_gpu_correction_follows_the_actual_producer_and_cannot_rewind(self) -> None:
+        clock = AudioPlayoutClock()
+        cursor = dict(rate=24000, sample=0, buffered=96000, lead_ms=220, moving=True, synthesis_lead_ms=120)
+        for margin in (130, -1, False, float("nan")):
+            with self.assertRaises(ValueError):
+                clock.update(dict(cursor, synthesis_lead_ms=margin), now=1.)
+        clock.update(cursor, now=1.)
+        self.assertAlmostEqual(clock.position(1.), .22)
+        clock = AudioPlayoutClock()
+        clock.synthesizing.set()
+        clock.update(cursor, now=1.)
+        self.assertFalse(clock.started)
+        self.assertAlmostEqual(clock.position(1.), .34)
+        clock.synthesizing.clear()
+        for i in range(1, 12):
+            now = 1.+.032*i
+            clock.update(dict(cursor, sample=i*768), now=now)
+            self.assertAlmostEqual(clock.position(now), .22+.032*i+max(0., .12-.016*i))
+        clock.update(dict(cursor, sample=9600, moving=False), now=1.4)
+        self.assertAlmostEqual(clock.position(1.6), .4)
+
+    def test_stage_already_under_load_recovers_without_stacking_gpu_cost(self) -> None:
+        clock = AudioPlayoutClock()
+        cursor = dict(rate=24000, buffered=96000, lead_ms=220, moving=True, sample=0,
+                      stage_lead_ms=45, synthesis_lead_ms=120)
+        for value in (51, -1, False, float("nan")):
+            with self.assertRaises(ValueError):
+                clock.update(dict(cursor, stage_lead_ms=value), now=1.)
+        clock.synthesizing.set()
+        clock.update(cursor, now=1.)
+        self.assertAlmostEqual(clock.position(1.), .34)
+        clock.synthesizing.clear()
+        for i in range(1, 12):
+            now = 1. + .032*i
+            clock.update(dict(cursor, sample=768*i), now=now)
+            self.assertAlmostEqual(clock.position(now), .22+.032*i+max(.045, .12-.016*i))
+        clock.update(dict(cursor, sample=9600, moving=False), now=1.4)
+        self.assertAlmostEqual(clock.position(1.6), .4)
+
     def test_perform_waits_for_browser_playout_and_disconnect_only_releases_owner(self) -> None:
         bc = BioFrameBroadcaster(fps=60, udp_enabled=False)
         serve.attach_to_broadcaster(bc)
@@ -1078,7 +1154,7 @@ class TestBioFrameStream(unittest.TestCase):
             patch.object(serve, "bioframe_broadcaster", bc),
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             request = dict(text="妈妈把杯子放好。", model=client.get("/api/meta").json()["default"],
@@ -1319,7 +1395,7 @@ class TestBioFrameStream(unittest.TestCase):
             patch.object(serve, "bioframe_broadcaster", bc),
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _HoldVoice),
+            patch.object(serve, "configured_voice", _HoldVoice),
         ):
             asyncio.run(_run())
 
@@ -1328,7 +1404,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             default_model = client.get("/api/meta").json()["default"]
@@ -1378,7 +1454,7 @@ class TestBioFrameStream(unittest.TestCase):
         with (
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
             TestClient(serve.app) as client,
         ):
             for bad_q in ("0", "-30", "30", "240", "abc", "9" * 5000):
@@ -1546,7 +1622,7 @@ class TestBioFrameStream(unittest.TestCase):
             patch.object(serve, "bioframe_broadcaster", bc),
             patch.object(serve, "warm", lambda: None),
             patch.object(serve, "Semantics", _StubSemantics),
-            patch.object(serve, "Voice", _StubVoice),
+            patch.object(serve, "configured_voice", _StubVoice),
         ):
             asyncio.run(_run_bioframe_compound())
             asyncio.run(_run_perform_fault())

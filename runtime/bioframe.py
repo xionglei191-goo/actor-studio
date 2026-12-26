@@ -238,6 +238,15 @@ def _round_nested(obj: Any, digits: int) -> Any:
     return obj
 
 
+@dataclass(frozen=True, slots=True)
+class ListenerObservation:
+    """Completed microphone activity. Never part of a saved or broadcast packet."""
+    beat: tuple[int, float, float, int] | None = None
+    cue: int = 0
+    activity: float = 0.
+    directed: bool = False
+
+
 @dataclass
 class BioFrame:
     seq: int = 0
@@ -248,6 +257,11 @@ class BioFrame:
     l2_face: list[float] = field(default_factory=zero_l2_face)
     l3_organs: BioFrameOrgans = field(default_factory=BioFrameOrgans)
     version: str = BIOFRAME_VERSION
+    # In-process cue carried through dataclass replacement in the live buffer.
+    # Only the resolved binocular solution is part of to_dict()/BioFrame v1.
+    listener_focus_mm: tuple[float, float] | None = field(default=None, repr=False, compare=False)
+    # Completed sound only. These cues never leave the live, in-process buffer.
+    listener_observation: ListenerObservation | None = field(default=None, repr=False, compare=False)
 
     def to_dict(self, *, suppress_face_blink: bool = False) -> dict[str, Any]:
         payload = asdict(self)

@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>声形 · 数字人表演工作台</title><link rel="stylesheet" href="/web/studio.css?v=layered-samples-1">
+<title>声形 · 数字人表演工作台</title><link rel="stylesheet" href="/web/studio.css?v=dialogue-20261220">
+<link rel="icon" href="data:,">
 <script type="importmap">
 {"imports":{"three":"/web/vendor/three/build/three.module.min.js","three/addons/":"/web/vendor/three/examples/jsm/"}}
 </script>
@@ -15,15 +16,23 @@
 </section><section class="script"><h1>表演台本</h1>
 <label for="history">对话前文</label><textarea id="history" rows="3" maxlength="1000" placeholder="写下她开口前发生了什么">一直等着的人终于到家了。</textarea>
 <label for="line">她要说的话</label><textarea id="line" rows="4" maxlength="260">你回来了。我刚才还在想，你今天过得怎么样？</textarea>
-<label for="expression-style">表达方式</label><select id="expression-style"><option value="auto">随台词和前文</option><option value="calm">平静</option><option value="emphatic">用力强调</option><option value="warm_smile">自然微笑</option><option value="held_smile">忍笑</option><option value="held_displeasure">克制不满</option><optgroup id="primary-affects" label="指定情绪"></optgroup></select>
+<div class="field-row"><div><label for="expression-style">表达方式</label><select id="expression-style"><option value="auto">随台词和前文</option><option value="calm">平静</option><option value="emphatic">用力强调</option><option value="warm_smile">自然微笑</option><option value="held_smile">忍笑</option><option value="held_displeasure">克制不满</option><optgroup id="primary-affects" label="指定情绪"></optgroup></select></div>
+<div><label for="expressivity">表达幅度</label><select id="expressivity"><option value="reserved">内敛</option><option value="balanced" selected>自然</option><option value="animated">活跃</option></select></div></div>
 <div class="field-row"><div><label for="model">动作模型</label><select id="model"></select></div><div><label for="seed">表演种子</label><input id="seed" value="23" type="number" min="0" max="2147483647"></div></div>
+<label id="expression-option" hidden><input id="continuous-expression" type="checkbox">连续微表情<span>保留停顿中的细小动作</span></label>
+<div id="turn-options">
+<label id="smile-option" hidden><input id="coordinated-expression" type="checkbox">协调笑容<span>减轻说话时嘴角突跳</span></label>
+<label><input id="carry-performance" type="checkbox">连贯接话<span>倾听、等待和开口时延续神情与头肩动作</span></label>
+</div>
 <div class="actions"><button id="play" class="primary" disabled>▶ 开始表演</button><button id="stop" disabled>停止</button></div>
 <p id="feedback" aria-live="polite"></p>
+<p id="speech-notice" hidden>已选择微软 Azure 神经语音。每句要朗读的文字会发送到微软合成声音。</p>
 <details id="reaction-panel"><summary>倾听与回应</summary>
 <label for="reaction-recording">录音</label><select id="reaction-recording"></select>
 <div id="reaction-uploads" hidden><label for="reaction-partner">对方的单声道 WAV</label><input type="file" id="reaction-partner" accept=".wav">
 <label for="reaction-own">角色自己的单声道 WAV（可选）</label><input type="file" id="reaction-own" accept=".wav"></div>
 <p id="reaction-model">倾听模型 · small-timing</p>
+<label class="check" id="reaction-responsive-option"><input type="checkbox" id="reaction-responsive">单麦回应（实验） · 本地识别普通话，联动头肩</label>
 <fieldset id="reaction-intent"><legend>角色起始状态</legend>
 <label>唤醒 <input type="range" id="reaction-arousal" min="0" max="1" step=".05" value=".2"></label>
 <label>愉悦 <input type="range" id="reaction-valence" min="-1" max="1" step=".05" value=".1"></label>
@@ -46,4 +55,4 @@
 <a class="review-link" href="/reference/model.png" target="_blank" rel="noopener">原始模特照片</a>
 <a class="review-link" href="https://random-eyes.vercel.app/" target="_blank" rel="noopener">眼部效果参考 · 原作者演示</a>
 </details>
-</section></div></main><script onerror="import('/web/studio.js')" src="/web/studio.bundle.js?v=20261130-body" type="module"></script></body></html>
+</section></div></main><script onerror="import('/web/studio.js')" src="/web/studio.bundle.js?v=dialogue-20261220-clock" type="module"></script></body></html>

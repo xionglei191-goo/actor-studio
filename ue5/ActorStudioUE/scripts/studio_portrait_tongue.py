@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import runpy
 from pathlib import Path
 
 import unreal
@@ -323,6 +324,11 @@ def build_shape_material(imported):
         required(new, path)
         if parent is None:
             bind_thickness(new, field)
+            project = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
+            lighting = runpy.run_path(str(project / "scripts" / "studio_tongue_light.py"))
+            lighting["bind"](new)
+            dental = runpy.run_path(str(project / "scripts" / "studio_dental_light.py"))
+            dental["bind"](new)
         else:
             EDIT.set_material_instance_parent(new, parent)
             if reference == original:

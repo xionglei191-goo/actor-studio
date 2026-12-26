@@ -70,6 +70,10 @@ class FaceProjector(nn.Module):
         self.field.requires_grad_(False).eval()
         self.channels = list(channels)
         self.register_buffer("physical", torch.from_numpy(engine._P_arkit.T.copy()))
+        self.register_buffer("free", torch.from_numpy(engine._free))
+        self.register_buffer("gram_t", torch.from_numpy(engine._gram[engine._free].T.copy()))
+        self.register_buffer("cross_t", torch.from_numpy(engine._cross[engine._free].T.copy()))
+        self.step = float(engine._step)
         self.register_buffer("rest", torch.from_numpy(engine._c_disp0.copy()))
         # The expression columns of the anatomical transfer are piecewise linear in muscle weights.
         slopes = (
@@ -88,7 +92,13 @@ class FaceProjector(nn.Module):
         m, q = muscles[:, 1:], jaw[:, 1:]
         state = torch.cat([m, q, muscles.diff(dim=1) * 60, jaw.diff(dim=1) * 60], dim=-1)
         disp, _ = self.field(state.reshape(-1, state.shape[-1]))
-        physical = ((disp - self.rest) @ self.physical).clamp(0, 1).reshape(len(m), 2, -1)
+        delta = disp - self.rest
+        physical = (delta @ self.physical).clamp(0, 1)
+        rhs = delta @ self.cross_t
+        for _ in range(3):
+            change = (physical @ self.gram_t - rhs) * self.step
+            physical = physical.index_copy(1, self.free, (physical[:, self.free]-change).clamp(0, 1))
+        physical = physical.reshape(len(m), 2, -1)
         face = 0.45 * physical + 0.55 * (m @ self.anatomical).clamp(0, 1)
         initial = face[..., self.pairs]
         features = torch.cat([initial, m[..., self.features]], dim=-1)
